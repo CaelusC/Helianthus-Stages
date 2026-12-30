@@ -67,6 +67,8 @@ legacyForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            // Own directory, so a dev server using run/ cannot lock the test world
+            gameDirectory = layout.buildDirectory.dir('gametest-run')
             systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -166,6 +168,16 @@ tasks.named('test', Test).configure {
     workingDir = testRunDir
     doFirst { testRunDir.mkdirs() }
     systemProperty 'helianthus.projectDir', projectDir.absolutePath
+}
+
+// The server exits 0 when it fails to start (mod load error, locked world), so also require the success line in its log
+tasks.named('runGameTestServer') {
+    def gameTestLog = layout.buildDirectory.file('gametest-run/logs/latest.log').get().asFile
+    doFirst { gameTestLog.delete() }
+    doLast {
+        if (!gameTestLog.exists() || !(gameTestLog.text =~ /All [1-9]\d* required tests passed/))
+            throw new GradleException("GameTests did not run to completion, see ${gameTestLog}")
+    }
 }
 
 // GameTests only run from a dev environment, so they stay out of the released jar
