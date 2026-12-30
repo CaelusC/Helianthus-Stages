@@ -1,0 +1,15 @@
+# Release checklist
+
+Automatic checks: `./gradlew build` and `./gradlew runGameTestServer` both pass, and CI is green on `main`.
+
+In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templates from the [modpack guide](modpack-guide.md) copied:
+
+- [ ] **Altar item**: it is in the Functional Blocks tab, and drops itself when mined with a pickaxe.
+- [ ] **Solo quorum**: set `quorumPerHouse` to 0, run `/helianthus gate reload`, stand at an altar in survival. The ceremony runs and unlocks `novice_tier` with title, sound and broadcast.
+- [ ] **Gating**: before the unlock the Nether portal is refused; afterwards it works. An elytra stays restricted until `master_tier`.
+- [ ] **Sealed HUD**: with `novice_tier` unlocked, stand at the altar. The HUD shows the stage as sealed. `/astages server add quest_apprentice_trial` opens it.
+- [ ] **Quest reward**: claim a quest with `/helianthus gate ready "{team_id}" <stage>` and elevated permissions. `/helianthus gate status` shows the house as ready.
+- [ ] **Gate reload**: put a typo in `stages.json` and run `/helianthus gate reload`. It names the error and the old stages stay active. Fix it and reload again.
+- [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
+- [ ] **Chat deal**: `/god speak <god>`, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
+- [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.

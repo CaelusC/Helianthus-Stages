@@ -1,29 +1,24 @@
+# Helianthus Stages
 
-Installation information
-=======
+A Forge 1.20.1 mod with three modules in one jar:
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+- `com.helianthus.core`: shared config loading, placeholders, clock and bridge interfaces
+- `com.helianthus.stages`: the altar ceremony, stage gating and `/helianthus`
+- `com.helianthus.gods`: gods, deals and `/god`
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+AStages and FTB Teams are optional. Without them the mod still loads, but stages are only tracked by the mod and players have no house.
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Build and test
 
-Mapping Names:
-============
-The MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+| Command | What it does |
+| --- | --- |
+| `./gradlew test` | Unit tests |
+| `./gradlew build` | Unit tests and the release jar in `build/libs/` |
+| `./gradlew runGameTestServer` | GameTests on a real server, in `build/gametest-run/` |
 
-MDG Legacy:
-==========
-This template uses [ModDevGradle Legacy](https://github.com/neoforged/ModDevGradle). Documentation can be found [here](https://github.com/neoforged/ModDevGradle/blob/main/LEGACY.md).
+`runGameTestServer` fails when a test fails, and also when the server never gets as far as running the tests. Minecraft exits with code 0 when it fails to start, so the task checks the log for the "All N required tests passed" line. CI runs `build` and `runGameTestServer` as two parallel jobs.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+## Docs
+
+- [Modpack guide](docs/modpack-guide.md): FTB Quests rewards, AStages gating, season houses and gods
+- [Release checklist](docs/release-checklist.md): manual checks in game
