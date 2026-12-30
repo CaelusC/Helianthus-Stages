@@ -1,0 +1,22 @@
+{
+  "id": "extra_hearts",
+  "name": "Extra Hearts",
+  "pitch": "Two more hearts for an hour. It costs golden carrots.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+    }
+  ],
+  "durationSeconds": 3600,
+  "cooldownSeconds": 7200
+}

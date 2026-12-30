@@ -1,0 +1,24 @@
+{
+  "id": "settle_debt",
+  "name": "Settle Debt",
+  "pitch": "Your balance is {debt_total}. Levels will cover it.",
+  "weight": 20,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 10
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 6
+    }
+  ],
+  "when": {
+    "minDebt": 1
+  },
+  "durationSeconds": 0,
+  "cooldownSeconds": 600
+}

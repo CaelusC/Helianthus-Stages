@@ -1,0 +1,17 @@
+[
+  {
+    "id": "greed",
+    "name": "Greed",
+    "team": "greed"
+  },
+  {
+    "id": "gluttony",
+    "name": "Gluttony",
+    "team": "gluttony"
+  },
+  {
+    "id": "vanity",
+    "name": "Vanity",
+    "team": "vanity"
+  }
+]

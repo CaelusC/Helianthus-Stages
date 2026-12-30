@@ -1,0 +1,23 @@
+{
+  "id": "free_apples",
+  "name": "Free Apples",
+  "pitch": "Four golden apples. No payment needed today.",
+  "weight": 6,
+  "deceptive": true,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_apple",
+      "amount": 4
+    }
+  ],
+  "cost": [],
+  "hiddenCost": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 14400
+}

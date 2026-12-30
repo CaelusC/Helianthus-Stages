@@ -1,0 +1,23 @@
+{
+  "id": "gold_purchase",
+  "name": "Gold Purchase",
+  "pitch": "I buy gold. You get emeralds.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:emerald",
+      "amount": 12
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:gold_ingot",
+      "amount": 16
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

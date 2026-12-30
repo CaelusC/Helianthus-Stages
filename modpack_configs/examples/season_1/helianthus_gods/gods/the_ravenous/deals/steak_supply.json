@@ -1,0 +1,22 @@
+{
+  "id": "steak_supply",
+  "name": "Steak Supply",
+  "pitch": "Thirty-two steaks for five levels.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:cooked_beef",
+      "amount": 32
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 5
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

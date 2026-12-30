@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Greed",
+    "team": "greed",
+    "color": "yellow"
+  },
+  {
+    "name": "Gluttony",
+    "team": "gluttony",
+    "color": "green"
+  },
+  {
+    "name": "Vanity",
+    "team": "vanity",
+    "color": "light_purple"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "id": "settle_debt",
+  "name": "Settle Debt",
+  "pitch": "You still owe {debt_total}. I take gold.",
+  "weight": 20,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 10
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:gold_ingot",
+      "amount": 10
+    }
+  ],
+  "when": {
+    "minDebt": 1
+  },
+  "durationSeconds": 0,
+  "cooldownSeconds": 600
+}

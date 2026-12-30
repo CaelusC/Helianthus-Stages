@@ -1,0 +1,12 @@
+{
+  "id": "login_offer",
+  "on": "login",
+  "text": "Hi {player}. I have an offer if you want it.",
+  "display": "chat",
+  "chance": 0.25,
+  "cooldownSeconds": 7200,
+  "offer": true,
+  "when": {
+    "house": "home"
+  }
+}

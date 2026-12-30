@@ -1,0 +1,25 @@
+{
+  "id": "diamond_loan",
+  "name": "Diamond Loan",
+  "pitch": "Four diamonds now. I add them to your debt.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:diamond",
+      "amount": 4
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 12
+    }
+  ],
+  "when": {
+    "maxDebt": 30
+  },
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

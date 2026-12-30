@@ -1,0 +1,38 @@
+[
+  {
+    "on": "greet",
+    "text": "Good, you're here. I have an offer.",
+    "weight": 3
+  },
+  {
+    "on": "greet",
+    "text": "{house} is my own house, so you get my normal price.",
+    "weight": 5,
+    "when": {
+      "house": "home"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "You're from {house}. That costs extra.",
+    "weight": 5,
+    "when": {
+      "house": "off"
+    }
+  },
+  {
+    "on": "no_offer",
+    "text": "I have nothing for you right now. Try again later.",
+    "weight": 1
+  },
+  {
+    "on": "accept",
+    "text": "Done. You bought {deal}.",
+    "weight": 1
+  },
+  {
+    "on": "decline",
+    "text": "Okay. Maybe next time.",
+    "weight": 1
+  }
+]

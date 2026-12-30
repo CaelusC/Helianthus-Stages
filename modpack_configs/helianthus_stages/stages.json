@@ -10,7 +10,7 @@
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
-      "playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 1 1",
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1",
       "tellraw @a {\"text\":\"Novice tier unlocked.\",\"color\":\"green\"}"
     ]
   },
@@ -27,7 +27,7 @@
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
-      "playsound minecraft:entity.player.levelup master @a ~ ~ ~ 1 1",
+      "execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1",
       "tellraw @a {\"text\":\"Apprentice tier unlocked.\",\"color\":\"aqua\"}"
     ]
   },
@@ -44,7 +44,7 @@
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
-      "playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 1 0.8",
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 0.8",
       "tellraw @a {\"text\":\"Master tier unlocked.\",\"color\":\"gold\"}"
     ]
   }
