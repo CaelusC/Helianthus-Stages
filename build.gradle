@@ -161,6 +161,11 @@ legacyForge.addModdingDependenciesTo(sourceSets.test)
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    // Minecraft's log4j config writes logs/ relative to the working dir; keep it out of the repo root
+    def testRunDir = layout.buildDirectory.dir('test-run').get().asFile
+    workingDir = testRunDir
+    doFirst { testRunDir.mkdirs() }
+    systemProperty 'helianthus.projectDir', projectDir.absolutePath
 }
 
 // Uncomment the lines below if you wish to configure mixin. The mixin file should be named modid.mixins.json.
