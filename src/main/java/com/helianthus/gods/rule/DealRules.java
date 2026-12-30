@@ -1,0 +1,129 @@
+package com.helianthus.gods.rule;
+
+import com.helianthus.gods.config.Condition;
+import com.helianthus.gods.config.DealDef;
+import com.helianthus.gods.config.Effect;
+import com.helianthus.gods.config.God;
+import com.helianthus.gods.config.Weighting;
+import com.helianthus.gods.state.ActiveDeal;
+import com.helianthus.gods.state.PlayerGodState;
+
+import java.util.List;
+import java.util.Optional;
+
+public final class DealRules
+{
+    private DealRules()
+    {
+    }
+
+    // house is the player's house id, or null without one
+    public static boolean isHome(God god, String house)
+    {
+        return god.def().house().equals(house);
+    }
+
+    public static boolean matches(Condition when, God god, String house, PlayerGodState state)
+    {
+        int debt = state.debt(god.id());
+        return (when.house() == null || when.house().equals(isHome(god, house) ? Condition.HOME : Condition.OFF))
+                && (when.minDebt() == null || debt >= when.minDebt())
+                && (when.maxDebt() == null || debt <= when.maxDebt())
+                && (when.flag() == null || state.flags().contains(when.flag()))
+                && (when.notFlag() == null || !state.flags().contains(when.notFlag()));
+    }
+
+    public static List<DealDef> available(God god, String house, PlayerGodState state, long nowEpochMs)
+    {
+        return god.deals().stream()
+                .filter(deal -> matches(deal.when(), god, house, state))
+                .filter(deal -> !state.isActive(god.id(), deal.id()) && !state.onCooldown(cooldownKey(god.id(), deal.id()), nowEpochMs))
+                .toList();
+    }
+
+    public static Quote quote(God god, DealDef deal, String house)
+    {
+        Weighting weighting = isHome(god, house) ? god.def().homeHouse() : god.def().offHouse();
+        return new Quote(god.id(), deal, scale(deal.gain(), weighting.gain()), scale(deal.cost(), weighting.cost()),
+                scale(deal.hiddenCost(), weighting.cost()));
+    }
+
+    // Why the player cannot take the deal. Only looks at what the player was shown, so it never gives away a hidden cost.
+    public static Optional<String> refusal(Quote quote, PlayerGodState state, Purse purse)
+    {
+        for (Effect cost : quote.cost())
+        {
+            int owned = switch (cost.type())
+            {
+                case Effect.LEVELS -> purse.levels();
+                case Effect.ITEM -> purse.count(cost.item());
+                default -> Integer.MAX_VALUE;
+            };
+            if (owned < cost.amount())
+                return Optional.of("You need " + DealText.describe(cost) + " for this deal");
+        }
+        int change = sum(quote.gain(), Effect.MAX_HEALTH) - sum(quote.cost(), Effect.MAX_HEALTH);
+        int health = state.healthDelta() + change;
+        if (change < 0 && health < PlayerGodState.MIN_HEALTH_DELTA)
+            return Optional.of("Your max health is too low for this deal");
+        if (change > 0 && health > PlayerGodState.MAX_HEALTH_DELTA)
+            return Optional.of("Your max health cannot go any higher");
+        return Optional.empty();
+    }
+
+    // Charges and pays out the whole quote, hidden costs included. Call refusal first.
+    public static void apply(Quote quote, PlayerGodState state, Purse purse, long nowEpochMs)
+    {
+        charge(quote.god(), quote.cost(), state, purse);
+        charge(quote.god(), quote.hiddenCost(), state, purse);
+        for (Effect gain : quote.gain())
+        {
+            switch (gain.type())
+            {
+                case Effect.LEVELS -> purse.addLevels(gain.amount());
+                case Effect.ITEM -> purse.give(gain.item(), gain.amount());
+                case Effect.DEBT -> state.addDebt(quote.god(), -gain.amount());
+                default -> { }
+            }
+        }
+
+        DealDef deal = quote.deal();
+        int health = sum(quote.gain(), Effect.MAX_HEALTH) - sum(quote.cost(), Effect.MAX_HEALTH) - sum(quote.hiddenCost(), Effect.MAX_HEALTH);
+        if (deal.durationSeconds() > 0)
+            state.addActive(new ActiveDeal(quote.god(), deal.id(), nowEpochMs + deal.durationSeconds() * 1000L, health));
+        else
+            state.addPermanentHealth(health);
+        if (deal.setFlag() != null)
+            state.setFlag(deal.setFlag());
+        state.startCooldown(cooldownKey(quote.god(), deal.id()), nowEpochMs, deal.cooldownSeconds());
+    }
+
+    private static void charge(String god, List<Effect> costs, PlayerGodState state, Purse purse)
+    {
+        for (Effect cost : costs)
+        {
+            switch (cost.type())
+            {
+                case Effect.LEVELS -> purse.removeLevels(cost.amount());
+                case Effect.ITEM -> purse.take(cost.item(), cost.amount());
+                case Effect.DEBT -> state.addDebt(god, cost.amount());
+                default -> { } // max health is summed up in apply
+            }
+        }
+    }
+
+    private static List<Effect> scale(List<Effect> effects, double factor)
+    {
+        return effects.stream().map(effect -> effect.withAmount((int) Math.max(1, Math.round(effect.amount() * factor)))).toList();
+    }
+
+    private static int sum(List<Effect> effects, String type)
+    {
+        return effects.stream().filter(effect -> effect.type().equals(type)).mapToInt(Effect::amount).sum();
+    }
+
+    private static String cooldownKey(String god, String deal)
+    {
+        return "deal:" + god + "/" + deal;
+    }
+}
