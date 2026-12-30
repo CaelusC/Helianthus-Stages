@@ -251,7 +251,7 @@ class ConfigManagerTest
     @Test
     void modpackTemplatesPassValidation() throws IOException
     {
-        Path templates = Path.of("modpack_configs", ConfigManager.DIRECTORY);
+        Path templates = Path.of(System.getProperty("helianthus.projectDir", "."), "modpack_configs", ConfigManager.DIRECTORY);
         Path dir = tempDir.resolve(ConfigManager.DIRECTORY);
         Files.createDirectories(dir);
         for (String file : List.of(ConfigManager.HOUSES_FILE, ConfigManager.GATE_FILE, ConfigManager.STAGES_FILE))
