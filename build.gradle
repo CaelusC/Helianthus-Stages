@@ -170,7 +170,7 @@ tasks.named('test', Test).configure {
 
 // GameTests only run from a dev environment, so they stay out of the released jar
 tasks.named('jar', Jar).configure {
-    exclude 'com/helianthus/stages/gametest/**', 'data/helianthus_stages/structures/gametest/**'
+    exclude 'com/helianthus/*/gametest/**', 'data/helianthus_stages/structures/gametest/**'
 }
 
 // Uncomment the lines below if you wish to configure mixin. The mixin file should be named modid.mixins.json.
