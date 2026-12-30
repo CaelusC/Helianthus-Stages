@@ -28,6 +28,21 @@ class AssetHygieneTest
     }
 
     @Test
+    void altarDropsItselfWhenMinedWithAPickaxe() throws IOException
+    {
+        String id = HelianthusStages.MODID + ":" + HelianthusRegistry.ALTAR_ID;
+        for (String path : new String[] {"/data/" + HelianthusStages.MODID + "/loot_tables/blocks/" + HelianthusRegistry.ALTAR_ID + ".json",
+                "/data/minecraft/tags/blocks/mineable/pickaxe.json"})
+        {
+            try (InputStream in = AssetHygieneTest.class.getResourceAsStream(path))
+            {
+                assertNotNull(in, "missing " + path);
+                assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"" + id + "\""), path);
+            }
+        }
+    }
+
+    @Test
     void noTemplateExampleEntriesRemain() throws IOException
     {
         assertTrue(lang().keySet().stream().noneMatch(key -> key.contains("example")), "stale template lang keys");
