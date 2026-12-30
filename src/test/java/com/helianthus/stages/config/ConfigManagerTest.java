@@ -268,4 +268,16 @@ class ConfigManagerTest
         assertEquals("quest_apprentice_trial", ConfigManager.getStages().get(1).requiresQuest());
         assertEquals("quest_master_trial", ConfigManager.getStages().get(2).requiresQuest());
     }
+
+    @Test
+    void quorumMayBeZeroAndOverriddenPerHouse(@TempDir Path solo) throws IOException
+    {
+        Files.writeString(solo.resolve(ConfigManager.GATE_FILE), GATE.replace("\"quorumPerHouse\": 2", "\"quorumPerHouse\": 0"));
+        Files.writeString(solo.resolve(ConfigManager.HOUSES_FILE),
+                "[{\"name\":\"A\",\"team\":\"a\",\"color\":\"red\",\"quorum\":1},{\"name\":\"B\",\"team\":\"b\",\"color\":\"red\"}]");
+        ConfigManager.load(solo);
+        assertEquals(List.of(), ConfigManager.getLastErrors());
+        int fallback = ConfigManager.getGate().quorumPerHouse();
+        assertEquals(List.of(1, 0), ConfigManager.getHouses().stream().map(house -> house.quorumOr(fallback)).toList());
+    }
 }

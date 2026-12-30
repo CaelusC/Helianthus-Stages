@@ -91,6 +91,7 @@ public final class ConfigManager
             requireText(house.name(), path + ".name");
             requireText(house.team(), path + ".team");
             requireText(house.color(), path + ".color");
+            require(house.quorumOr(0) >= 0, path + ".quorum", "must not be negative");
             require(teams.add(house.team()), path + ".team", "duplicate team '" + house.team() + "'");
         }
         return List.copyOf(list);
@@ -99,7 +100,7 @@ public final class ConfigManager
     private static GateConfig validateGate(GateConfig config) throws InvalidConfigException
     {
         require(config.radius() > 0, "$.radius", "must be greater than 0");
-        require(config.quorumPerHouse() >= 1, "$.quorumPerHouse", "must be at least 1");
+        require(config.quorumPerHouse() >= 0, "$.quorumPerHouse", "must not be negative");
         require(config.commitTimeoutSeconds() > 0, "$.commitTimeoutSeconds", "must be greater than 0");
         require(config.ceremonySeconds() > 0, "$.ceremonySeconds", "must be greater than 0");
         require(config.abortCooldownSeconds() >= 0, "$.abortCooldownSeconds", "must not be negative");

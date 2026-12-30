@@ -1,8 +1,8 @@
 package com.helianthus.stages.config;
 
-import net.minecraft.resources.ResourceLocation;
-
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public record GateConfig(
         double radius,
@@ -22,6 +22,9 @@ public record GateConfig(
     public static final String DEFAULT_ACTIVE_PARTICLE = "minecraft:portal";
     public static final String DEFAULT_COMPLETION_SOUND = "minecraft:ui.toast.challenge_complete";
     public static final String DEFAULT_CEREMONY_TICK_SOUND = "minecraft:block.enchantment_table.use";
+
+    // namespace:path, where a missing or empty namespace means minecraft
+    private static final Pattern IDENTIFIER = Pattern.compile("(?:([a-z0-9_.-]*):)?([a-z0-9_./-]+)");
 
     // Missing or malformed identifiers fall back to the defaults so an old or broken gate.json still loads
     public GateConfig
@@ -49,7 +52,10 @@ public record GateConfig(
 
     private static String identifierOr(String value, String fallback)
     {
-        ResourceLocation id = value == null || value.isBlank() ? null : ResourceLocation.tryParse(value.trim());
-        return id == null ? fallback : id.toString();
+        Matcher id = IDENTIFIER.matcher(value == null ? "" : value.trim());
+        if (!id.matches())
+            return fallback;
+        String namespace = id.group(1);
+        return (namespace == null || namespace.isEmpty() ? "minecraft" : namespace) + ":" + id.group(2);
     }
 }
