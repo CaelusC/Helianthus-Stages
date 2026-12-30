@@ -2,12 +2,13 @@ package com.helianthus.stages.integration;
 
 import com.alessandro.astages.api.holder.AHolder;
 import com.alessandro.astages.api.util.AStagesUtils;
+import com.helianthus.core.bridge.StageBridge;
 import net.minecraftforge.fml.ModList;
 
 /**
  * The only place that talks to AStages. Stages are server-scoped; when AStages is absent every call is a no-op.
  */
-public final class AStagesBridge
+public final class AStagesBridge implements StageBridge
 {
     public static final String MOD_ID = "astages";
 
@@ -23,11 +24,13 @@ public final class AStagesBridge
         return new AStagesBridge(ModList.get().isLoaded(MOD_ID) ? new AStagesBackend() : null);
     }
 
+    @Override
     public boolean isAvailable()
     {
         return backend != null;
     }
 
+    @Override
     public void addServerStage(String stage)
     {
         if (backend != null)
@@ -36,6 +39,7 @@ public final class AStagesBridge
         }
     }
 
+    @Override
     public void removeServerStage(String stage)
     {
         if (backend != null)
@@ -44,6 +48,7 @@ public final class AStagesBridge
         }
     }
 
+    @Override
     public boolean serverHasStage(String stage)
     {
         return backend != null && backend.has(stage);

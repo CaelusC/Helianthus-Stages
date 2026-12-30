@@ -1,5 +1,7 @@
 package com.helianthus.stages.integration;
 
+import com.helianthus.core.bridge.TeamBridge;
+import com.helianthus.core.bridge.TeamMatcher;
 import com.helianthus.stages.config.HouseConfig;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
@@ -13,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * The only place that talks to FTB Teams. Maps a player's team short name to a house from houses.json.
  */
-public final class TeamsBridge
+public final class TeamsBridge implements TeamBridge<ServerPlayer>
 {
     public static final String MOD_ID = "ftbteams";
 
@@ -31,11 +33,13 @@ public final class TeamsBridge
         return new TeamsBridge(ModList.get().isLoaded(MOD_ID) ? new FtbTeamsBackend() : null, houses);
     }
 
+    @Override
     public boolean isAvailable()
     {
         return backend != null;
     }
 
+    @Override
     public Optional<String> getTeamShortName(ServerPlayer player)
     {
         return backend == null ? Optional.empty() : backend.teamShortName(player);
@@ -48,7 +52,7 @@ public final class TeamsBridge
 
     public Optional<HouseConfig> getHouseForTeam(String teamShortName)
     {
-        return houses.get().stream().filter(house -> house.team().equals(teamShortName)).findFirst();
+        return TeamMatcher.find(houses.get(), HouseConfig::team, teamShortName);
     }
 
     public interface Backend

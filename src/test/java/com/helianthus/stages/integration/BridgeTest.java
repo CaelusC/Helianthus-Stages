@@ -78,6 +78,16 @@ class BridgeTest
     }
 
     @Test
+    void teamsMapsFtbShortNameWithIdSuffixToHouse()
+    {
+        TeamsBridge bridge = new TeamsBridge(player -> Optional.of("moon#1a2b3c4d"), () -> HOUSES);
+
+        assertEquals(Optional.of("moon#1a2b3c4d"), bridge.getTeamShortName(null));
+        assertEquals(Optional.of(HOUSES.get(1)), bridge.getHouse(null));
+        assertEquals(Optional.empty(), bridge.getHouseForTeam("moonlight#1a2b3c4d"));
+    }
+
+    @Test
     void teamsUnknownTeamHasNoHouse()
     {
         TeamsBridge bridge = new TeamsBridge(player -> Optional.of("stars"), () -> HOUSES);
