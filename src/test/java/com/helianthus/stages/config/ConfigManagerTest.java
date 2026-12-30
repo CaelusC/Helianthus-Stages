@@ -227,10 +227,45 @@ class ConfigManagerTest
         }
     }
 
+    @Test
+    void parsesOptionalRequiresQuest() throws IOException
+    {
+        writeAll(tempDir);
+        Files.writeString(tempDir.resolve(ConfigManager.STAGES_FILE), STAGES.replace(
+                "\"requiresStage\": \"sun_novice\",", "\"requiresStage\": \"sun_novice\", \"requiresQuest\": \"shared_monopoly\","));
+
+        ConfigManager.load(tempDir);
+
+        assertEquals(List.of(), ConfigManager.getLastErrors());
+        assertNull(ConfigManager.getStages().get(0).requiresQuest());
+        assertEquals("shared_monopoly", ConfigManager.getStages().get(1).requiresQuest());
+    }
+
     private static void writeAll(Path dir) throws IOException
     {
         Files.writeString(dir.resolve(ConfigManager.HOUSES_FILE), HOUSES);
         Files.writeString(dir.resolve(ConfigManager.GATE_FILE), GATE);
         Files.writeString(dir.resolve(ConfigManager.STAGES_FILE), STAGES);
+    }
+
+    @Test
+    void modpackTemplatesPassValidation() throws IOException
+    {
+        Path templates = Path.of("modpack_configs", ConfigManager.DIRECTORY);
+        Path dir = tempDir.resolve(ConfigManager.DIRECTORY);
+        Files.createDirectories(dir);
+        for (String file : List.of(ConfigManager.HOUSES_FILE, ConfigManager.GATE_FILE, ConfigManager.STAGES_FILE))
+            Files.copy(templates.resolve(file), dir.resolve(file));
+
+        ConfigManager.load(dir);
+
+        assertEquals(List.of(), ConfigManager.getLastErrors());
+        assertEquals(3, ConfigManager.getHouses().size());
+        assertEquals("minecraft:ui.toast.challenge_complete", ConfigManager.getGate().completionSound());
+        assertEquals(List.of("novice_tier", "apprentice_tier", "master_tier"),
+                ConfigManager.getStages().stream().map(StageConfig::id).toList());
+        assertNull(ConfigManager.getStages().get(0).requiresQuest());
+        assertEquals("quest_apprentice_trial", ConfigManager.getStages().get(1).requiresQuest());
+        assertEquals("quest_master_trial", ConfigManager.getStages().get(2).requiresQuest());
     }
 }
