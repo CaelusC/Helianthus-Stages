@@ -1,0 +1,12 @@
+{
+  "id": "debt_reminder",
+  "on": "login",
+  "text": "Hi again, {player}. You owe me {debt_total}, just so you know.",
+  "display": "chat",
+  "chance": 1.0,
+  "cooldownSeconds": 3600,
+  "offer": false,
+  "when": {
+    "minDebt": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "settle_debt",
+  "name": "Settle Debt",
+  "pitch": "You owe {debt_total}. Emeralds will do.",
+  "weight": 20,
+  "deceptive": false,
+  "gain": [
+    {"type": "debt", "amount": 8}
+  ],
+  "cost": [
+    {"type": "item", "item": "minecraft:emerald", "amount": 10}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 600,
+  "when": {
+    "minDebt": 1
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "on": "greet",
+    "text": "Hi, {player}. Are you hungry?",
+    "weight": 3
+  },
+  {
+    "on": "greet",
+    "text": "Good to see someone from {house}.",
+    "weight": 5,
+    "when": {
+      "house": "home"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "You are a guest here. I can still sell you something.",
+    "weight": 5,
+    "when": {
+      "house": "off"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "We should talk about the {debt_total} you owe.",
+    "weight": 8,
+    "when": {
+      "minDebt": 10
+    }
+  },
+  {
+    "on": "no_offer",
+    "text": "Not today. Give me some time.",
+    "weight": 1
+  },
+  {
+    "on": "accept",
+    "text": "Good. Take it.",
+    "weight": 2
+  },
+  {
+    "on": "accept",
+    "text": "Here you go. {deal}, as promised.",
+    "weight": 2
+  },
+  {
+    "on": "decline",
+    "text": "No problem.",
+    "weight": 1
+  }
+]

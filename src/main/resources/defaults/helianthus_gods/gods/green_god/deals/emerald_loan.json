@@ -1,0 +1,18 @@
+{
+  "id": "emerald_loan",
+  "name": "Emerald Loan",
+  "pitch": "Eight emeralds now. Pay me when you can.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "item", "item": "minecraft:emerald", "amount": 8}
+  ],
+  "cost": [
+    {"type": "debt", "amount": 8}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600,
+  "when": {
+    "maxDebt": 30
+  }
+}

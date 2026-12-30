@@ -1,0 +1,18 @@
+{
+  "id": "settle_debt",
+  "name": "Settle Debt",
+  "pitch": "Your balance is {debt_total}. Do you want to lower it?",
+  "weight": 20,
+  "deceptive": false,
+  "gain": [
+    {"type": "debt", "amount": 12}
+  ],
+  "cost": [
+    {"type": "levels", "amount": 8}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 600,
+  "when": {
+    "minDebt": 1
+  }
+}

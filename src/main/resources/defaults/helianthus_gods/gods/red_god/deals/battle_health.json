@@ -1,0 +1,15 @@
+{
+  "id": "battle_health",
+  "name": "Battle Health",
+  "pitch": "Two more hearts for an hour. Use them in a fight.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "max_health", "amount": 4}
+  ],
+  "cost": [
+    {"type": "levels", "amount": 10}
+  ],
+  "durationSeconds": 3600,
+  "cooldownSeconds": 7200
+}

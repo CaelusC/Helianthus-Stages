@@ -1,0 +1,15 @@
+{
+  "id": "lapis_supply",
+  "name": "Lapis Supply",
+  "pitch": "Lapis for your enchanting table. The price is fair.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "item", "item": "minecraft:lapis_lazuli", "amount": 24}
+  ],
+  "cost": [
+    {"type": "levels", "amount": 4}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

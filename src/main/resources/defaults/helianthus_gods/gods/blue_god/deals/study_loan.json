@@ -1,0 +1,18 @@
+{
+  "id": "study_loan",
+  "name": "Study Loan",
+  "pitch": "Ten levels today. You owe me until you pay it back.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "levels", "amount": 10}
+  ],
+  "cost": [
+    {"type": "debt", "amount": 12}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600,
+  "when": {
+    "maxDebt": 30
+  }
+}

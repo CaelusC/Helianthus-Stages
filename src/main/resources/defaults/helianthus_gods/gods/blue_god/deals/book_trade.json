@@ -1,0 +1,15 @@
+{
+  "id": "book_trade",
+  "name": "Book Trade",
+  "pitch": "Bring me paper and I will give you finished books.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "item", "item": "minecraft:book", "amount": 8}
+  ],
+  "cost": [
+    {"type": "item", "item": "minecraft:paper", "amount": 16}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

@@ -1,0 +1,17 @@
+{
+  "id": "free_diamonds",
+  "name": "Free Diamonds",
+  "pitch": "Two diamonds. You do not have to give me anything now.",
+  "weight": 6,
+  "deceptive": true,
+  "gain": [
+    {"type": "item", "item": "minecraft:diamond", "amount": 2}
+  ],
+  "cost": [],
+  "hiddenCost": [
+    {"type": "debt", "amount": 15}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 14400,
+  "setFlag": "blue_tricked"
+}

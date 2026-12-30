@@ -1,0 +1,15 @@
+{
+  "id": "iron_supply",
+  "name": "Iron Supply",
+  "pitch": "I have iron. You have levels. Trade?",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "item", "item": "minecraft:iron_ingot", "amount": 16}
+  ],
+  "cost": [
+    {"type": "levels", "amount": 5}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

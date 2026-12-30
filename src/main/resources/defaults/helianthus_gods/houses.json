@@ -1,0 +1,17 @@
+[
+  {
+    "id": "red",
+    "name": "Red House",
+    "team": "red"
+  },
+  {
+    "id": "blue",
+    "name": "Blue House",
+    "team": "blue"
+  },
+  {
+    "id": "green",
+    "name": "Green House",
+    "team": "green"
+  }
+]

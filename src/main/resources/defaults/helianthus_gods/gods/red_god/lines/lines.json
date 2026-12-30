@@ -1,0 +1,51 @@
+[
+  {
+    "on": "greet",
+    "text": "You came. Let's talk terms.",
+    "weight": 3
+  },
+  {
+    "on": "greet",
+    "text": "One of mine. Good. I have an offer for you, {player}.",
+    "weight": 5,
+    "when": {
+      "house": "home"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "{house} sends you to me? You pay more here.",
+    "weight": 5,
+    "when": {
+      "house": "off"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "You owe me {debt_total}. Remember that while you listen.",
+    "weight": 8,
+    "when": {
+      "minDebt": 10
+    }
+  },
+  {
+    "on": "no_offer",
+    "text": "Nothing for you right now. Come back later.",
+    "weight": 1
+  },
+  {
+    "on": "accept",
+    "text": "Agreed.",
+    "weight": 2
+  },
+  {
+    "on": "accept",
+    "text": "Done. {deal} is yours.",
+    "weight": 2
+  },
+  {
+    "on": "decline",
+    "text": "Fine. Your choice.",
+    "weight": 1
+  }
+]

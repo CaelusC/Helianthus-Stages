@@ -1,0 +1,18 @@
+{
+  "id": "blue_god",
+  "name": "Blue God",
+  "color": "blue",
+  "house": "blue",
+  "homeHouse": {
+    "gain": 1.0,
+    "cost": 1.0
+  },
+  "offHouse": {
+    "gain": 0.75,
+    "cost": 1.5
+  },
+  "offerCooldownSeconds": 300,
+  "offerExpirySeconds": 120,
+  "acceptLabel": "[Accept {deal}]",
+  "declineLabel": "[Decline]"
+}

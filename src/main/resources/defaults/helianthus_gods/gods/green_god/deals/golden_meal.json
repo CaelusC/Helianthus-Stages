@@ -1,0 +1,20 @@
+{
+  "id": "golden_meal",
+  "name": "Golden Meal",
+  "pitch": "Four golden apples for a few carrots. Easy, right?",
+  "weight": 6,
+  "deceptive": true,
+  "gain": [
+    {"type": "item", "item": "minecraft:golden_apple", "amount": 4}
+  ],
+  "cost": [
+    {"type": "item", "item": "minecraft:carrot", "amount": 8}
+  ],
+  "hiddenCost": [
+    {"type": "levels", "amount": 6},
+    {"type": "debt", "amount": 5}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 7200,
+  "setFlag": "green_tricked"
+}

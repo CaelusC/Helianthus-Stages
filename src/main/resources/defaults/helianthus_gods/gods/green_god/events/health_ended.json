@@ -1,0 +1,9 @@
+{
+  "id": "health_ended",
+  "on": "deal_expired",
+  "text": "Your deal has ended",
+  "display": "title",
+  "chance": 1.0,
+  "cooldownSeconds": 0,
+  "offer": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "debt_reminder",
+  "on": "login",
+  "text": "{player}, your balance with me is {debt_total}.",
+  "display": "chat",
+  "chance": 1.0,
+  "cooldownSeconds": 3600,
+  "offer": false,
+  "when": {
+    "minDebt": 1
+  }
+}

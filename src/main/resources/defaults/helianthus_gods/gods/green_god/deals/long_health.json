@@ -1,0 +1,15 @@
+{
+  "id": "long_health",
+  "name": "Long Health",
+  "pitch": "One more heart for three hours. It costs some levels.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "max_health", "amount": 2}
+  ],
+  "cost": [
+    {"type": "levels", "amount": 8}
+  ],
+  "durationSeconds": 10800,
+  "cooldownSeconds": 10800
+}

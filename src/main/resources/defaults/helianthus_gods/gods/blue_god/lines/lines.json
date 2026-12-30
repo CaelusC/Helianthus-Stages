@@ -1,0 +1,51 @@
+[
+  {
+    "on": "greet",
+    "text": "Hello, {player}. I looked at what you need.",
+    "weight": 3
+  },
+  {
+    "on": "greet",
+    "text": "Welcome. {house} gets my best rates.",
+    "weight": 5,
+    "when": {
+      "house": "home"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "You are not from my house. The price is higher, and I will say so up front.",
+    "weight": 5,
+    "when": {
+      "house": "off"
+    }
+  },
+  {
+    "on": "greet",
+    "text": "Last time you did not ask what else it cost. Will you ask now?",
+    "weight": 8,
+    "when": {
+      "flag": "blue_tricked"
+    }
+  },
+  {
+    "on": "no_offer",
+    "text": "I have nothing to offer yet. Try again later.",
+    "weight": 1
+  },
+  {
+    "on": "accept",
+    "text": "Good. I wrote it down.",
+    "weight": 2
+  },
+  {
+    "on": "accept",
+    "text": "{deal}, agreed.",
+    "weight": 2
+  },
+  {
+    "on": "decline",
+    "text": "Understood. The offer is gone.",
+    "weight": 1
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "id": "fast_levels",
+  "name": "Fast Levels",
+  "pitch": "Eight levels for a little iron. I am being generous today.",
+  "weight": 10,
+  "deceptive": true,
+  "gain": [
+    {"type": "levels", "amount": 8}
+  ],
+  "cost": [
+    {"type": "item", "item": "minecraft:iron_ingot", "amount": 8}
+  ],
+  "hiddenCost": [
+    {"type": "max_health", "amount": 2}
+  ],
+  "durationSeconds": 3600,
+  "cooldownSeconds": 7200,
+  "setFlag": "red_tricked"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "bread_supply",
+  "name": "Bread Supply",
+  "pitch": "Bring me wheat. I will do the baking.",
+  "weight": 10,
+  "deceptive": false,
+  "gain": [
+    {"type": "item", "item": "minecraft:bread", "amount": 16}
+  ],
+  "cost": [
+    {"type": "item", "item": "minecraft:wheat", "amount": 32}
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

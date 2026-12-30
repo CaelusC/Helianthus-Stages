@@ -1,0 +1,12 @@
+{
+  "id": "death_offer",
+  "on": "respawn",
+  "text": "You died. I can help with the next fight.",
+  "display": "chat",
+  "chance": 0.5,
+  "cooldownSeconds": 1800,
+  "offer": true,
+  "when": {
+    "house": "home"
+  }
+}
