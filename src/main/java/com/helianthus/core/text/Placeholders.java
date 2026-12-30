@@ -12,8 +12,10 @@ public final class Placeholders
     public static final String GOD = "god";
     public static final String DEBT_TOTAL = "debt_total";
     public static final String DEAL = "deal";
+    public static final String STAGE = "stage";
+    public static final String DISPLAY_NAME = "displayName";
 
-    private static final Pattern TOKEN = Pattern.compile("\\{([a-z0-9_]+)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{([A-Za-z0-9_]+)}");
 
     private Placeholders()
     {

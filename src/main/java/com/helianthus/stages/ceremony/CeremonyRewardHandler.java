@@ -1,5 +1,6 @@
 package com.helianthus.stages.ceremony;
 
+import com.helianthus.core.text.Placeholders;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.integration.AStagesBridge;
@@ -11,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -59,13 +61,13 @@ public final class CeremonyRewardHandler
         return true;
     }
 
-    // {stage} -> stage id, {displayName} -> display name
+    // {stage} -> stage id, {displayName} -> display name; unknown tokens stay as written
     static String replace(String text, StageConfig stage)
     {
         if (text == null)
             return null;
-        return text.replace("{stage}", stage.id())
-                .replace("{displayName}", stage.displayName() == null ? "" : stage.displayName());
+        return Placeholders.format(text, Map.of(Placeholders.STAGE, stage.id(),
+                Placeholders.DISPLAY_NAME, stage.displayName() == null ? "" : stage.displayName()));
     }
 
     private static boolean isBlank(String text)
