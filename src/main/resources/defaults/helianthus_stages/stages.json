@@ -1,0 +1,167 @@
+[
+  {
+    "id": "red_novice",
+    "order": 0,
+    "displayName": "Novice",
+    "astagesStage": "red_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Novice",
+      "unlockSubtitle": "Red House",
+      "broadcast": "Red House has reached Novice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "red_apprentice",
+    "order": 1,
+    "displayName": "Apprentice",
+    "astagesStage": "red_apprentice",
+    "requiresStage": "red_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Apprentice",
+      "unlockSubtitle": "Red House",
+      "broadcast": "Red House has reached Apprentice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "red_master",
+    "order": 2,
+    "displayName": "Master",
+    "astagesStage": "red_master",
+    "requiresStage": "red_apprentice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Master",
+      "unlockSubtitle": "Red House",
+      "broadcast": "Red House has reached Master"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "red_grandmaster",
+    "order": 3,
+    "displayName": "Grandmaster",
+    "astagesStage": "red_grandmaster",
+    "requiresStage": "red_master",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Grandmaster",
+      "unlockSubtitle": "Red House",
+      "broadcast": "Red House has reached Grandmaster"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "blue_novice",
+    "order": 0,
+    "displayName": "Novice",
+    "astagesStage": "blue_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Novice",
+      "unlockSubtitle": "Blue House",
+      "broadcast": "Blue House has reached Novice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "blue_apprentice",
+    "order": 1,
+    "displayName": "Apprentice",
+    "astagesStage": "blue_apprentice",
+    "requiresStage": "blue_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Apprentice",
+      "unlockSubtitle": "Blue House",
+      "broadcast": "Blue House has reached Apprentice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "blue_master",
+    "order": 2,
+    "displayName": "Master",
+    "astagesStage": "blue_master",
+    "requiresStage": "blue_apprentice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Master",
+      "unlockSubtitle": "Blue House",
+      "broadcast": "Blue House has reached Master"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "blue_grandmaster",
+    "order": 3,
+    "displayName": "Grandmaster",
+    "astagesStage": "blue_grandmaster",
+    "requiresStage": "blue_master",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Grandmaster",
+      "unlockSubtitle": "Blue House",
+      "broadcast": "Blue House has reached Grandmaster"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "green_novice",
+    "order": 0,
+    "displayName": "Novice",
+    "astagesStage": "green_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Novice",
+      "unlockSubtitle": "Green House",
+      "broadcast": "Green House has reached Novice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "green_apprentice",
+    "order": 1,
+    "displayName": "Apprentice",
+    "astagesStage": "green_apprentice",
+    "requiresStage": "green_novice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Apprentice",
+      "unlockSubtitle": "Green House",
+      "broadcast": "Green House has reached Apprentice"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "green_master",
+    "order": 2,
+    "displayName": "Master",
+    "astagesStage": "green_master",
+    "requiresStage": "green_apprentice",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Master",
+      "unlockSubtitle": "Green House",
+      "broadcast": "Green House has reached Master"
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "green_grandmaster",
+    "order": 3,
+    "displayName": "Grandmaster",
+    "astagesStage": "green_grandmaster",
+    "requiresStage": "green_master",
+    "ceremony": {},
+    "messages": {
+      "unlockTitle": "Grandmaster",
+      "unlockSubtitle": "Green House",
+      "broadcast": "Green House has reached Grandmaster"
+    },
+    "onUnlockCommands": []
+  }
+]

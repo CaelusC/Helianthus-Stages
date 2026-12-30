@@ -1,22 +1,17 @@
 package com.helianthus.stages.config;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
-import com.mojang.logging.LogUtils;
-import org.slf4j.Logger;
+import com.helianthus.core.config.InvalidConfigException;
+import com.helianthus.core.config.JsonConfigFile;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
+
+import static com.helianthus.core.config.InvalidConfigException.require;
+import static com.helianthus.core.config.InvalidConfigException.requireText;
 
 // Loads houses.json, gate.json and stages.json. A file that fails to parse or validate is reported
 // with its file name and field path, and the previously active config for that file stays in place.
@@ -27,13 +22,17 @@ public final class ConfigManager
     public static final String GATE_FILE = "gate.json";
     public static final String STAGES_FILE = "stages.json";
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final String[] STAGE_NAMES = {"Novice", "Apprentice", "Master", "Grandmaster"};
+    private static final String BUNDLED_DEFAULTS = "/defaults/" + DIRECTORY + "/";
+    private static final TypeToken<List<HouseConfig>> HOUSES_TYPE = new TypeToken<>() {};
+    private static final TypeToken<List<StageConfig>> STAGES_TYPE = new TypeToken<>() {};
 
-    private static volatile List<HouseConfig> houses = defaultHouses();
-    private static volatile GateConfig gate = GateConfig.defaultConfig();
-    private static volatile List<StageConfig> stages = defaultStages();
+    private static final JsonConfigFile<List<HouseConfig>> HOUSES =
+            new JsonConfigFile<>(HOUSES_FILE, HOUSES_TYPE, defaultHouses(), ConfigManager::validateHouses);
+    private static final JsonConfigFile<GateConfig> GATE =
+            new JsonConfigFile<>(GATE_FILE, TypeToken.get(GateConfig.class), GateConfig.defaultConfig(), ConfigManager::validateGate);
+    private static final JsonConfigFile<List<StageConfig>> STAGES =
+            new JsonConfigFile<>(STAGES_FILE, STAGES_TYPE, defaultStages(), ConfigManager::validateStages);
+
     private static volatile List<String> lastErrors = List.of();
 
     private ConfigManager()
@@ -42,17 +41,17 @@ public final class ConfigManager
 
     public static List<HouseConfig> getHouses()
     {
-        return houses;
+        return HOUSES.get();
     }
 
     public static GateConfig getGate()
     {
-        return gate;
+        return GATE.get();
     }
 
     public static List<StageConfig> getStages()
     {
-        return stages;
+        return STAGES.get();
     }
 
     // Errors from the most recent load, each formatted as "<file>: <path>: <message>".
@@ -64,107 +63,23 @@ public final class ConfigManager
     public static synchronized void load(Path directory)
     {
         List<String> errors = new ArrayList<>();
-        writeDefaultsIfMissing(directory, errors);
-
-        List<HouseConfig> loadedHouses = read(directory, HOUSES_FILE, new TypeToken<List<HouseConfig>>() {}, ConfigManager::validateHouses, errors);
-        if (loadedHouses != null)
-            houses = List.copyOf(loadedHouses);
-
-        GateConfig loadedGate = read(directory, GATE_FILE, TypeToken.get(GateConfig.class), ConfigManager::validateGate, errors);
-        if (loadedGate != null)
-            gate = loadedGate;
-
-        List<StageConfig> loadedStages = read(directory, STAGES_FILE, new TypeToken<List<StageConfig>>() {}, ConfigManager::validateStages, errors);
-        if (loadedStages != null)
-            stages = List.copyOf(loadedStages);
-
+        HOUSES.reload(directory, errors);
+        GATE.reload(directory, errors);
+        STAGES.reload(directory, errors);
         lastErrors = List.copyOf(errors);
     }
 
     static List<HouseConfig> defaultHouses()
     {
-        return List.of(
-                new HouseConfig("Red House", "red", "red"),
-                new HouseConfig("Blue House", "blue", "blue"),
-                new HouseConfig("Green House", "green", "green"));
+        return List.copyOf(JsonConfigFile.readBundled(ConfigManager.class, BUNDLED_DEFAULTS + HOUSES_FILE, HOUSES_TYPE));
     }
 
-    // Each house gets its own Novice -> Apprentice -> Master -> Grandmaster chain.
     static List<StageConfig> defaultStages()
     {
-        List<StageConfig> result = new ArrayList<>();
-        for (HouseConfig house : defaultHouses())
-        {
-            String previous = null;
-            for (int order = 0; order < STAGE_NAMES.length; order++)
-            {
-                String name = STAGE_NAMES[order];
-                String id = house.team() + "_" + name.toLowerCase();
-                result.add(new StageConfig(id, order, name, id, previous, Map.of(),
-                        new StageConfig.StageMessages(name, house.name(), house.name() + " has reached " + name),
-                        List.of()));
-                previous = id;
-            }
-        }
-        return List.copyOf(result);
+        return List.copyOf(JsonConfigFile.readBundled(ConfigManager.class, BUNDLED_DEFAULTS + STAGES_FILE, STAGES_TYPE));
     }
 
-    private static void writeDefaultsIfMissing(Path directory, List<String> errors)
-    {
-        writeIfMissing(directory, HOUSES_FILE, defaultHouses(), errors);
-        writeIfMissing(directory, GATE_FILE, GateConfig.defaultConfig(), errors);
-        writeIfMissing(directory, STAGES_FILE, defaultStages(), errors);
-    }
-
-    private static void writeIfMissing(Path directory, String file, Object defaults, List<String> errors)
-    {
-        Path path = directory.resolve(file);
-        if (Files.exists(path))
-            return;
-        try
-        {
-            Files.createDirectories(directory);
-            Files.writeString(path, GSON.toJson(defaults), StandardCharsets.UTF_8);
-            LOGGER.info("Created default config {}", path);
-        }
-        catch (IOException e)
-        {
-            report(errors, file, "$", "could not write default file: " + e.getMessage());
-        }
-    }
-
-    private static <T> T read(Path directory, String file, TypeToken<T> type, Validator<T> validator, List<String> errors)
-    {
-        JsonReader json = null;
-        try (Reader reader = Files.newBufferedReader(directory.resolve(file), StandardCharsets.UTF_8))
-        {
-            json = new JsonReader(reader);
-            T value = GSON.getAdapter(type).read(json);
-            if (value == null)
-                throw new InvalidConfigException("$", "file is empty");
-            validator.validate(value);
-            return value;
-        }
-        catch (InvalidConfigException e)
-        {
-            report(errors, file, e.path, e.getMessage());
-        }
-        catch (IOException | RuntimeException e)
-        {
-            // The reader's path points at the element that failed to parse
-            report(errors, file, json == null ? "$" : json.getPath(), e.getMessage());
-        }
-        return null;
-    }
-
-    private static void report(List<String> errors, String file, String path, String message)
-    {
-        String error = file + ": " + path + ": " + message;
-        errors.add(error);
-        LOGGER.error("Invalid config {}, keeping previous values", error);
-    }
-
-    private static void validateHouses(List<HouseConfig> list) throws InvalidConfigException
+    private static List<HouseConfig> validateHouses(List<HouseConfig> list) throws InvalidConfigException
     {
         require(!list.isEmpty(), "$", "at least one house is required");
         Set<String> teams = new HashSet<>();
@@ -178,9 +93,10 @@ public final class ConfigManager
             requireText(house.color(), path + ".color");
             require(teams.add(house.team()), path + ".team", "duplicate team '" + house.team() + "'");
         }
+        return List.copyOf(list);
     }
 
-    private static void validateGate(GateConfig config) throws InvalidConfigException
+    private static GateConfig validateGate(GateConfig config) throws InvalidConfigException
     {
         require(config.radius() > 0, "$.radius", "must be greater than 0");
         require(config.quorumPerHouse() >= 1, "$.quorumPerHouse", "must be at least 1");
@@ -191,9 +107,10 @@ public final class ConfigManager
         require(config.allowedGameModes() != null && !config.allowedGameModes().isEmpty(), "$.allowedGameModes", "at least one game mode is required");
         for (int i = 0; i < config.allowedGameModes().size(); i++)
             requireText(config.allowedGameModes().get(i), "$.allowedGameModes[" + i + "]");
+        return config;
     }
 
-    private static void validateStages(List<StageConfig> list) throws InvalidConfigException
+    private static List<StageConfig> validateStages(List<StageConfig> list) throws InvalidConfigException
     {
         require(!list.isEmpty(), "$", "at least one stage is required");
         Set<String> ids = new HashSet<>();
@@ -209,33 +126,6 @@ public final class ConfigManager
             requireText(stage.astagesStage(), path + ".astagesStage");
             require(stage.messages() != null, path + ".messages", "is required");
         }
-    }
-
-    private static void requireText(String value, String path) throws InvalidConfigException
-    {
-        require(value != null && !value.isBlank(), path, "is required");
-    }
-
-    private static void require(boolean condition, String path, String message) throws InvalidConfigException
-    {
-        if (!condition)
-            throw new InvalidConfigException(path, message);
-    }
-
-    @FunctionalInterface
-    private interface Validator<T>
-    {
-        void validate(T value) throws InvalidConfigException;
-    }
-
-    private static final class InvalidConfigException extends Exception
-    {
-        private final String path;
-
-        private InvalidConfigException(String path, String message)
-        {
-            super(message);
-            this.path = path;
-        }
+        return List.copyOf(list);
     }
 }
