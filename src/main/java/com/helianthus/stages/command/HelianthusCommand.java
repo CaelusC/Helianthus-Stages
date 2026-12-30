@@ -1,11 +1,13 @@
 package com.helianthus.stages.command;
 
+import com.helianthus.core.time.Clock;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.ceremony.CeremonyRewardHandler;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.integration.AStagesBridge;
+import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.helianthus.stages.state.HouseReadinessState;
 import com.helianthus.stages.state.StageData;
@@ -27,7 +29,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * /helianthus reload | status | force_unlock &lt;stageId&gt;. reload and force_unlock need operator permission;
+ * /helianthus reload | status | force_unlock &lt;stageId&gt;, plus the gate subcommands in {@link GateCommand}. reload and force_unlock need operator permission;
  * status is read-only and open to everyone.
  */
 @Mod.EventBusSubscriber(modid = HelianthusStages.MODID)
@@ -45,12 +47,14 @@ public final class HelianthusCommand
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event)
     {
-        register(event.getDispatcher());
+        register(event.getDispatcher(), Clock.SYSTEM);
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher)
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, Clock clock)
     {
-        dispatcher.register(build(source -> source.hasPermission(OPERATOR_LEVEL), new ServerActions()));
+        Predicate<CommandSourceStack> isOperator = source -> source.hasPermission(OPERATOR_LEVEL);
+        ServerActions actions = new ServerActions(clock);
+        dispatcher.register(build(isOperator, actions).then(GateCommand.build(isOperator, new GateServerActions(actions, clock))));
     }
 
     // Generic over the source so the tree can be dispatched in tests without a running server
@@ -128,7 +132,7 @@ public final class HelianthusCommand
         int forceUnlock(S source, String stageId);
     }
 
-    private static final class ServerActions implements Actions<CommandSourceStack>
+    record ServerActions(Clock clock) implements Actions<CommandSourceStack>
     {
         @Override
         public int reload(CommandSourceStack source)
@@ -158,13 +162,14 @@ public final class HelianthusCommand
         public int forceUnlock(CommandSourceStack source, String stageId)
         {
             HelianthusSavedData data = HelianthusSavedData.get(source.getServer().overworld());
-            String error = HelianthusCommand.forceUnlock(data, ConfigManager.getStages(), stageId, System.currentTimeMillis(),
+            String error = HelianthusCommand.forceUnlock(data, ConfigManager.getStages(), stageId, clock.nowEpochMs(),
                     id -> rewards().reward(source.getServer(), id));
             if (error != null)
             {
                 source.sendFailure(Component.literal(error));
                 return 0;
             }
+            HelianthusNetwork.syncStagesToAll(source.getServer().overworld());
             source.sendSuccess(() -> Component.literal("Force-unlocked stage '" + stageId + "'"), true);
             return 1;
         }

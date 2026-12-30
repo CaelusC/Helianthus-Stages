@@ -1,0 +1,165 @@
+package com.helianthus.stages.command;
+
+import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.config.HouseConfig;
+import com.helianthus.stages.config.StageConfig;
+import com.helianthus.stages.state.HelianthusSavedData;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.coordinates.Coordinates;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GateCommandTest
+{
+    private static final List<HouseConfig> HOUSES = List.of(new HouseConfig("Sun House", "sun", "gold"));
+    private static final List<StageConfig> STAGES = List.of(
+            new StageConfig("first", 0, "First", "a_first", null, null, null, null),
+            new StageConfig("second", 1, "Second", "a_second", "first", "trial", null, null, null));
+
+    private final List<String> calls = new ArrayList<>();
+    private final CommandDispatcher<Boolean> dispatcher = new CommandDispatcher<>();
+    private final HelianthusSavedData data = new HelianthusSavedData();
+
+    @TempDir
+    Path dir;
+
+    @BeforeEach
+    void setUp()
+    {
+        ConfigManager.load(dir);
+        dispatcher.register(GateCommand.build(operator -> operator, new GateCommand.Actions<>()
+        {
+            private int call(String call)
+            {
+                calls.add(call);
+                return 1;
+            }
+
+            @Override
+            public int reload(Boolean source)
+            {
+                return call("reload");
+            }
+
+            @Override
+            public int status(Boolean source)
+            {
+                return call("status");
+            }
+
+            @Override
+            public int ready(Boolean source, String house, String stageId, boolean ready)
+            {
+                return call("ready " + house + " " + stageId + " " + ready);
+            }
+
+            @Override
+            public int unlock(Boolean source, String stageId, boolean force)
+            {
+                return call("unlock " + stageId + " " + force);
+            }
+
+            @Override
+            public int lock(Boolean source, String stageId)
+            {
+                return call("lock " + stageId);
+            }
+
+            @Override
+            public int abort(Boolean source, Coordinates altar)
+            {
+                return call("abort " + (altar != null));
+            }
+
+            @Override
+            public int bind(Boolean source, String stageId, Coordinates altar)
+            {
+                return call("bind " + stageId + " " + (altar != null));
+            }
+
+            @Override
+            public int debug(Boolean source, Coordinates altar)
+            {
+                return call("debug " + (altar != null));
+            }
+        }));
+    }
+
+    @Test
+    void operatorReachesEverySubcommand() throws CommandSyntaxException
+    {
+        for (String command : List.of("status", "reload", "ready", "ready \"sun#1a2b3c4d\"", "unready sun first", "unlock first",
+                "unlock first --force", "lock first", "abort", "abort 1 2 3", "bind first", "bind first ~ ~ ~", "bind --clear", "debug"))
+            dispatcher.execute("gate " + command, true);
+        assertEquals(List.of("status", "reload", "ready null null true", "ready sun#1a2b3c4d null true", "ready sun first false",
+                "unlock first false", "unlock first true", "lock first", "abort false", "abort true", "bind first false",
+                "bind first true", "bind null false", "debug false"), calls);
+    }
+
+    @Test
+    void nonOperatorOnlyGetsStatus() throws CommandSyntaxException
+    {
+        for (String command : List.of("reload", "ready", "unready", "unlock first", "lock first", "abort", "bind first", "debug"))
+            assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("gate " + command, false), command);
+        dispatcher.execute("gate status", false);
+        assertEquals(List.of("status"), calls);
+    }
+
+    @Test
+    void readyPledgesTheNextStageUntilRevoked()
+    {
+        assertTrue(GateCommand.setReady(data, STAGES, HOUSES, "sun#1a2b3c4d", null, true, 7L).success());
+        assertEquals(Set.of("sun"), data.getStage("first").pledgedHouses());
+        assertEquals(7L, data.getStage("first").readiness().get("sun").atEpochMs());
+
+        assertTrue(GateCommand.setReady(data, STAGES, HOUSES, "sun", "first", false, 8L).success());
+        assertTrue(data.getStage("first").pledgedHouses().isEmpty());
+
+        assertFalse(GateCommand.setReady(data, STAGES, HOUSES, "nope", null, true, 9L).success());
+        assertFalse(GateCommand.setReady(data, STAGES, HOUSES, "sun", "nope", true, 9L).success());
+    }
+
+    @Test
+    void unlockNeedsPrerequisiteThenQuest()
+    {
+        assertNull(GateCommand.unlockBlocker(data, STAGES, "first", id -> false));
+        assertTrue(GateCommand.unlockBlocker(data, STAGES, "second", id -> false).contains("requires stage 'first'"));
+        data.unlockStage("first", 1L, List.of());
+        assertTrue(GateCommand.unlockBlocker(data, STAGES, "second", id -> false).contains("sealed by quest 'trial'"));
+        assertNull(GateCommand.unlockBlocker(data, STAGES, "second", "trial"::equals));
+    }
+
+    @Test
+    void lockForgetsTheStageAndRemovesItFromAStages()
+    {
+        List<String> removed = new ArrayList<>();
+        assertFalse(GateCommand.lock(data, STAGES, "first", removed::add).success());
+        data.unlockStage("first", 1L, List.of());
+        assertTrue(GateCommand.lock(data, STAGES, "first", removed::add).success());
+        assertFalse(data.getStage("first").unlocked());
+        assertEquals(List.of("a_first"), removed);
+    }
+
+    @Test
+    void bindRejectsUnknownStagesAndClears()
+    {
+        assertFalse(GateCommand.bind(data, STAGES, "altar", "nope").success());
+        assertTrue(GateCommand.bind(data, STAGES, "altar", "second").success());
+        assertEquals("second", data.getBinding("altar"));
+        assertTrue(GateCommand.bind(data, STAGES, "altar", null).success());
+        assertNull(data.getBinding("altar"));
+    }
+}
