@@ -1,6 +1,9 @@
 package com.helianthus.stages;
 
+import com.helianthus.core.time.Clock;
+import com.helianthus.gods.GodsModule;
 import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.mojang.logging.LogUtils;
@@ -20,6 +23,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
+
+import java.util.List;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(HelianthusStages.MODID)
@@ -50,6 +55,9 @@ public class HelianthusStages
 
         // Load the JSON configs from config/helianthus_stages/, generating defaults on first run
         ConfigManager.load(FMLPaths.CONFIGDIR.get().resolve(ConfigManager.DIRECTORY));
+
+        // The gods have their own house list, so they only need the raw team names from the bridge
+        GodsModule.register(TeamsBridge.create(List::of), Clock.SYSTEM);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event)

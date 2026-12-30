@@ -1,0 +1,62 @@
+package com.helianthus.gods;
+
+import com.helianthus.gods.rule.Purse;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+
+record PlayerPurse(ServerPlayer player) implements Purse
+{
+    @Override
+    public int levels()
+    {
+        return player.experienceLevel;
+    }
+
+    @Override
+    public void addLevels(int amount)
+    {
+        player.giveExperienceLevels(amount);
+    }
+
+    @Override
+    public void removeLevels(int amount)
+    {
+        player.giveExperienceLevels(-Math.min(amount, player.experienceLevel));
+    }
+
+    @Override
+    public int count(String item)
+    {
+        return player.getInventory().countItem(item(item));
+    }
+
+    @Override
+    public void give(String item, int amount)
+    {
+        Item type = item(item);
+        for (int left = amount; left > 0; )
+        {
+            ItemStack stack = new ItemStack(type);
+            stack.setCount(Math.min(left, stack.getMaxStackSize()));
+            left -= stack.getCount();
+            // Drops what does not fit
+            player.getInventory().placeItemBackInInventory(stack);
+        }
+    }
+
+    @Override
+    public void take(String item, int amount)
+    {
+        Item type = item(item);
+        player.getInventory().clearOrCountMatchingItems(stack -> stack.is(type), amount, player.inventoryMenu.getCraftSlots());
+        player.containerMenu.broadcastChanges();
+    }
+
+    private static Item item(String id)
+    {
+        return ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+    }
+}
