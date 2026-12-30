@@ -63,4 +63,13 @@ class HelianthusSavedDataTest
         data.setReadiness("sun_novice", "sun", new HouseReadinessState(true, 2L, "command"));
         assertTrue(data.isDirty());
     }
+
+    @Test
+    void bindingsSurviveSaveAndLoad()
+    {
+        HelianthusSavedData data = new HelianthusSavedData();
+        String altar = HelianthusSavedData.altarKey(new net.minecraft.resources.ResourceLocation("overworld"), new net.minecraft.core.BlockPos(1, 64, -2));
+        data.bind(altar, "novice");
+        assertEquals("novice", HelianthusSavedData.load(data.save(new CompoundTag())).getBinding("minecraft:overworld|1,64,-2"));
+    }
 }

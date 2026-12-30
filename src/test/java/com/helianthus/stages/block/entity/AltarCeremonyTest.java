@@ -138,4 +138,43 @@ class AltarCeremonyTest
 
         assertEquals(Event.CEREMONY_STARTED, committing.evaluate(40, STAGE, HOUSES, FULL, GATE, false));
     }
+
+    @Test
+    void zeroQuorumLetsOnePlayerFinishButNotAnEmptyAltar()
+    {
+        Map<String, Integer> quorums = Map.of("sun", 0, "moon", 0);
+        Map<String, List<ParticipantRecord>> solo = Map.of(AltarCeremony.NO_HOUSE, players(AltarCeremony.NO_HOUSE, 1));
+        AltarCeremony ceremony = new AltarCeremony();
+        assertEquals(Event.NONE, ceremony.evaluate(0, STAGE, quorums, Set.of(), Map.of(), GATE, false));
+        assertEquals(Event.COMMIT_STARTED, ceremony.evaluate(0, STAGE, quorums, Set.of(), solo, GATE, false));
+        assertEquals(Event.CEREMONY_STARTED, ceremony.evaluate(20, STAGE, quorums, Set.of(), solo, GATE, false));
+        assertEquals(Event.COMPLETED, ceremony.evaluate(220, STAGE, quorums, Set.of(), solo, GATE, false));
+        assertEquals(1, ceremony.getParticipants().size());
+
+        ceremony.evaluate(240, STAGE, quorums, Set.of(), solo, GATE, false);
+        ceremony.evaluate(260, STAGE, quorums, Set.of(), solo, GATE, false);
+        assertEquals(Event.ABORTED, ceremony.evaluate(280, STAGE, quorums, Set.of(), Map.of(), GATE, false));
+    }
+
+    @Test
+    void quorumsDifferPerHouseAndPledgesReplaceAttendance()
+    {
+        Map<String, Integer> quorums = Map.of("sun", 1, "moon", 2);
+        Map<String, List<ParticipantRecord>> present = Map.of("sun", players("sun", 1));
+        AltarCeremony ceremony = new AltarCeremony();
+        ceremony.evaluate(0, STAGE, quorums, Set.of(), present, GATE, false);
+        assertEquals(Set.of("sun"), ceremony.getReadyHouses());
+        assertEquals(Event.CEREMONY_STARTED, ceremony.evaluate(20, STAGE, quorums, Set.of("moon"), present, GATE, false));
+    }
+
+    @Test
+    void abortOnRequestOnlyAffectsARunningSession()
+    {
+        AltarCeremony ceremony = new AltarCeremony();
+        assertEquals(Event.NONE, ceremony.abortSession(0, GATE));
+        ceremony.evaluate(0, STAGE, HOUSES, PARTIAL, GATE);
+        assertEquals(Event.ABORTED, ceremony.abortSession(10, GATE));
+        assertEquals(10 + 60 * 20, ceremony.getDeadline());
+        assertEquals(Event.NONE, ceremony.abortSession(20, GATE));
+    }
 }

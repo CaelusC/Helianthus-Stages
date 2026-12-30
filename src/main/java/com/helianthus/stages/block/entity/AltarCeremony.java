@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,11 +19,15 @@ import java.util.TreeSet;
  * Ceremony state machine for one altar. Kept free of world access so it can be driven directly in tests.
  * IDLE -> COMMITTING (someone arrived) -> CEREMONY (every required house met quorum) -> back to IDLE on completion.
  * A commit timeout or a house dropping below quorum aborts into COOLDOWN, which returns to IDLE once it expires.
+ * Finishing is the COMPLETED event, not a phase: the unlock is stored with the stage and the altar is free again.
+ * A session needs at least one player present, even when a quorum of 0 or a command makes every house ready.
  * While the stage is sealed by an unfulfilled shared quest no session starts and COMMITTING never advances to CEREMONY.
  */
 public final class AltarCeremony
 {
     public static final int TICKS_PER_SECOND = 20;
+    // Groups players without a configured house; they can only take part when no house needs attendance
+    public static final String NO_HOUSE = "";
 
     public enum Phase
     {
@@ -46,36 +51,46 @@ public final class AltarCeremony
         return evaluate(gameTime, stageId, requiredHouses, presentByHouse, gate, false);
     }
 
+    // Every house uses the gate's quorum and none is ready by command
+    public Event evaluate(long gameTime, String stageId, Collection<String> requiredHouses,
+                          Map<String, List<ParticipantRecord>> presentByHouse, GateConfig gate, boolean sealed)
+    {
+        Map<String, Integer> quorums = new LinkedHashMap<>();
+        requiredHouses.forEach(house -> quorums.put(house, gate.quorumPerHouse()));
+        return evaluate(gameTime, stageId, quorums, Set.of(), presentByHouse, gate, sealed);
+    }
+
     /**
      * Advances the state machine by one evaluation.
      *
      * @param gameTime       current level game time in ticks
      * @param stageId        stage the altar would attempt, or null when no stage is available
-     * @param requiredHouses houses (team short names) that must all meet quorum
-     * @param presentByHouse eligible players near the altar, grouped by house team short name
+     * @param quorums        players needed from each required house, keyed by team short name
+     * @param pledgedHouses  houses that count as ready without meeting quorum
+     * @param presentByHouse eligible players near the altar by house team short name; {@link #NO_HOUSE} for the rest
      * @param sealed         true while the stage's required shared quest is unfulfilled
      */
-    public Event evaluate(long gameTime, String stageId, Collection<String> requiredHouses,
+    public Event evaluate(long gameTime, String stageId, Map<String, Integer> quorums, Set<String> pledgedHouses,
                           Map<String, List<ParticipantRecord>> presentByHouse, GateConfig gate, boolean sealed)
     {
         switch (phase)
         {
             case IDLE ->
             {
-                if (sealed || stageId == null || requiredHouses.isEmpty() || presentByHouse.values().stream().allMatch(List::isEmpty))
+                if (sealed || stageId == null || quorums.isEmpty() || presentByHouse.values().stream().allMatch(List::isEmpty))
                     return Event.NONE;
                 phase = Phase.COMMITTING;
                 this.stageId = stageId;
                 deadline = gameTime + (long) gate.commitTimeoutSeconds() * TICKS_PER_SECOND;
-                updateQuorum(requiredHouses, presentByHouse, gate);
+                updateQuorum(quorums, pledgedHouses, presentByHouse);
                 return Event.COMMIT_STARTED;
             }
             case COMMITTING ->
             {
                 if (!this.stageId.equals(stageId))
                     return abort(gameTime, gate);
-                updateQuorum(requiredHouses, presentByHouse, gate);
-                if (!sealed && readyHouses.containsAll(requiredHouses))
+                updateQuorum(quorums, pledgedHouses, presentByHouse);
+                if (!sealed && quorumMet(quorums))
                 {
                     phase = Phase.CEREMONY;
                     deadline = gameTime + (long) gate.ceremonySeconds() * TICKS_PER_SECOND;
@@ -85,8 +100,8 @@ public final class AltarCeremony
             }
             case CEREMONY ->
             {
-                updateQuorum(requiredHouses, presentByHouse, gate);
-                if (!this.stageId.equals(stageId) || !readyHouses.containsAll(requiredHouses))
+                updateQuorum(quorums, pledgedHouses, presentByHouse);
+                if (!this.stageId.equals(stageId) || !quorumMet(quorums))
                     return abort(gameTime, gate);
                 if (gameTime >= deadline)
                 {
@@ -108,17 +123,28 @@ public final class AltarCeremony
         return Event.NONE;
     }
 
-    private void updateQuorum(Collection<String> requiredHouses, Map<String, List<ParticipantRecord>> presentByHouse, GateConfig gate)
+    private boolean quorumMet(Map<String, Integer> quorums)
+    {
+        return !participants.isEmpty() && readyHouses.containsAll(quorums.keySet());
+    }
+
+    private void updateQuorum(Map<String, Integer> quorums, Set<String> pledgedHouses, Map<String, List<ParticipantRecord>> presentByHouse)
     {
         readyHouses.clear();
         participants.clear();
-        for (String house : requiredHouses)
-        {
+        quorums.forEach((house, quorum) -> {
             List<ParticipantRecord> present = presentByHouse.getOrDefault(house, List.of());
-            if (present.size() >= gate.quorumPerHouse())
+            if (present.size() >= quorum || pledgedHouses.contains(house))
                 readyHouses.add(house);
             participants.addAll(present);
-        }
+        });
+        participants.addAll(presentByHouse.getOrDefault(NO_HOUSE, List.of()));
+    }
+
+    // Aborts a running session on request; does nothing when none is running
+    public Event abortSession(long gameTime, GateConfig gate)
+    {
+        return phase == Phase.COMMITTING || phase == Phase.CEREMONY ? abort(gameTime, gate) : Event.NONE;
     }
 
     private Event abort(long gameTime, GateConfig gate)

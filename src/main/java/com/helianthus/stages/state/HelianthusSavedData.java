@@ -1,8 +1,10 @@
 package com.helianthus.stages.state;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -11,6 +13,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * All stage state that must survive a server restart. Stored once on the Overworld.
@@ -20,6 +23,8 @@ public class HelianthusSavedData extends SavedData
     public static final String NAME = "helianthus_stages";
 
     private final Map<String, StageData> stages = new HashMap<>();
+    // Altar key -> the only stage that altar may attempt
+    private final Map<String, String> bindings = new HashMap<>();
 
     public static HelianthusSavedData get(ServerLevel level)
     {
@@ -42,6 +47,37 @@ public class HelianthusSavedData extends SavedData
         StageData current = getStage(stageId);
         stages.put(stageId, new StageData(true, atEpochMs, participants, current.readiness()));
         setDirty();
+    }
+
+    // Forgets the unlock along with its participants and readiness
+    public void lockStage(String stageId)
+    {
+        if (stages.remove(stageId) != null)
+            setDirty();
+    }
+
+    public static String altarKey(ResourceLocation dimension, BlockPos pos)
+    {
+        return dimension + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
+
+    // The stage bound to an altar, or null when the altar follows the normal stage order
+    public String getBinding(String altarKey)
+    {
+        return bindings.get(altarKey);
+    }
+
+    public Map<String, String> getBindings()
+    {
+        return Collections.unmodifiableMap(bindings);
+    }
+
+    // A null stage clears the binding
+    public void bind(String altarKey, String stageId)
+    {
+        String previous = stageId == null ? bindings.remove(altarKey) : bindings.put(altarKey, stageId);
+        if (!Objects.equals(previous, stageId))
+            setDirty();
     }
 
     public void setReadiness(String stageId, String house, HouseReadinessState state)
@@ -87,6 +123,10 @@ public class HelianthusSavedData extends SavedData
             stagesTag.put(id, stageTag);
         });
         tag.put("stages", stagesTag);
+
+        CompoundTag bindingsTag = new CompoundTag();
+        bindings.forEach(bindingsTag::putString);
+        tag.put("bindings", bindingsTag);
         return tag;
     }
 
@@ -117,6 +157,9 @@ public class HelianthusSavedData extends SavedData
             data.stages.put(id, new StageData(stageTag.getBoolean("unlocked"), stageTag.getLong("unlockedAtEpochMs"),
                     participants, readiness));
         }
+        CompoundTag bindingsTag = tag.getCompound("bindings");
+        for (String altar : bindingsTag.getAllKeys())
+            data.bindings.put(altar, bindingsTag.getString(altar));
         return data;
     }
 }

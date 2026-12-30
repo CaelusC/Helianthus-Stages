@@ -1,6 +1,7 @@
 package com.helianthus.stages.network;
 
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.ChunkWatchEvent;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -38,6 +40,16 @@ public final class HelianthusNetwork
         CHANNEL.registerMessage(SYNC_CEREMONY_ID, SyncCeremonyPacket.class, SyncCeremonyPacket::encode, SyncCeremonyPacket::decode,
                 SyncCeremonyPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
+        MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
+    }
+
+    // Ceremony packets are only sent on change, so a player coming into range needs the current state
+    private static void onChunkWatch(ChunkWatchEvent.Watch event)
+    {
+        event.getChunk().getBlockEntities().values().forEach(blockEntity -> {
+            if (blockEntity instanceof HelianthusAltarBlockEntity altar)
+                CHANNEL.send(PacketDistributor.PLAYER.with(event::getPlayer), altar.currentPacket());
+        });
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event)

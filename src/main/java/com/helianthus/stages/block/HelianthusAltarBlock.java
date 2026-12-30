@@ -2,7 +2,9 @@ package com.helianthus.stages.block;
 
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.registry.HelianthusRegistry;
+import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -40,6 +42,16 @@ public class HelianthusAltarBlock extends BaseEntityBlock
             BlockEntityType<HelianthusAltarBlockEntity> expected)
     {
         return clientSide ? null : createTickerHelper(type, expected, HelianthusAltarBlockEntity::serverTick);
+    }
+
+    // A new altar placed here later must not inherit the old one's binding
+    @Override
+    @SuppressWarnings("deprecation") // overriding is the supported way to react to removal
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston)
+    {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel)
+            HelianthusSavedData.get(serverLevel).bind(HelianthusSavedData.altarKey(level.dimension().location(), pos), null);
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     // BaseEntityBlock defaults to INVISIBLE
