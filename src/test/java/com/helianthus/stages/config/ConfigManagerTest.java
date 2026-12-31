@@ -261,7 +261,7 @@ class ConfigManagerTest
 
         assertEquals(List.of(), ConfigManager.getLastErrors());
         assertEquals(3, ConfigManager.getHouses().size());
-        assertEquals("minecraft:ui.toast.challenge_complete", ConfigManager.getGate().completionSound());
+        assertEquals("helianthus_stages:altar.unlock", ConfigManager.getGate().completionSound());
         assertEquals(List.of("novice_tier", "apprentice_tier", "master_tier"),
                 ConfigManager.getStages().stream().map(StageConfig::id).toList());
         assertNull(ConfigManager.getStages().get(0).requiresQuest());

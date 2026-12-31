@@ -2,6 +2,8 @@ package com.helianthus.stages.gametest;
 
 import com.helianthus.core.time.Clock;
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.block.AltarState;
+import com.helianthus.stages.block.HelianthusAltarBlock;
 import com.helianthus.stages.block.entity.AltarCeremony;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.config.ConfigManager;
@@ -11,17 +13,26 @@ import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -30,11 +41,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /**
  * Altar scenes on a live server without FTB Teams or AStages. Config and saved data are global, so every scene
@@ -120,6 +133,30 @@ public final class AltarGameTests
 
     @AfterBatch(batch = "commands")
     public static void afterCommands(ServerLevel level)
+    {
+        restore(level);
+    }
+
+    @BeforeBatch(batch = "bedrock")
+    public static void beforeBedrock(ServerLevel level)
+    {
+        prepare(level, 1);
+    }
+
+    @AfterBatch(batch = "bedrock")
+    public static void afterBedrock(ServerLevel level)
+    {
+        restore(level);
+    }
+
+    @BeforeBatch(batch = "looks")
+    public static void beforeLooks(ServerLevel level)
+    {
+        prepare(level, 0);
+    }
+
+    @AfterBatch(batch = "looks")
+    public static void afterLooks(ServerLevel level)
     {
         restore(level);
     }
@@ -246,6 +283,100 @@ public final class AltarGameTests
                     removePlayer(helper, a);
                 })
                 .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY, batch = "bedrock", timeoutTicks = 100)
+    public static void onlyCreativeRemovesTheAltar(GameTestHelper helper)
+    {
+        HelianthusAltarBlockEntity altar = placeAltar(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = altar.getBlockPos();
+        FakePlayer player = addPlayer(helper, "a");
+        HelianthusSavedData data = HelianthusSavedData.get(level);
+        data.bind(altar.altarKey(level), "first");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(altar.getCeremony().isRunning() && !data.getStage("first").readiness().isEmpty(),
+                        "altar did not start a session"))
+                .thenExecute(() -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+                    helper.assertTrue(level.getBlockState(pos).getDestroyProgress(player, level, pos) == 0, "survival can mine the altar");
+                    mine(player, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos);
+                    mine(player, ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos);
+
+                    helper.setBlock(ALTAR.above(), Blocks.STONE);
+                    Vec3 blast = Vec3.atCenterOf(pos.above(2));
+                    level.explode(null, blast.x, blast.y, blast.z, 4.0F, Level.ExplosionInteraction.TNT);
+                    helper.assertBlockNotPresent(Blocks.STONE, ALTAR.above());
+                    helper.assertTrue(level.getBlockEntity(pos) == altar && altar.getCeremony().isRunning(), "altar did not survive");
+
+                    player.setGameMode(GameType.CREATIVE);
+                    mine(player, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos);
+                    helper.assertBlockPresent(Blocks.AIR, ALTAR);
+                    helper.assertTrue(altar.currentPacket().isIdle(), "removal did not clear the bar");
+                    helper.assertTrue(data.getStage("first").readiness().isEmpty(), "removal kept the attendance");
+                    helper.assertTrue(data.getBindings().isEmpty(), "removal kept the binding");
+                    removePlayer(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    // Walks through every look and sound: complete, denied, then an abort. The block entity and binding must survive each change
+    @GameTest(template = EMPTY, batch = "looks", timeoutTicks = 300)
+    public static void altarShowsAndSoundsItsState(GameTestHelper helper)
+    {
+        ServerLevel level = helper.getLevel();
+        HelianthusSavedData data = HelianthusSavedData.get(level);
+        HelianthusAltarBlockEntity altar = placeAltar(helper);
+        Vec3 center = Vec3.atCenterOf(altar.getBlockPos());
+        List<SoundEvent> heard = new ArrayList<>();
+        Consumer<PlayLevelSoundEvent.AtPosition> listener = event -> {
+            if (event.getLevel() == level && event.getPosition().equals(center))
+                heard.add(event.getSound().value());
+        };
+        MinecraftForge.EVENT_BUS.addListener(listener);
+        helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.IDLE);
+        FakePlayer[] player = {addPlayer(helper)};
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.ACTIVE))
+                .thenWaitUntil(() -> helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.COMPLETE))
+                .thenExecute(() -> {
+                    helper.assertTrue(heard.get(0) == HelianthusRegistry.ALTAR_START.get(), "no start sound");
+                    helper.assertTrue(heard.contains(HelianthusRegistry.ALTAR_TICK.get()), "no tick sound");
+                    helper.assertTrue(heard.get(heard.size() - 1) == HelianthusRegistry.ALTAR_UNLOCK.get(), "no unlock sound");
+                    heard.clear();
+                })
+                .thenWaitUntil(() -> helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.SEALED))
+                .thenExecute(() -> {
+                    helper.assertTrue(heard.isEmpty(), "players who just finished were denied");
+                    removePlayer(helper, player[0]);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> player[0] = addPlayer(helper))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(heard.equals(List.of(HelianthusRegistry.ALTAR_DENIED.get())), "a visit should be denied once");
+                    data.bind(altar.altarKey(level), "second");
+                    data.unlockStage("trial", NOW, List.of());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(altar.getCeremony().getPhase() == AltarCeremony.Phase.CEREMONY, "ceremony is not running"))
+                .thenExecute(() -> {
+                    helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.ACTIVE);
+                    removePlayer(helper, player[0]);
+                })
+                .thenWaitUntil(() -> helper.assertBlockProperty(ALTAR, HelianthusAltarBlock.STATE, AltarState.IDLE))
+                .thenExecute(() -> {
+                    MinecraftForge.EVENT_BUS.unregister(listener);
+                    helper.assertTrue(heard.get(heard.size() - 1) == HelianthusRegistry.ALTAR_ABORT.get(), "no abort sound");
+                    helper.assertTrue(level.getBlockEntity(altar.getBlockPos()) == altar, "a look change replaced the block entity");
+                    helper.assertTrue("second".equals(data.getBinding(altar.altarKey(level))), "a look change dropped the binding");
+                    helper.setBlock(ALTAR, Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
+    private static void mine(FakePlayer player, ServerboundPlayerActionPacket.Action action, BlockPos pos)
+    {
+        player.gameMode.handleBlockBreakAction(pos, action, Direction.UP, player.level().getMaxBuildHeight(), 0);
     }
 
     private static int run(GameTestHelper helper, String command)
