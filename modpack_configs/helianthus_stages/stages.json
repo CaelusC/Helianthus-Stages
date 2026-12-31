@@ -1,12 +1,29 @@
 [
   {
-    "id": "novice_tier",
+    "id": "starter",
     "order": 0,
-    "displayName": "Novice",
-    "astagesStage": "novice_tier",
+    "displayName": "Starter",
+    "astagesStage": "starter",
     "messages": {
       "unlockTitle": "{displayName} Tier",
-      "unlockSubtitle": "Novice spellcraft awakens",
+      "unlockSubtitle": "The first tools of iron",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Starter tier unlocked.\",\"color\":\"white\"}"
+    ]
+  },
+  {
+    "id": "novice_tier",
+    "order": 1,
+    "displayName": "Novice",
+    "astagesStage": "novice_tier",
+    "requiresStage": "starter",
+    "requiresQuest": "quest_novice_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Diamonds and the Nether open",
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
@@ -15,37 +32,54 @@
     ]
   },
   {
-    "id": "apprentice_tier",
-    "order": 1,
-    "displayName": "Apprentice",
-    "astagesStage": "apprentice_tier",
+    "id": "mid_tier",
+    "order": 2,
+    "displayName": "Mid",
+    "astagesStage": "mid_tier",
     "requiresStage": "novice_tier",
-    "requiresQuest": "quest_apprentice_trial",
+    "requiresQuest": "quest_mid_trial",
     "messages": {
       "unlockTitle": "{displayName} Tier",
-      "unlockSubtitle": "Gems and affixes stir",
+      "unlockSubtitle": "Enchanting and machines awaken",
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
       "execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1",
-      "tellraw @a {\"text\":\"Apprentice tier unlocked.\",\"color\":\"aqua\"}"
+      "tellraw @a {\"text\":\"Mid tier unlocked.\",\"color\":\"aqua\"}"
     ]
   },
   {
-    "id": "master_tier",
-    "order": 2,
-    "displayName": "Master",
-    "astagesStage": "master_tier",
-    "requiresStage": "apprentice_tier",
-    "requiresQuest": "quest_master_trial",
+    "id": "late_tier",
+    "order": 3,
+    "displayName": "Late",
+    "astagesStage": "late_tier",
+    "requiresStage": "mid_tier",
+    "requiresQuest": "quest_late_trial",
     "messages": {
       "unlockTitle": "{displayName} Tier",
-      "unlockSubtitle": "Archmage secrets revealed",
+      "unlockSubtitle": "Netherite and the End open",
       "broadcast": "The houses have reached the {displayName} tier."
     },
     "onUnlockCommands": [
       "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 0.8",
-      "tellraw @a {\"text\":\"Master tier unlocked.\",\"color\":\"gold\"}"
+      "tellraw @a {\"text\":\"Late tier unlocked.\",\"color\":\"gold\"}"
+    ]
+  },
+  {
+    "id": "endgame_tier",
+    "order": 4,
+    "displayName": "Endgame",
+    "astagesStage": "endgame_tier",
+    "requiresStage": "late_tier",
+    "requiresQuest": "quest_endgame_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Take to the skies",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:entity.ender_dragon.growl master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Endgame tier unlocked.\",\"color\":\"light_purple\"}"
     ]
   }
 ]

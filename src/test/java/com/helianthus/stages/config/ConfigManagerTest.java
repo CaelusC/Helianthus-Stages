@@ -262,11 +262,11 @@ class ConfigManagerTest
         assertEquals(List.of(), ConfigManager.getLastErrors());
         assertEquals(3, ConfigManager.getHouses().size());
         assertEquals("helianthus_stages:altar.unlock", ConfigManager.getGate().completionSound());
-        assertEquals(List.of("novice_tier", "apprentice_tier", "master_tier"),
+        assertEquals(List.of("starter", "novice_tier", "mid_tier", "late_tier", "endgame_tier"),
                 ConfigManager.getStages().stream().map(StageConfig::id).toList());
         assertNull(ConfigManager.getStages().get(0).requiresQuest());
-        assertEquals("quest_apprentice_trial", ConfigManager.getStages().get(1).requiresQuest());
-        assertEquals("quest_master_trial", ConfigManager.getStages().get(2).requiresQuest());
+        assertEquals("quest_novice_trial", ConfigManager.getStages().get(1).requiresQuest());
+        assertEquals("quest_mid_trial", ConfigManager.getStages().get(2).requiresQuest());
     }
 
     @Test
