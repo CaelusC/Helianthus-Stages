@@ -1,0 +1,56 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "endgame_tier"
+	group: "4E1A000000000001"
+	icon: "minecraft:elytra"
+	id: "4E1A000000000039"
+	order_index: 4
+	quests: [
+		{
+			dependencies: ["4E1A00000000002A"]
+			description: ["The End opens with the Late tier."]
+			id: "4E1A00000000002E"
+			rewards: [
+				{ id: "4E1A00000000002F", type: "xp", xp: 1000 }
+			]
+			tasks: [
+				{ id: "4E1A000000000030", type: "item", item: "minecraft:netherite_ingot", count: 1L }
+				{ id: "4E1A000000000031", type: "item", item: "minecraft:end_stone", count: 64L }
+			]
+			title: "The End"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E1A00000000002E"]
+			description: ["Opens the seal on the Endgame tier."]
+			id: "4E1A000000000032"
+			rewards: [
+				{ id: "4E1A000000000033", type: "command", command: "/astages server add quest_endgame_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E1A000000000034", type: "item", item: "minecraft:dragon_breath", count: 4L }
+				{ id: "4E1A000000000035", type: "item", item: "minecraft:chorus_fruit", count: 16L }
+			]
+			title: "Endgame Trial"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E1A000000000032"]
+			description: ["Marks your house ready for the Endgame tier. One player still has to stand at the altar."]
+			id: "4E1A000000000036"
+			rewards: [
+				{ id: "4E1A000000000037", type: "command", command: "/helianthus gate ready \"{team_id}\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E1A000000000038", type: "checkmark", title: "We are ready" }
+			]
+			title: "Report Ready"
+			x: 4.0d
+			y: 0.0d
+		}
+	]
+	title: "Endgame"
+}

@@ -1,0 +1,56 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "novice_tier"
+	group: "4E1A000000000001"
+	icon: "minecraft:iron_pickaxe"
+	id: "4E1A000000000015"
+	order_index: 1
+	quests: [
+		{
+			dependencies: ["4E1A000000000006"]
+			description: ["Iron opens with the Starter tier."]
+			id: "4E1A00000000000A"
+			rewards: [
+				{ id: "4E1A00000000000B", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "4E1A00000000000C", type: "item", item: "minecraft:iron_ingot", count: 32L }
+				{ id: "4E1A00000000000D", type: "item", item: "minecraft:bucket", count: 1L }
+			]
+			title: "Iron Age"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E1A00000000000A"]
+			description: ["Opens the seal on the Novice tier."]
+			id: "4E1A00000000000E"
+			rewards: [
+				{ id: "4E1A00000000000F", type: "command", command: "/astages server add quest_novice_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E1A000000000010", type: "item", item: "minecraft:gold_ingot", count: 16L }
+				{ id: "4E1A000000000011", type: "item", item: "minecraft:shield", count: 1L }
+			]
+			title: "Novice Trial"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E1A00000000000E"]
+			description: ["Marks your house ready for the Novice tier. One player still has to stand at the altar."]
+			id: "4E1A000000000012"
+			rewards: [
+				{ id: "4E1A000000000013", type: "command", command: "/helianthus gate ready \"{team_id}\" novice_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E1A000000000014", type: "checkmark", title: "We are ready" }
+			]
+			title: "Report Ready"
+			x: 4.0d
+			y: 0.0d
+		}
+	]
+	title: "Novice"
+}
