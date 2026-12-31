@@ -1,0 +1,15 @@
+{
+  "never": [
+    "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block", "minecraft:command_block_minecart",
+    "minecraft:structure_block", "minecraft:structure_void", "minecraft:jigsaw", "minecraft:barrier", "minecraft:light",
+    "minecraft:debug_stick", "minecraft:knowledge_book", "minecraft:bedrock", "minecraft:end_portal_frame", "minecraft:reinforced_deepslate",
+    "minecraft:spawner", "minecraft:bundle", "minecraft:player_head"
+  ],
+  "notEarly": [
+    "minecraft:ender_pearl", "minecraft:ender_eye", "minecraft:chorus_fruit", "minecraft:recovery_compass", "minecraft:lodestone",
+    "minecraft:elytra", "minecraft:shulker_box", "minecraft:ender_chest", "minecraft:writable_book", "minecraft:written_book",
+    "minecraft:hopper", "minecraft:hopper_minecart", "minecraft:piston", "minecraft:sticky_piston", "minecraft:tnt", "minecraft:tnt_minecart",
+    "minecraft:end_crystal", "minecraft:respawn_anchor", "minecraft:dragon_egg", "minecraft:beacon", "minecraft:enchanted_golden_apple",
+    "minecraft:experience_bottle", "minecraft:enchanted_book"
+  ]
+}

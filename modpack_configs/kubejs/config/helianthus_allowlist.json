@@ -1,0 +1,191 @@
+{
+  "denyMods": ["minecraft"],
+  "unlistedStage": "helianthus_unlisted",
+  "exempt": {
+    "tags": [
+      "minecraft:logs", "minecraft:planks", "minecraft:beds", "minecraft:boats", "minecraft:signs", "minecraft:wooden_doors",
+      "minecraft:wooden_slabs", "minecraft:wooden_stairs", "minecraft:wooden_fences", "forge:fence_gates/wooden",
+      "minecraft:wooden_trapdoors", "minecraft:wooden_buttons", "minecraft:wooden_pressure_plates", "minecraft:saplings",
+      "minecraft:leaves", "minecraft:dirt", "minecraft:sand", "minecraft:wool", "minecraft:coals", "forge:chests/wooden",
+      "forge:seeds", "forge:crops/wheat", "forge:crops/carrot", "forge:crops/potato", "forge:crops/beetroot", "forge:rods/wooden",
+      "forge:string", "forge:feathers", "forge:leather", "forge:bones", "forge:eggs", "forge:gravel"
+    ],
+    "items": [
+      "minecraft:crafting_table", "minecraft:furnace", "minecraft:torch", "minecraft:ladder", "minecraft:barrel",
+      "minecraft:campfire", "minecraft:cobblestone", "minecraft:stone", "minecraft:flint", "minecraft:bowl", "minecraft:grass",
+      "minecraft:tall_grass", "minecraft:wooden_sword", "minecraft:wooden_pickaxe", "minecraft:wooden_axe", "minecraft:wooden_shovel",
+      "minecraft:wooden_hoe", "minecraft:stone_sword", "minecraft:stone_pickaxe", "minecraft:stone_axe", "minecraft:stone_shovel",
+      "minecraft:stone_hoe", "minecraft:apple", "minecraft:bread", "minecraft:cookie", "minecraft:sweet_berries",
+      "minecraft:melon_slice", "minecraft:dried_kelp", "minecraft:beef", "minecraft:cooked_beef", "minecraft:porkchop",
+      "minecraft:cooked_porkchop", "minecraft:chicken", "minecraft:cooked_chicken", "minecraft:mutton", "minecraft:cooked_mutton",
+      "minecraft:rabbit", "minecraft:cooked_rabbit", "minecraft:cod", "minecraft:cooked_cod", "minecraft:salmon",
+      "minecraft:cooked_salmon", "minecraft:baked_potato", "minecraft:mushroom_stew", "minecraft:beetroot_soup",
+      "minecraft:rotten_flesh", "minecraft:spider_eye", "minecraft:poisonous_potato", "minecraft:tropical_fish",
+      "minecraft:pufferfish", "minecraft:paper", "minecraft:book", "minecraft:dirt_path", "minecraft:farmland"
+    ]
+  },
+  "stages": {
+    "starter": {
+      "tags": [
+        "minecraft:stairs", "minecraft:slabs", "minecraft:walls", "minecraft:fences", "minecraft:fence_gates", "minecraft:doors",
+        "minecraft:trapdoors", "minecraft:buttons", "minecraft:signs", "minecraft:hanging_signs", "minecraft:wool_carpets",
+        "minecraft:candles", "minecraft:banners", "minecraft:terracotta", "minecraft:flowers", "minecraft:stone_bricks", "forge:glass",
+        "forge:glass_panes", "forge:sandstone", "forge:stone", "forge:cobblestone/normal", "forge:cobblestone/mossy",
+        "forge:cobblestone/deepslate", "forge:dyes", "forge:mushrooms", "forge:slimeballs", "forge:gunpowder", "forge:ores/coal",
+        "forge:ores/iron", "forge:ores/copper", "forge:ores/gold", "forge:raw_materials", "forge:ingots/iron", "forge:ingots/copper",
+        "forge:ingots/gold", "forge:ingots/brick", "forge:nuggets", "forge:storage_blocks/coal", "forge:storage_blocks/iron",
+        "forge:storage_blocks/copper", "forge:storage_blocks/gold", "forge:storage_blocks/raw_iron", "forge:storage_blocks/raw_copper",
+        "forge:storage_blocks/raw_gold", "forge:shears", "minecraft:decorated_pot_sherds"
+      ],
+      "items": [
+        "minecraft:iron_sword", "minecraft:iron_pickaxe", "minecraft:iron_axe", "minecraft:iron_shovel", "minecraft:iron_hoe",
+        "minecraft:golden_sword", "minecraft:golden_pickaxe", "minecraft:golden_axe", "minecraft:golden_shovel", "minecraft:golden_hoe",
+        "minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots",
+        "minecraft:golden_helmet", "minecraft:golden_chestplate", "minecraft:golden_leggings", "minecraft:golden_boots",
+        "minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots",
+        "minecraft:chainmail_helmet", "minecraft:chainmail_chestplate", "minecraft:chainmail_leggings", "minecraft:chainmail_boots",
+        "minecraft:leather_horse_armor", "minecraft:iron_horse_armor", "minecraft:golden_horse_armor", "minecraft:turtle_helmet",
+        "minecraft:scute", "minecraft:shield", "minecraft:bow", "minecraft:arrow", "minecraft:fishing_rod", "minecraft:flint_and_steel",
+        "minecraft:saddle", "minecraft:lead", "minecraft:name_tag", "minecraft:spyglass", "minecraft:brush", "minecraft:bucket",
+        "minecraft:water_bucket", "minecraft:lava_bucket", "minecraft:milk_bucket", "minecraft:powder_snow_bucket",
+        "minecraft:cod_bucket", "minecraft:salmon_bucket", "minecraft:tropical_fish_bucket", "minecraft:pufferfish_bucket",
+        "minecraft:axolotl_bucket", "minecraft:tadpole_bucket", "minecraft:minecart", "minecraft:chest_minecart",
+        "minecraft:furnace_minecart", "minecraft:rail", "minecraft:powered_rail", "minecraft:detector_rail", "minecraft:activator_rail",
+        "minecraft:carrot_on_a_stick", "minecraft:smoker", "minecraft:blast_furnace", "minecraft:stonecutter", "minecraft:loom",
+        "minecraft:cartography_table", "minecraft:fletching_table", "minecraft:composter", "minecraft:cauldron", "minecraft:lectern",
+        "minecraft:bookshelf", "minecraft:chiseled_bookshelf", "minecraft:bell", "minecraft:jukebox", "minecraft:note_block",
+        "minecraft:compass", "minecraft:clock", "minecraft:map", "minecraft:filled_map", "minecraft:item_frame", "minecraft:painting",
+        "minecraft:armor_stand", "minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:lantern", "minecraft:jack_o_lantern",
+        "minecraft:chain", "minecraft:iron_bars", "minecraft:scaffolding", "minecraft:lightning_rod", "minecraft:glass_bottle",
+        "minecraft:potion", "minecraft:sugar", "minecraft:sugar_cane", "minecraft:pumpkin", "minecraft:carved_pumpkin",
+        "minecraft:melon", "minecraft:pumpkin_pie", "minecraft:cake", "minecraft:honey_bottle", "minecraft:honeycomb",
+        "minecraft:honeycomb_block", "minecraft:honey_block", "minecraft:hay_block", "minecraft:bee_nest", "minecraft:beehive",
+        "minecraft:golden_carrot", "minecraft:glow_berries", "minecraft:rabbit_stew", "minecraft:suspicious_stew",
+        "minecraft:dried_kelp_block", "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle", "minecraft:cocoa_beans",
+        "minecraft:cactus", "minecraft:bamboo", "minecraft:bamboo_block", "minecraft:stripped_bamboo_block", "minecraft:bamboo_mosaic",
+        "minecraft:bone_block", "minecraft:rabbit_hide", "minecraft:rabbit_foot", "minecraft:ink_sac", "minecraft:glow_ink_sac",
+        "minecraft:glow_item_frame", "minecraft:phantom_membrane", "minecraft:slime_block", "minecraft:turtle_egg",
+        "minecraft:goat_horn", "minecraft:disc_fragment_5", "minecraft:nautilus_shell", "minecraft:clay", "minecraft:clay_ball",
+        "minecraft:bricks", "minecraft:mud_bricks", "minecraft:packed_mud", "minecraft:mangrove_roots", "minecraft:smooth_stone",
+        "minecraft:chiseled_deepslate", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_bricks",
+        "minecraft:cracked_deepslate_tiles", "minecraft:calcite", "minecraft:dripstone_block", "minecraft:pointed_dripstone",
+        "minecraft:smooth_basalt", "minecraft:basalt", "minecraft:polished_basalt", "minecraft:suspicious_gravel", "minecraft:ice",
+        "minecraft:packed_ice", "minecraft:blue_ice", "minecraft:snow", "minecraft:snow_block", "minecraft:snowball",
+        "minecraft:cobweb", "minecraft:sponge", "minecraft:wet_sponge", "minecraft:brown_mushroom_block",
+        "minecraft:red_mushroom_block", "minecraft:mushroom_stem", "minecraft:moss_carpet", "minecraft:vine", "minecraft:glow_lichen",
+        "minecraft:lily_pad", "minecraft:fern", "minecraft:large_fern", "minecraft:dead_bush", "minecraft:hanging_roots",
+        "minecraft:big_dripleaf", "minecraft:small_dripleaf", "minecraft:spore_blossom", "minecraft:pitcher_pod",
+        "minecraft:torchflower_seeds", "minecraft:sniffer_egg", "minecraft:frogspawn", "minecraft:bone_meal",
+        "minecraft:exposed_copper", "minecraft:weathered_copper", "minecraft:oxidized_copper", "minecraft:waxed_copper_block",
+        "minecraft:waxed_exposed_copper", "minecraft:waxed_weathered_copper", "minecraft:waxed_oxidized_copper", "minecraft:cut_copper",
+        "minecraft:exposed_cut_copper", "minecraft:weathered_cut_copper", "minecraft:oxidized_cut_copper", "minecraft:waxed_cut_copper",
+        "minecraft:waxed_exposed_cut_copper", "minecraft:waxed_weathered_cut_copper", "minecraft:waxed_oxidized_cut_copper",
+        "minecraft:stone_pressure_plate", "minecraft:light_weighted_pressure_plate", "minecraft:heavy_weighted_pressure_plate",
+        "minecraft:lever", "minecraft:tripwire_hook", "minecraft:white_concrete", "minecraft:orange_concrete",
+        "minecraft:magenta_concrete", "minecraft:light_blue_concrete", "minecraft:yellow_concrete", "minecraft:lime_concrete",
+        "minecraft:pink_concrete", "minecraft:gray_concrete", "minecraft:light_gray_concrete", "minecraft:cyan_concrete",
+        "minecraft:purple_concrete", "minecraft:blue_concrete", "minecraft:brown_concrete", "minecraft:green_concrete",
+        "minecraft:red_concrete", "minecraft:black_concrete", "minecraft:white_concrete_powder", "minecraft:orange_concrete_powder",
+        "minecraft:magenta_concrete_powder", "minecraft:light_blue_concrete_powder", "minecraft:yellow_concrete_powder",
+        "minecraft:lime_concrete_powder", "minecraft:pink_concrete_powder", "minecraft:gray_concrete_powder",
+        "minecraft:light_gray_concrete_powder", "minecraft:cyan_concrete_powder", "minecraft:purple_concrete_powder",
+        "minecraft:blue_concrete_powder", "minecraft:brown_concrete_powder", "minecraft:green_concrete_powder",
+        "minecraft:red_concrete_powder", "minecraft:black_concrete_powder", "minecraft:white_glazed_terracotta",
+        "minecraft:orange_glazed_terracotta", "minecraft:magenta_glazed_terracotta", "minecraft:light_blue_glazed_terracotta",
+        "minecraft:yellow_glazed_terracotta", "minecraft:lime_glazed_terracotta", "minecraft:pink_glazed_terracotta",
+        "minecraft:gray_glazed_terracotta", "minecraft:light_gray_glazed_terracotta", "minecraft:cyan_glazed_terracotta",
+        "minecraft:purple_glazed_terracotta", "minecraft:blue_glazed_terracotta", "minecraft:brown_glazed_terracotta",
+        "minecraft:green_glazed_terracotta", "minecraft:red_glazed_terracotta", "minecraft:black_glazed_terracotta",
+        "minecraft:tube_coral", "minecraft:tube_coral_block", "minecraft:tube_coral_fan", "minecraft:brain_coral",
+        "minecraft:brain_coral_block", "minecraft:brain_coral_fan", "minecraft:bubble_coral", "minecraft:bubble_coral_block",
+        "minecraft:bubble_coral_fan", "minecraft:fire_coral", "minecraft:fire_coral_block", "minecraft:fire_coral_fan",
+        "minecraft:horn_coral", "minecraft:horn_coral_block", "minecraft:horn_coral_fan", "minecraft:dead_tube_coral",
+        "minecraft:dead_tube_coral_block", "minecraft:dead_tube_coral_fan", "minecraft:dead_brain_coral",
+        "minecraft:dead_brain_coral_block", "minecraft:dead_brain_coral_fan", "minecraft:dead_bubble_coral",
+        "minecraft:dead_bubble_coral_block", "minecraft:dead_bubble_coral_fan", "minecraft:dead_fire_coral",
+        "minecraft:dead_fire_coral_block", "minecraft:dead_fire_coral_fan", "minecraft:dead_horn_coral",
+        "minecraft:dead_horn_coral_block", "minecraft:dead_horn_coral_fan"
+      ]
+    },
+    "novice_tier": {
+      "tags": [
+        "forge:ores/diamond", "forge:ores/emerald", "forge:ores/lapis", "forge:ores/redstone", "forge:ores/quartz",
+        "forge:gems/diamond", "forge:gems/emerald", "forge:gems/lapis", "forge:gems/quartz", "forge:gems/amethyst",
+        "forge:dusts/redstone", "forge:dusts/glowstone", "forge:obsidian", "forge:netherrack", "forge:rods/blaze",
+        "forge:crops/nether_wart", "forge:ingots/nether_brick", "forge:storage_blocks/redstone", "forge:storage_blocks/lapis",
+        "forge:storage_blocks/emerald", "forge:storage_blocks/quartz", "forge:storage_blocks/amethyst"
+      ],
+      "items": [
+        "minecraft:redstone_torch", "minecraft:repeater", "minecraft:comparator", "minecraft:redstone_lamp",
+        "minecraft:daylight_detector", "minecraft:target", "minecraft:dropper", "minecraft:dispenser", "minecraft:sculk_sensor",
+        "minecraft:golden_apple", "minecraft:glistering_melon_slice", "minecraft:crossbow", "minecraft:spectral_arrow",
+        "minecraft:firework_star", "minecraft:firework_rocket", "minecraft:fire_charge", "minecraft:glowstone", "minecraft:soul_sand",
+        "minecraft:soul_soil", "minecraft:soul_torch", "minecraft:soul_lantern", "minecraft:soul_campfire", "minecraft:magma_block",
+        "minecraft:magma_cream", "minecraft:blaze_powder", "minecraft:ghast_tear", "minecraft:crying_obsidian", "minecraft:shroomlight",
+        "minecraft:crimson_nylium", "minecraft:warped_nylium", "minecraft:crimson_roots", "minecraft:warped_roots",
+        "minecraft:crimson_fungus", "minecraft:warped_fungus", "minecraft:nether_sprouts", "minecraft:weeping_vines",
+        "minecraft:twisting_vines", "minecraft:nether_wart_block", "minecraft:warped_wart_block", "minecraft:warped_fungus_on_a_stick",
+        "minecraft:blackstone", "minecraft:gilded_blackstone", "minecraft:polished_blackstone", "minecraft:polished_blackstone_bricks",
+        "minecraft:chiseled_polished_blackstone", "minecraft:cracked_polished_blackstone_bricks",
+        "minecraft:polished_blackstone_pressure_plate", "minecraft:nether_bricks", "minecraft:red_nether_bricks",
+        "minecraft:chiseled_nether_bricks", "minecraft:cracked_nether_bricks", "minecraft:chiseled_quartz_block",
+        "minecraft:quartz_bricks", "minecraft:quartz_pillar", "minecraft:smooth_quartz", "minecraft:amethyst_cluster",
+        "minecraft:large_amethyst_bud", "minecraft:medium_amethyst_bud", "minecraft:small_amethyst_bud", "minecraft:ochre_froglight",
+        "minecraft:verdant_froglight", "minecraft:pearlescent_froglight", "minecraft:flower_banner_pattern",
+        "minecraft:creeper_banner_pattern", "minecraft:skull_banner_pattern", "minecraft:mojang_banner_pattern",
+        "minecraft:globe_banner_pattern", "minecraft:piglin_banner_pattern"
+      ]
+    },
+    "mid_tier": {
+      "tags": [
+        "forge:storage_blocks/diamond", "forge:gems/prismarine", "forge:dusts/prismarine", "minecraft:music_discs"
+      ],
+      "items": [
+        "minecraft:enchanting_table", "minecraft:enchanted_book", "minecraft:anvil", "minecraft:chipped_anvil",
+        "minecraft:damaged_anvil", "minecraft:grindstone", "minecraft:experience_bottle", "minecraft:writable_book",
+        "minecraft:written_book", "minecraft:brewing_stand", "minecraft:splash_potion", "minecraft:fermented_spider_eye",
+        "minecraft:diamond_sword", "minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel",
+        "minecraft:diamond_hoe", "minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings",
+        "minecraft:diamond_boots", "minecraft:diamond_horse_armor", "minecraft:ender_pearl", "minecraft:piston",
+        "minecraft:sticky_piston", "minecraft:observer", "minecraft:hopper", "minecraft:hopper_minecart", "minecraft:tnt",
+        "minecraft:tnt_minecart", "minecraft:prismarine", "minecraft:prismarine_bricks", "minecraft:dark_prismarine",
+        "minecraft:sea_lantern", "minecraft:skeleton_skull", "minecraft:zombie_head", "minecraft:creeper_head", "minecraft:piglin_head",
+        "minecraft:sculk", "minecraft:sculk_vein", "minecraft:sculk_catalyst", "minecraft:calibrated_sculk_sensor"
+      ]
+    },
+    "late_tier": {
+      "tags": [
+        "forge:ores/netherite_scrap", "forge:ingots/netherite", "forge:storage_blocks/netherite", "forge:end_stones",
+        "minecraft:trim_templates"
+      ],
+      "items": [
+        "minecraft:smithing_table", "minecraft:netherite_scrap", "minecraft:netherite_sword", "minecraft:netherite_pickaxe",
+        "minecraft:netherite_axe", "minecraft:netherite_shovel", "minecraft:netherite_hoe", "minecraft:netherite_helmet",
+        "minecraft:netherite_chestplate", "minecraft:netherite_leggings", "minecraft:netherite_boots", "minecraft:ender_eye",
+        "minecraft:ender_chest", "minecraft:trident", "minecraft:tipped_arrow", "minecraft:lingering_potion", "minecraft:dragon_breath",
+        "minecraft:end_stone_bricks", "minecraft:end_rod", "minecraft:chorus_fruit", "minecraft:popped_chorus_fruit",
+        "minecraft:chorus_flower", "minecraft:chorus_plant", "minecraft:purpur_block", "minecraft:purpur_pillar",
+        "minecraft:heart_of_the_sea", "minecraft:conduit", "minecraft:totem_of_undying", "minecraft:lodestone",
+        "minecraft:respawn_anchor", "minecraft:echo_shard", "minecraft:recovery_compass", "minecraft:wither_skeleton_skull",
+        "minecraft:dragon_head", "minecraft:sculk_shrieker"
+      ]
+    },
+    "endgame_tier": {
+      "tags": [
+        "forge:nether_stars"
+      ],
+      "items": [
+        "minecraft:elytra", "minecraft:shulker_shell", "minecraft:beacon", "minecraft:end_crystal", "minecraft:dragon_egg",
+        "minecraft:enchanted_golden_apple", "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box",
+        "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box",
+        "minecraft:lime_shulker_box", "minecraft:pink_shulker_box", "minecraft:gray_shulker_box", "minecraft:light_gray_shulker_box",
+        "minecraft:cyan_shulker_box", "minecraft:purple_shulker_box", "minecraft:blue_shulker_box", "minecraft:brown_shulker_box",
+        "minecraft:green_shulker_box", "minecraft:red_shulker_box", "minecraft:black_shulker_box"
+      ]
+    }
+  },
+  "dimensions": {
+    "minecraft:the_nether": "novice_tier",
+    "minecraft:the_end": "late_tier"
+  }
+}
