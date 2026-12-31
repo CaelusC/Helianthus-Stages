@@ -1,0 +1,32 @@
+{
+  "id": "free_feast",
+  "name": "Free Feast",
+  "pitch": "Eat now. The table is already set.",
+  "weight": 6,
+  "deceptive": true,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cooked_porkchop",
+      "amount": 16
+    }
+  ],
+  "cost": [],
+  "hiddenCost": [
+    {
+      "type": "levels",
+      "amount": 5
+    },
+    {
+      "type": "debt",
+      "amount": 8
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 14400
+}

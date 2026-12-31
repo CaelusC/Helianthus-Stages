@@ -1,0 +1,21 @@
+{
+  "id": "stage_presence",
+  "name": "Stage Presence",
+  "pitch": "Three more hearts for half an hour. Everyone will look at you.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "max_health",
+      "amount": 6
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 8
+    }
+  ],
+  "durationSeconds": 1800,
+  "cooldownSeconds": 7200
+}

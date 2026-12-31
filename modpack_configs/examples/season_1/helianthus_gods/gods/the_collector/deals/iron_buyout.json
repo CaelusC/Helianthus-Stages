@@ -1,0 +1,23 @@
+{
+  "id": "iron_buyout",
+  "name": "Iron Buyout",
+  "pitch": "I have too much iron. Bring emeralds and it is yours.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "amount": 32
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:emerald",
+      "amount": 8
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 3600
+}

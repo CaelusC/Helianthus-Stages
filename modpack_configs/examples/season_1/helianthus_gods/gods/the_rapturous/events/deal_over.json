@@ -1,0 +1,9 @@
+{
+  "id": "deal_over",
+  "on": "deal_expired",
+  "text": "{deal} is over. It suited you.",
+  "display": "chat",
+  "chance": 1.0,
+  "cooldownSeconds": 0,
+  "offer": false
+}

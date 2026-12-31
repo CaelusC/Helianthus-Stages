@@ -1,0 +1,29 @@
+{
+  "id": "welcome_gift",
+  "name": "Welcome Gift",
+  "pitch": "Eight emeralds for two gold. Call it a welcome gift.",
+  "weight": 6,
+  "deceptive": true,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:emerald",
+      "amount": 8
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:gold_ingot",
+      "amount": 2
+    }
+  ],
+  "hiddenCost": [
+    {
+      "type": "debt",
+      "amount": 12
+    }
+  ],
+  "durationSeconds": 0,
+  "cooldownSeconds": 14400
+}

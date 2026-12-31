@@ -1,0 +1,9 @@
+{
+  "id": "respawn_snack",
+  "on": "respawn",
+  "text": "You look hungry, {player}.",
+  "display": "chat",
+  "chance": 0.2,
+  "cooldownSeconds": 3600,
+  "offer": true
+}

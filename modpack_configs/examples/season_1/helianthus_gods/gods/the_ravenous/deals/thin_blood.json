@@ -1,0 +1,21 @@
+{
+  "id": "thin_blood",
+  "name": "Thin Blood",
+  "pitch": "Give me two hearts for half an hour. I pay in levels.",
+  "weight": 6,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "levels",
+      "amount": 12
+    }
+  ],
+  "cost": [
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "durationSeconds": 1800,
+  "cooldownSeconds": 7200
+}
