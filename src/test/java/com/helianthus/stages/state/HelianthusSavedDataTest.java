@@ -65,6 +65,17 @@ class HelianthusSavedDataTest
     }
 
     @Test
+    void clearingAttendanceKeepsPledges()
+    {
+        HelianthusSavedData data = new HelianthusSavedData();
+        HouseReadinessState pledge = new HouseReadinessState(true, 1L, HouseReadinessState.VIA_COMMAND);
+        data.setReadiness("novice", "sun", pledge);
+        data.setReadiness("novice", "moon", new HouseReadinessState(true, 1L, HouseReadinessState.VIA_ALTAR));
+        data.clearAltarReadiness();
+        assertEquals(Map.of("sun", pledge), data.getStage("novice").readiness());
+    }
+
+    @Test
     void bindingsSurviveSaveAndLoad()
     {
         HelianthusSavedData data = new HelianthusSavedData();

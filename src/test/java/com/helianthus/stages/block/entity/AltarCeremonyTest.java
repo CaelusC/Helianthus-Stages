@@ -168,6 +168,25 @@ class AltarCeremonyTest
     }
 
     @Test
+    void resealingDuringCeremonyAborts()
+    {
+        AltarCeremony ceremony = new AltarCeremony();
+        ceremony.evaluate(0, STAGE, HOUSES, FULL, GATE);
+        ceremony.evaluate(20, STAGE, HOUSES, FULL, GATE);
+        assertEquals(Event.ABORTED, ceremony.evaluate(220, STAGE, HOUSES, FULL, GATE, true));
+    }
+
+    @Test
+    void houseLeavingOnTheLastTickStillAborts()
+    {
+        AltarCeremony ceremony = new AltarCeremony();
+        ceremony.evaluate(0, STAGE, HOUSES, FULL, GATE);
+        ceremony.evaluate(20, STAGE, HOUSES, FULL, GATE);
+        assertEquals(Event.ABORTED, ceremony.evaluate(220, STAGE, HOUSES, Map.of("sun", players("sun", 2)), GATE));
+        assertTrue(ceremony.getParticipants().isEmpty());
+    }
+
+    @Test
     void abortOnRequestOnlyAffectsARunningSession()
     {
         AltarCeremony ceremony = new AltarCeremony();

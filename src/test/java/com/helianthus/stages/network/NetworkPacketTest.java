@@ -44,7 +44,7 @@ class NetworkPacketTest
     @Test
     void sealedCeremonyRoundTrip()
     {
-        SyncCeremonyPacket packet = new SyncCeremonyPacket(BlockPos.ZERO, "novice", 0, Map.of(), "shared_monopoly");
+        SyncCeremonyPacket packet = SyncCeremonyPacket.sealed(BlockPos.ZERO, "novice", "shared_monopoly");
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         packet.encode(buf);
         assertEquals(packet, SyncCeremonyPacket.decode(buf));

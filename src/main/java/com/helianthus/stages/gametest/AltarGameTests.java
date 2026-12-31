@@ -1,9 +1,12 @@
 package com.helianthus.stages.gametest;
 
+import com.helianthus.core.time.Clock;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.entity.AltarCeremony;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.integration.TeamsBridge;
+import com.helianthus.stages.network.SyncCeremonyPacket;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.mojang.authlib.GameProfile;
@@ -12,6 +15,7 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
@@ -23,10 +27,14 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Altar scenes on a live server without FTB Teams or AStages. Config and saved data are global, so every scene
@@ -47,27 +55,55 @@ public final class AltarGameTests
             + "{\"id\":\"second\",\"order\":1,\"displayName\":\"Second\",\"astagesStage\":\"second\",\"requiresStage\":\"first\","
             + "\"requiresQuest\":\"trial\",\"messages\":{}}]";
 
+    // Two houses' stages on one tier
+    private static final String TIER = "[{\"id\":\"first\",\"order\":0,\"displayName\":\"First\",\"astagesStage\":\"first\",\"messages\":{}},"
+            + "{\"id\":\"second\",\"order\":0,\"displayName\":\"Second\",\"astagesStage\":\"second\",\"messages\":{}}]";
+
     private AltarGameTests()
     {
     }
 
     @BeforeBatch(batch = "solo")
-    public static void beforeSolo(ServerLevel level) throws IOException
+    public static void beforeSolo(ServerLevel level)
     {
         prepare(level, 0);
     }
 
     @BeforeBatch(batch = "seal")
-    public static void beforeSeal(ServerLevel level) throws IOException
+    public static void beforeSeal(ServerLevel level)
     {
         prepare(level, 0);
         HelianthusSavedData.get(level).unlockStage("first", NOW, List.of());
     }
 
     @BeforeBatch(batch = "commands")
-    public static void beforeCommands(ServerLevel level) throws IOException
+    public static void beforeCommands(ServerLevel level)
     {
         prepare(level, 1);
+    }
+
+    @BeforeBatch(batch = "atomic")
+    public static void beforeAtomic(ServerLevel level)
+    {
+        prepare(level, 1, TIER);
+    }
+
+    @BeforeBatch(batch = "locked")
+    public static void beforeLocked(ServerLevel level)
+    {
+        prepare(level, 1);
+    }
+
+    @AfterBatch(batch = "atomic")
+    public static void afterAtomic(ServerLevel level)
+    {
+        restore(level);
+    }
+
+    @AfterBatch(batch = "locked")
+    public static void afterLocked(ServerLevel level)
+    {
+        restore(level);
     }
 
     @AfterBatch(batch = "solo")
@@ -110,7 +146,7 @@ public final class AltarGameTests
         HelianthusSavedData data = HelianthusSavedData.get(helper.getLevel());
         helper.runAtTickTime(60, () -> {
             helper.assertTrue(altar.getCeremony().getPhase() == AltarCeremony.Phase.IDLE, "sealed altar started a session");
-            helper.assertTrue(altar.currentPacket().sealedByQuest().equals("trial"), "seal was not synced");
+            helper.assertTrue(altar.currentPacket().equals(SyncCeremonyPacket.sealed(altar.getBlockPos(), "second", "trial")), "seal was not synced");
             data.unlockStage("trial", NOW, List.of());
             helper.succeedWhen(() -> {
                 helper.assertTrue(data.getStage("second").unlocked(), "second stage is not unlocked yet");
@@ -142,6 +178,76 @@ public final class AltarGameTests
         helper.succeed();
     }
 
+    // Every way to interrupt a running ceremony, then one that finishes. Each round needs a fresh altar without a cooldown
+    @GameTest(template = EMPTY, batch = "atomic", timeoutTicks = 400)
+    public static void interruptedCeremonyUnlocksNothingAndClearsItsBar(GameTestHelper helper)
+    {
+        HelianthusSavedData data = HelianthusSavedData.get(helper.getLevel());
+        AtomicBoolean broken = new AtomicBoolean();
+        Clock clock = () -> {
+            if (broken.getAndSet(false))
+                throw new IllegalStateException("Expected by the interrupt game test");
+            return NOW;
+        };
+        HelianthusAltarBlockEntity[] altar = {placeAltar(helper, clock)};
+        FakePlayer a = addPlayer(helper, "a");
+        FakePlayer[] b = {addPlayer(helper, "b")};
+
+        GameTestSequence sequence = helper.startSequence();
+        List<Runnable> interruptions = List.of(
+                () -> helper.getLevel().removePlayerImmediately(b[0], Entity.RemovalReason.CHANGED_DIMENSION),
+                () -> loadConfig(1, TIER),
+                () -> broken.set(true),
+                () -> helper.setBlock(ALTAR, Blocks.AIR));
+        for (Runnable interruption : interruptions)
+            sequence.thenWaitUntil(() -> helper.assertTrue(altar[0].getCeremony().getPhase() == AltarCeremony.Phase.CEREMONY
+                            && altar[0].currentPacket().status() == SyncCeremonyPacket.Status.ACTIVE, "ceremony is not running"))
+                    .thenExecute(interruption)
+                    .thenWaitUntil(() -> helper.assertTrue(altar[0].currentPacket().isIdle(), "bar was not cleared"))
+                    .thenExecute(() -> {
+                        helper.assertTrue(!data.getStage("first").unlocked() && !data.getStage("second").unlocked(), "a stage was unlocked");
+                        helper.assertTrue(data.getStage("first").readiness().isEmpty() && data.getStage("second").readiness().isEmpty(),
+                                "attendance was left behind");
+                        helper.setBlock(ALTAR, Blocks.AIR);
+                        altar[0] = placeAltar(helper, clock);
+                        if (b[0].isRemoved())
+                            b[0] = addPlayer(helper, "b");
+                    });
+        sequence.thenWaitUntil(() -> helper.assertTrue(data.getStage("first").unlocked(), "tier is not unlocked yet"))
+                .thenExecute(() -> {
+                    helper.assertTrue(data.getStage("second").unlocked(), "only one house's stage was unlocked");
+                    helper.assertTrue(data.getStage("second").participants().size() == 2, "both houses should be recorded");
+                    removePlayer(helper, a);
+                    removePlayer(helper, b[0]);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY, batch = "locked", timeoutTicks = 100)
+    public static void blockedAltarSaysWhy(GameTestHelper helper)
+    {
+        HelianthusAltarBlockEntity altar = placeAltar(helper, () -> NOW);
+        FakePlayer a = addPlayer(helper, "a");
+        HelianthusSavedData data = HelianthusSavedData.get(helper.getLevel());
+        BlockPos pos = altar.getBlockPos();
+        data.bind(altar.altarKey(helper.getLevel()), "second");
+        helper.startSequence()
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(altar.getCeremony().getPhase() == AltarCeremony.Phase.IDLE, "locked altar started a session");
+                    helper.assertTrue(altar.currentPacket().equals(SyncCeremonyPacket.locked(pos, "second", "first")), "lock was not synced");
+                    data.bind(altar.altarKey(helper.getLevel()), null);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(altar.currentPacket().equals(SyncCeremonyPacket.pending(pos, "first", Map.of("a", true, "b", false))),
+                            "missing house was not synced");
+                    helper.assertTrue(!data.getStage("first").unlocked(), "one house unlocked the stage alone");
+                    removePlayer(helper, a);
+                })
+                .thenSucceed();
+    }
+
     private static int run(GameTestHelper helper, String command)
     {
         var server = helper.getLevel().getServer();
@@ -150,10 +256,17 @@ public final class AltarGameTests
 
     private static HelianthusAltarBlockEntity placeAltar(GameTestHelper helper)
     {
+        return placeAltar(helper, () -> NOW);
+    }
+
+    // Players belong to the house named like them
+    private static HelianthusAltarBlockEntity placeAltar(GameTestHelper helper, Clock clock)
+    {
         helper.setBlock(ALTAR, HelianthusRegistry.ALTAR_BLOCK.get());
         BlockPos pos = helper.absolutePos(ALTAR);
         HelianthusAltarBlockEntity altar = new HelianthusAltarBlockEntity(HelianthusRegistry.ALTAR_BLOCK_ENTITY.get(), pos,
-                helper.getLevel().getBlockState(pos), () -> NOW);
+                helper.getLevel().getBlockState(pos), clock,
+                new TeamsBridge(player -> Optional.of(player.getGameProfile().getName()), ConfigManager::getHouses));
         helper.getLevel().setBlockEntity(altar);
         return altar;
     }
@@ -161,7 +274,12 @@ public final class AltarGameTests
     // Joins the level but not the player list, which is all the altar looks at
     private static FakePlayer addPlayer(GameTestHelper helper)
     {
-        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "solo"));
+        return addPlayer(helper, "solo");
+    }
+
+    private static FakePlayer addPlayer(GameTestHelper helper, String name)
+    {
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(ALTAR.east())));
         helper.getLevel().addNewPlayer(player);
@@ -173,14 +291,36 @@ public final class AltarGameTests
         helper.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
     }
 
-    private static void prepare(ServerLevel level, int quorum) throws IOException
+    private static void prepare(ServerLevel level, int quorum)
+    {
+        prepare(level, quorum, STAGES);
+    }
+
+    private static void prepare(ServerLevel level, int quorum, String stages)
     {
         clear(level);
+        loadConfig(quorum, stages);
+    }
+
+    private static void loadConfig(int quorum, String stages)
+    {
+        try
+        {
+            writeAndLoad(quorum, stages);
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void writeAndLoad(int quorum, String stages) throws IOException
+    {
         Path dir = Files.createTempDirectory("helianthus-gametest");
         List<Path> files = List.of(dir.resolve(ConfigManager.HOUSES_FILE), dir.resolve(ConfigManager.GATE_FILE), dir.resolve(ConfigManager.STAGES_FILE));
         Files.writeString(files.get(0), HOUSES);
         Files.writeString(files.get(1), GATE.formatted(quorum));
-        Files.writeString(files.get(2), STAGES);
+        Files.writeString(files.get(2), stages);
         ConfigManager.load(dir);
         for (Path file : files)
             Files.delete(file);

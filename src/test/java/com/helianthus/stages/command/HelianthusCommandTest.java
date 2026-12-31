@@ -1,6 +1,7 @@
 package com.helianthus.stages.command;
 
 import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.helianthus.stages.state.HouseReadinessState;
 import com.mojang.brigadier.CommandDispatcher;
@@ -123,12 +124,24 @@ class HelianthusCommandTest
         data.unlockStage("red_novice", 1L, List.of());
         data.setReadiness("red_apprentice", "red", new HouseReadinessState(true, 2L, "altar"));
 
-        List<String> lines = HelianthusCommand.statusLines(data, ConfigManager.getStages(), ConfigManager.getHouses());
+        List<String> lines = HelianthusCommand.statusLines(data, ConfigManager.getStages(), ConfigManager.getHouses(), id -> false);
         assertTrue(lines.contains("red_novice (Novice): unlocked"));
         int apprentice = lines.indexOf("red_apprentice (Apprentice): locked");
         assertTrue(apprentice >= 0);
         assertEquals("  Red House: ready", lines.get(apprentice + 1));
         assertEquals("  Blue House: not ready", lines.get(apprentice + 2));
+    }
+
+    @Test
+    void statusNamesWhatHoldsAStageShut()
+    {
+        List<StageConfig> stages = List.of(new StageConfig("second", 1, "Second", "second", "first", "trial", null, null, null));
+        HelianthusSavedData data = new HelianthusSavedData();
+        assertEquals(List.of("second (Second): locked", "  stage locked: requires stage 'first'", "  quest sealed: requires 'trial'"),
+                HelianthusCommand.statusLines(data, stages, List.of(), id -> false));
+
+        data.unlockStage("first", 1L, List.of());
+        assertEquals(List.of("second (Second): locked"), HelianthusCommand.statusLines(data, stages, List.of(), "trial"::equals));
     }
 
     @Test

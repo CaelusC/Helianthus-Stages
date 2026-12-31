@@ -50,14 +50,27 @@ class CeremonyHudDataTest
     @Test
     void sealedAltarShowsQuestMessageWithoutCountdown()
     {
-        SyncCeremonyPacket packet = new SyncCeremonyPacket(BlockPos.ZERO, "master", 0, Map.of(), "shared_monopoly");
+        SyncCeremonyPacket packet = SyncCeremonyPacket.sealed(BlockPos.ZERO, "master", "shared_monopoly");
 
         CeremonyHudData data = CeremonyHudData.from(packet, STAGES, HOUSES);
 
         assertEquals("[Altar Sealed: Complete Shared Quest 'shared_monopoly' First]", data.title());
-        assertTrue(data.sealed());
+        assertFalse(data.showsProgress());
         assertEquals(0, data.progressPercent());
-        assertFalse(new CeremonyHudData("t", 0, List.of(), false).sealed());
+    }
+
+    @Test
+    void lockedAndPendingAltarsNameTheReason()
+    {
+        CeremonyHudData locked = CeremonyHudData.from(SyncCeremonyPacket.locked(BlockPos.ZERO, "late", "master"), STAGES, HOUSES);
+        assertEquals("[Stage Locked: late Requires Master Stage]", locked.title());
+        assertFalse(locked.showsProgress());
+
+        CeremonyHudData pending = CeremonyHudData.from(
+                SyncCeremonyPacket.pending(BlockPos.ZERO, "master", Map.of("red", true, "blue", false)), STAGES, HOUSES);
+        assertEquals("[Quorum Pending: Master Stage]", pending.title());
+        assertEquals("[Red House: READY] [Blue House: WAITING]", pending.readinessLine());
+        assertFalse(pending.showsProgress());
     }
 
     @Test
