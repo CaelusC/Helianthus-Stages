@@ -6,13 +6,14 @@ In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templa
 
 - [ ] **Altar item**: it is in the Functional Blocks tab, and is indestructible in survival like bedrock: no tool, TNT or wither removes it. Creative players and `/setblock` can.
 - [ ] **Altar looks and sounds**: it looks different when idle, active, sealed and complete. Start, countdown, unlock, denial and abort each play at the altar and fade with distance. The client log names no missing model, texture or sound.
-- [ ] **Solo quorum**: set `quorumPerHouse` to 0, run `/helianthus gate reload`, stand at an altar in survival. The ceremony runs and unlocks `novice_tier` with title, sound and broadcast.
-- [ ] **Gating**: before the unlock the Nether portal is refused; afterwards it works. An elytra stays restricted until `master_tier`.
-- [ ] **Sealed HUD**: with `novice_tier` unlocked, stand at the altar. The HUD shows the stage as sealed. `/astages server add quest_apprentice_trial` opens it.
+- [ ] **Solo quorum**: set `quorumPerHouse` to 0 (and remove `quorum` from `houses.json` if you copied a season), run `/helianthus gate reload`, stand at an altar in survival. The ceremony runs and unlocks `starter` with title, sound and broadcast.
+- [ ] **Gating**: before `starter`, bread and a stone pickaxe work and an iron pickaxe is restricted; afterwards it works. The Nether portal is refused until `novice_tier`, an elytra is restricted until `endgame_tier`, and a spawn egg always is.
+- [ ] **Sealed HUD**: with `starter` unlocked, stand at the altar. The HUD shows the stage as sealed. `/astages server add quest_novice_trial` opens it.
 - [ ] **Multi-house abort**: with `quorumPerHouse` 1 and a player of each house at the altar, let one leave during the countdown. The HUD clears and `/helianthus gate status` shows no new unlock.
 - [ ] **Stuck HUD**: during a countdown disconnect, change dimension, or break the altar in creative. The HUD is gone each time.
 - [ ] **Blocked HUD**: bind an altar to a stage whose prerequisite is locked and it shows `Stage Locked`. With a house missing it shows `Quorum Pending`.
 - [ ] **Quest reward**: claim a quest with `/helianthus gate ready "{team_id}" <stage>` and elevated permissions. `/helianthus gate status` shows the house as ready.
+- [ ] **Sample quests**: with `modpack_configs/ftbquests` copied, the five chapters show. A trial's reward opens the seal and Report Ready marks the house ready.
 - [ ] **Gate reload**: put a typo in `stages.json` and run `/helianthus gate reload`. It names the error and the old stages stay active. Fix it and reload again.
 - [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
 - [ ] **Chat deal**: `/god speak <god>`, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.

@@ -5,8 +5,9 @@ Checked on a Forge 47.4.0 dedicated server with AStages 2.5.3, FTB Teams 2001.3.
 ## Install the templates
 
 1. Copy `modpack_configs/helianthus_stages/` to `config/helianthus_stages/`.
-2. Copy `modpack_configs/kubejs/server_scripts/helianthus_gating.js` to `kubejs/server_scripts/`.
-3. Optional: copy a season over it, see [Change houses and gods](#change-houses-and-gods).
+2. Copy `modpack_configs/kubejs/` over the `kubejs/` folder of the instance. The script needs `kubejs/config/helianthus_allowlist.json`.
+3. Optional: copy `modpack_configs/ftbquests/` to `config/ftbquests/`. This replaces your own quests, so back them up first.
+4. Optional: copy a season over it, see [Change houses and gods](#change-houses-and-gods).
 
 Each house needs an FTB party whose name matches `team` in `houses.json`. FTB Teams reports the name as `greed#1a2b3c4d`; the mod ignores the suffix. Letters are case-sensitive.
 
@@ -18,7 +19,7 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 | --- | --- |
 | Mark the player's house ready | `/helianthus gate ready "{team_id}" novice_tier` |
 | Unlock a stage without a ceremony | `/helianthus gate unlock novice_tier` |
-| Open a stage sealed by `requiresQuest` | `/astages server add quest_apprentice_trial` |
+| Open a stage sealed by `requiresQuest` | `/astages server add quest_novice_trial` |
 
 - The house comes first, then the stage.
 - Use `{team_id}` with the quotes. It contains a `#`, which the command does not accept unquoted. `{team}` is the display name.
@@ -29,22 +30,44 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - `/helianthus gate reload` aborts running ceremonies.
 - `onUnlockCommands` run from the server at world spawn. To play a sound for everyone, use `execute as @a at @s run playsound <sound> master @s ~ ~ ~`.
 
+The sample chapters in `modpack_configs/ftbquests/` have one chapter per stage: gather items, finish the trial that opens the seal, then report the house as ready. The first house to claim a trial opens the seal for everyone.
+
+## Stage tree
+
+| Stage | `order` | Sealed by | Opens |
+| --- | --- | --- | --- |
+| `starter` | 0 | | Iron and gold gear, farming, building blocks |
+| `novice_tier` | 1 | `quest_novice_trial` | Diamonds, redstone, the Nether |
+| `mid_tier` | 2 | `quest_mid_trial` | Enchanting, brewing, diamond gear, pistons, hoppers, TNT |
+| `late_tier` | 3 | `quest_late_trial` | Netherite, the End, ender chests |
+| `endgame_tier` | 4 | `quest_endgame_trial` | Elytra, shulker boxes, beacons |
+
+Give every new stage its own `order`. Stages with the same `order` unlock in one ceremony, and a seal on one holds all of them.
+
 ## AStages gating
 
-`helianthus_gating.js` locks the Nether until `novice_tier`, enchanting tables and anvils until `apprentice_tier`, and the End and elytra until `master_tier`:
+AStages itself allows every item that no restriction names. `helianthus_gating.js` turns that around for the mods in `denyMods`: everything is locked, and `helianthus_allowlist.json` lists what each stage opens.
 
-```js
-AStages.addRestrictionForDimension('helianthus/nether', 'novice_tier', 'minecraft:the_nether')
-AStages.addRestrictionForItem('helianthus/elytra', 'master_tier', 'minecraft:elytra')
-```
+- `exempt` is never locked: basic food, wood and stone tools, beds, chests. Players need these before the first ceremony.
+- `stages` uses the `astagesStage` names, in the order they unlock. An item listed twice, also through a tag, opens with the earlier stage.
+- Whatever is not listed stays locked for good, because nothing grants `unlistedStage`. That covers command blocks, spawn eggs and spawners.
+- `dimensions` locks a dimension until a stage.
 
-The arguments are a unique restriction id, the stage (`astagesStage` in `stages.json`), and what to lock. `addRestrictionForItem` accepts several items. Restart the server after editing the script.
+Only `minecraft` is in `denyMods`. Items of other mods stay open until you add the mod id there and list its items, so do this for every content mod.
+
+`helianthus_high_risk.json` is only read by the tests: `never` may not be listed at all, and `notEarly` (teleporters, storage with heavy NBT, items used for dupes) may not open in `exempt` or `starter`. Run `./gradlew test runGameTestServer` after editing the vanilla lists.
+
+Restart the server after editing the script or the list. `logs/kubejs/server.log` then shows `Helianthus allowlist: 5 stages`.
 
 The mod grants stages to the whole server, not to one player. `/astages server info` lists them.
 
 ## Change houses and gods
 
-`modpack_configs/examples/season_1/` has the houses Greed, Gluttony and Vanity with The Collector, The Ravenous and The Rapturous. Nothing in the Java code depends on these names.
+`modpack_configs/examples/season_1/` has the houses Greed, Gluttony and Vanity with The Collector, The Ravenous and The Rapturous. Nothing in the Java code depends on these names. Each god has honest deals and one with a hidden cost.
+
+The houses set their own `quorum`, which overrides `quorumPerHouse` in `gate.json`. The deals trade diamonds, emeralds and golden apples, which the allowlist opens with `novice_tier`; add the gods after that unlock, or players receive items they cannot use yet.
+
+Keep a `pitch` to about 80 characters. The god screen does not scroll, and longer text runs into the buttons.
 
 1. Stop the server and back up `config/helianthus_stages/` and `config/helianthus_gods/`.
 2. Delete `config/helianthus_gods/gods/`, otherwise the old gods stay active next to the new ones.

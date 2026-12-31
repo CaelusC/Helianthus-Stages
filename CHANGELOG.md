@@ -8,6 +8,7 @@
 - **Indestructible altar**: like bedrock, it can only be removed in creative or by commands.
 - **Altar looks and sounds**: the altar has a new model that shows whether it is idle, active, sealed or complete, and its own sounds for start, countdown, unlock, denial and abort. An existing `gate.json` keeps the sounds it names; set `completionSound` to `helianthus_stages:altar.unlock` and `ceremonyTickSound` to `helianthus_stages:altar.tick` for the new ones.
 - **God screen**: `/god speak <god>` now also opens a screen with the offer, active pacts and debts, and Accept and Decline buttons. The chat lines and commands still work. Hidden costs are never sent to the client.
+- **Sample progression**: the templates now have five stages from `starter` to `endgame_tier`, an allowlist that locks every vanilla item until its stage, FTB Quests chapters and more Season 1 deals. `apprentice_tier` and `master_tier` are gone from the templates, so do not copy the new `stages.json` over a running world.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
