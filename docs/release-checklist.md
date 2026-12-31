@@ -16,6 +16,7 @@ In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templa
 - [ ] **Gate reload**: put a typo in `stages.json` and run `/helianthus gate reload`. It names the error and the old stages stay active. Fix it and reload again.
 - [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
 - [ ] **Chat deal**: `/god speak <god>`, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
+- [ ] **God screen**: `/god speak <god>` opens the screen. Its cost line is the one from chat, and nothing hints at a hidden cost. Accept and Decline work once, the countdown closes the offer, and the Active Pacts and Debts tabs update.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
 
 ## Getting the jar
