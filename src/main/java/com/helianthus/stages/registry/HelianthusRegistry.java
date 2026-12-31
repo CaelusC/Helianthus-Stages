@@ -3,6 +3,8 @@ package com.helianthus.stages.registry;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.HelianthusAltarBlock;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -23,8 +25,18 @@ public final class HelianthusRegistry
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, HelianthusStages.MODID);
 
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, HelianthusStages.MODID);
+
+    public static final RegistryObject<SoundEvent> ALTAR_START = sound("altar.start");
+    public static final RegistryObject<SoundEvent> ALTAR_TICK = sound("altar.tick");
+    public static final RegistryObject<SoundEvent> ALTAR_UNLOCK = sound("altar.unlock");
+    public static final RegistryObject<SoundEvent> ALTAR_DENIED = sound("altar.denied");
+    public static final RegistryObject<SoundEvent> ALTAR_ABORT = sound("altar.abort");
+
+    // Bedrock's values. A blast resistance of -1 would be clamped to 0, which any explosion breaks
     public static final RegistryObject<HelianthusAltarBlock> ALTAR_BLOCK = BLOCKS.register(ALTAR_ID,
-            () -> new HelianthusAltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.5f).requiresCorrectToolForDrops()));
+            () -> new HelianthusAltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F)
+                    .noOcclusion().lightLevel(state -> state.getValue(HelianthusAltarBlock.STATE).light())));
     public static final RegistryObject<Item> ALTAR_ITEM = ITEMS.register(ALTAR_ID,
             () -> new BlockItem(ALTAR_BLOCK.get(), new Item.Properties()));
     @SuppressWarnings("DataFlowIssue") // null data fixer type is the standard for modded block entities
@@ -34,10 +46,16 @@ public final class HelianthusRegistry
 
     private HelianthusRegistry() {}
 
+    private static RegistryObject<SoundEvent> sound(String name)
+    {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(HelianthusStages.MODID, name)));
+    }
+
     public static void register(IEventBus modEventBus)
     {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        SOUNDS.register(modEventBus);
     }
 }

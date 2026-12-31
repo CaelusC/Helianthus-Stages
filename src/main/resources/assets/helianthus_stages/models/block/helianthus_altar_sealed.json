@@ -1,0 +1,7 @@
+{
+  "parent": "helianthus_stages:block/helianthus_altar",
+  "textures": {
+    "top": "helianthus_stages:block/helianthus_altar_top_sealed",
+    "side": "helianthus_stages:block/helianthus_altar_side_sealed"
+  }
+}

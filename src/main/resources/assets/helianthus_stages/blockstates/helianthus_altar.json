@@ -1,5 +1,16 @@
 {
   "variants": {
-    "": { "model": "helianthus_stages:block/helianthus_altar" }
+    "state=idle": {
+      "model": "helianthus_stages:block/helianthus_altar"
+    },
+    "state=active": {
+      "model": "helianthus_stages:block/helianthus_altar_active"
+    },
+    "state=sealed": {
+      "model": "helianthus_stages:block/helianthus_altar_sealed"
+    },
+    "state=complete": {
+      "model": "helianthus_stages:block/helianthus_altar_complete"
+    }
   }
 }

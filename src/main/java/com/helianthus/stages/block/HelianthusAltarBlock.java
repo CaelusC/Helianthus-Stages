@@ -5,13 +5,20 @@ import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
@@ -19,9 +26,28 @@ import javax.annotation.Nullable;
  */
 public class HelianthusAltarBlock extends BaseEntityBlock
 {
+    public static final EnumProperty<AltarState> STATE = EnumProperty.create("state", AltarState.class);
+
+    // Same boxes as the block model
+    private static final VoxelShape SHAPE = Shapes.or(box(0, 0, 0, 16, 4, 16), box(2, 4, 2, 14, 12, 14), box(0, 12, 0, 16, 16, 16));
+
     public HelianthusAltarBlock(Properties properties)
     {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(STATE, AltarState.IDLE));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
+    {
+        builder.add(STATE);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation") // overriding is the supported way to shape a block
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    {
+        return SHAPE;
     }
 
     @Override

@@ -1,3 +1,8 @@
 {
-  "block.helianthus_stages.helianthus_altar": "Helianthus Altar"
+  "block.helianthus_stages.helianthus_altar": "Helianthus Altar",
+  "subtitles.helianthus_stages.altar.start": "Altar awakens",
+  "subtitles.helianthus_stages.altar.tick": "Altar hums",
+  "subtitles.helianthus_stages.altar.unlock": "Altar completes",
+  "subtitles.helianthus_stages.altar.denied": "Altar refuses",
+  "subtitles.helianthus_stages.altar.abort": "Altar falls silent"
 }

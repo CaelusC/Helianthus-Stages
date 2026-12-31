@@ -1,6 +1,8 @@
 package com.helianthus.stages.block.entity;
 
 import com.helianthus.core.time.Clock;
+import com.helianthus.stages.block.AltarState;
+import com.helianthus.stages.block.HelianthusAltarBlock;
 import com.helianthus.stages.ceremony.CeremonyRewardHandler;
 import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
@@ -11,6 +13,7 @@ import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.network.SyncCeremonyPacket;
+import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.helianthus.stages.state.HouseReadinessState;
 import com.helianthus.stages.state.ParticipantRecord;
@@ -23,9 +26,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,6 +54,9 @@ public class HelianthusAltarBlockEntity extends BlockEntity
 {
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    // How long the altar looks complete before it shows the next stage
+    private static final int COMPLETE_TICKS = 60;
+
     private static TeamsBridge teams;
     private static CeremonyRewardHandler rewards;
     private static AStagesBridge stages;
@@ -65,6 +71,9 @@ public class HelianthusAltarBlockEntity extends BlockEntity
     private long lastEvaluated = Long.MIN_VALUE / 2;
     private int configRevision = ConfigManager.getRevision();
     private boolean failing;
+    private long completeUntil = Long.MIN_VALUE;
+    // Whether the players now at the altar were already told that it is blocked
+    private boolean denied;
 
     public HelianthusAltarBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
@@ -109,8 +118,8 @@ public class HelianthusAltarBlockEntity extends BlockEntity
             if (!failing)
                 LOGGER.error("Altar at {} failed, ending its session", getBlockPos(), e);
             failing = true;
-            ceremony.abortSession(level.getGameTime(), gate);
-            close(level);
+            if (!abortSession(level))
+                close(level);
         }
     }
 
@@ -135,8 +144,9 @@ public class HelianthusAltarBlockEntity extends BlockEntity
         Set<String> pledged = new HashSet<>();
         tier.forEach(id -> pledged.addAll(data.getStage(id).pledgedHouses()));
 
+        Map<String, List<ParticipantRecord>> present = presentByHouse(level, gate, quorums);
         AltarCeremony.Event event = ceremony.evaluate(level.getGameTime(), stageId, quorums, pledged,
-                presentByHouse(level, gate, quorums), gate, sealedStage != null);
+                present, gate, sealedStage != null);
         playEffects(level, event, gate);
 
         SyncCeremonyPacket sealed = sealedStage == null ? null
@@ -152,11 +162,19 @@ public class HelianthusAltarBlockEntity extends BlockEntity
                 sync(level, StageGate.lockedStage(stages, unlocked, binding)
                         .map(stage -> SyncCeremonyPacket.locked(getBlockPos(), stage.id(), stage.requiresStage()))
                         .orElseGet(this::idlePacket));
+            boolean finished = binding == null
+                    ? !stages.isEmpty() && stages.stream().allMatch(stage -> unlocked.test(stage.id()))
+                    : unlocked.test(binding);
+            show(level, visualState(level.getGameTime(), finished));
+            denyBlocked(level, !present.isEmpty());
             return;
         }
 
         if (event == AltarCeremony.Event.COMPLETED)
+        {
+            completeUntil = level.getGameTime() + COMPLETE_TICKS;
             complete(level, data);
+        }
         else if (event == AltarCeremony.Event.ABORTED)
             data.clearAltarReadiness();
         else if (ceremony.getPhase() != AltarCeremony.Phase.COOLDOWN)
@@ -171,7 +189,43 @@ public class HelianthusAltarBlockEntity extends BlockEntity
                 case COMMITTING -> sealed != null ? sealed : pendingPacket(stageId, quorums, ceremony.getReadyHouses()::contains);
                 case CEREMONY -> ceremonyPacket(stageId, progress(level.getGameTime(), gate), quorums, ceremony.getReadyHouses()::contains);
             });
+        show(level, visualState(level.getGameTime(), false));
         setChanged();
+    }
+
+    private AltarState visualState(long gameTime, boolean finished)
+    {
+        if (ceremony.getPhase() == AltarCeremony.Phase.CEREMONY)
+            return AltarState.ACTIVE;
+        if (finished || gameTime < completeUntil)
+            return AltarState.COMPLETE;
+        if (isBlocked())
+            return AltarState.SEALED;
+        return ceremony.isRunning() ? AltarState.ACTIVE : AltarState.IDLE;
+    }
+
+    // A locked prerequisite or an unfulfilled quest; missing houses do not count
+    private boolean isBlocked()
+    {
+        return currentPacket().status() == SyncCeremonyPacket.Status.STAGE_LOCKED
+                || currentPacket().status() == SyncCeremonyPacket.Status.QUEST_SEALED;
+    }
+
+    // Swaps only the look, so the block entity stays. On removal another block is already in place and must not be replaced
+    private void show(ServerLevel level, AltarState look)
+    {
+        BlockState state = level.getBlockState(getBlockPos());
+        if (state.hasProperty(HelianthusAltarBlock.STATE) && state.getValue(HelianthusAltarBlock.STATE) != look)
+            level.setBlock(getBlockPos(), state.setValue(HelianthusAltarBlock.STATE, look), Block.UPDATE_CLIENTS);
+    }
+
+    // Once per visit, and not for players who just finished a stage and still stand here
+    private void denyBlocked(ServerLevel level, boolean occupied)
+    {
+        boolean deny = occupied && isBlocked();
+        if (deny && !denied && level.getGameTime() >= completeUntil)
+            playSound(level, HelianthusRegistry.ALTAR_DENIED.get());
+        denied = deny;
     }
 
     // The whole tier is stored before any reward runs, so a failing reward cannot leave a house behind
@@ -206,6 +260,7 @@ public class HelianthusAltarBlockEntity extends BlockEntity
     {
         if (ceremony.abortSession(level.getGameTime(), ConfigManager.getGate()) == AltarCeremony.Event.NONE)
             return false;
+        playSound(level, HelianthusRegistry.ALTAR_ABORT.get());
         close(level);
         return true;
     }
@@ -215,6 +270,7 @@ public class HelianthusAltarBlockEntity extends BlockEntity
     {
         HelianthusSavedData.get(level).clearAltarReadiness();
         sync(level, idlePacket());
+        show(level, AltarState.IDLE);
         setChanged();
     }
 
@@ -276,22 +332,25 @@ public class HelianthusAltarBlockEntity extends BlockEntity
         return (int) Math.min(100, (total - remaining) * 100 / total);
     }
 
-    // Committing shows the active particle; the countdown adds the ceremony particle and tick sound; completion plays its sound
+    // Committing shows the active particle; the countdown adds the ceremony particle and tick sound; its start, end and abort have their own sound
     private void playEffects(ServerLevel level, AltarCeremony.Event event, GateConfig gate)
     {
         Vec3 center = Vec3.atCenterOf(getBlockPos());
         if (event == AltarCeremony.Event.COMPLETED)
         {
-            playSound(level, center, sound(gate.completionSound(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE));
+            playSound(level, sound(gate.completionSound(), HelianthusRegistry.ALTAR_UNLOCK.get()));
             return;
         }
+        if (event == AltarCeremony.Event.ABORTED)
+            playSound(level, HelianthusRegistry.ALTAR_ABORT.get());
         switch (ceremony.getPhase())
         {
             case COMMITTING -> spawnParticles(level, center, particle(gate.activeParticle(), ParticleTypes.PORTAL));
             case CEREMONY ->
             {
                 spawnParticles(level, center, particle(gate.ceremonyParticle(), ParticleTypes.ENCHANT));
-                playSound(level, center, sound(gate.ceremonyTickSound(), SoundEvents.ENCHANTMENT_TABLE_USE));
+                playSound(level, event == AltarCeremony.Event.CEREMONY_STARTED ? HelianthusRegistry.ALTAR_START.get()
+                        : sound(gate.ceremonyTickSound(), HelianthusRegistry.ALTAR_TICK.get()));
             }
             default -> {}
         }
@@ -302,8 +361,9 @@ public class HelianthusAltarBlockEntity extends BlockEntity
         level.sendParticles(particle, center.x, center.y + 0.5, center.z, 20, 0.75, 0.5, 0.75, 0.05);
     }
 
-    private static void playSound(ServerLevel level, Vec3 center, SoundEvent sound)
+    private void playSound(ServerLevel level, SoundEvent sound)
     {
+        Vec3 center = Vec3.atCenterOf(getBlockPos());
         level.playSound(null, center.x, center.y, center.z, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 

@@ -20,8 +20,8 @@ public record GateConfig(
 {
     public static final String DEFAULT_CEREMONY_PARTICLE = "minecraft:enchant";
     public static final String DEFAULT_ACTIVE_PARTICLE = "minecraft:portal";
-    public static final String DEFAULT_COMPLETION_SOUND = "minecraft:ui.toast.challenge_complete";
-    public static final String DEFAULT_CEREMONY_TICK_SOUND = "minecraft:block.enchantment_table.use";
+    public static final String DEFAULT_COMPLETION_SOUND = "helianthus_stages:altar.unlock";
+    public static final String DEFAULT_CEREMONY_TICK_SOUND = "helianthus_stages:altar.tick";
 
     // namespace:path, where a missing or empty namespace means minecraft
     private static final Pattern IDENTIFIER = Pattern.compile("(?:([a-z0-9_.-]*):)?([a-z0-9_./-]+)");
