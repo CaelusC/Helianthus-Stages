@@ -13,3 +13,10 @@ In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templa
 - [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
 - [ ] **Chat deal**: `/god speak <god>`, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
+
+## Getting the jar
+
+- **Test build**: open the latest green `Build` run on `main` in GitHub Actions and download the `helianthus_stages` artifact. Unzip it to get the jar.
+- **Release**: set `mod_version` in `gradle.properties`, merge to `main`, then push the matching tag (`mod_version=1.2.0` needs `v1.2.0`). CI attaches the jar to a GitHub Release once both checks pass.
+
+Put the jar in the instance's `mods` folder. The config templates are not in the jar, copy them from `modpack_configs` as described in the [modpack guide](modpack-guide.md).
