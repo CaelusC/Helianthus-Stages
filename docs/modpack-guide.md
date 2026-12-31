@@ -25,6 +25,8 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - `ready` does not unlock anything. It counts the house as ready, so the altar does not need its players. At least one player still has to stand at the altar to run the ceremony.
 - Completing the ceremony and `gate unlock` both add the AStages stage, show the title, send the broadcast and run `onUnlockCommands`.
 - `requiresQuest` is not an FTB Quests id. It is the name of an AStages server stage (or another stage in `stages.json`) that has to exist first. AStages prints "not recognized" for a stage no restriction uses, but still adds it.
+- Stages with the same `order` form a tier. One ceremony unlocks all of its available stages together, and a `requiresQuest` on one of them seals the whole tier. A house can be marked ready through any stage of the tier.
+- `/helianthus gate reload` aborts running ceremonies.
 - `onUnlockCommands` run from the server at world spawn. To play a sound for everyone, use `execute as @a at @s run playsound <sound> master @s ~ ~ ~`.
 
 ## AStages gating

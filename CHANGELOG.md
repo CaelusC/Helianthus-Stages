@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Shared tiers**: one ceremony now unlocks every available stage with the same `order`, all or none. A quest seal on one of them holds the whole tier. An altar bound with `/helianthus gate bind` still unlocks only its own stage.
+- **Interrupted ceremonies**: a house leaving, a quest seal returning, a config reload, a restart or an error aborts the ceremony without unlocking anything.
+- **Altar HUD**: it clears on abort, disconnect, dimension change and altar removal, and names what an altar waits for: a locked stage, a quest or missing houses. `/helianthus gate status` lists the same locks and seals.
+- **Network**: the protocol changed, so update the server and all clients together.
+
 ## 1.2.0
 
 - **Quest rewards**: `/helianthus gate ready "{team_id}" <stage>` marks a house ready from an FTB Quests command reward. Keep the quotes around `{team_id}` and give the reward elevated permissions.

@@ -8,6 +8,9 @@ In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templa
 - [ ] **Solo quorum**: set `quorumPerHouse` to 0, run `/helianthus gate reload`, stand at an altar in survival. The ceremony runs and unlocks `novice_tier` with title, sound and broadcast.
 - [ ] **Gating**: before the unlock the Nether portal is refused; afterwards it works. An elytra stays restricted until `master_tier`.
 - [ ] **Sealed HUD**: with `novice_tier` unlocked, stand at the altar. The HUD shows the stage as sealed. `/astages server add quest_apprentice_trial` opens it.
+- [ ] **Multi-house abort**: with `quorumPerHouse` 1 and a player of each house at the altar, let one leave during the countdown. The HUD clears and `/helianthus gate status` shows no new unlock.
+- [ ] **Stuck HUD**: during a countdown disconnect, change dimension, or break the altar. The HUD is gone each time.
+- [ ] **Blocked HUD**: bind an altar to a stage whose prerequisite is locked and it shows `Stage Locked`. With a house missing it shows `Quorum Pending`.
 - [ ] **Quest reward**: claim a quest with `/helianthus gate ready "{team_id}" <stage>` and elevated permissions. `/helianthus gate status` shows the house as ready.
 - [ ] **Gate reload**: put a typo in `stages.json` and run `/helianthus gate reload`. It names the error and the old stages stay active. Fix it and reload again.
 - [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
