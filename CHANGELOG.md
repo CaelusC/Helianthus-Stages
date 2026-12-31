@@ -5,6 +5,8 @@
 - **Shared tiers**: one ceremony now unlocks every available stage with the same `order`, all or none. A quest seal on one of them holds the whole tier. An altar bound with `/helianthus gate bind` still unlocks only its own stage.
 - **Interrupted ceremonies**: a house leaving, a quest seal returning, a config reload, a restart or an error aborts the ceremony without unlocking anything.
 - **Altar HUD**: it clears on abort, disconnect, dimension change and altar removal, and names what an altar waits for: a locked stage, a quest or missing houses. `/helianthus gate status` lists the same locks and seals.
+- **Indestructible altar**: like bedrock, it can only be removed in creative or by commands.
+- **Altar looks and sounds**: the altar has a new model that shows whether it is idle, active, sealed or complete, and its own sounds for start, countdown, unlock, denial and abort. An existing `gate.json` keeps the sounds it names; set `completionSound` to `helianthus_stages:altar.unlock` and `ceremonyTickSound` to `helianthus_stages:altar.tick` for the new ones.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
