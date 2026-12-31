@@ -22,3 +22,4 @@ AStages and FTB Teams are optional. Without them the mod still loads, but stages
 
 - [Modpack guide](docs/modpack-guide.md): FTB Quests rewards, AStages gating, season houses and gods
 - [Release checklist](docs/release-checklist.md): manual checks in game
+- [Changelog](CHANGELOG.md): what changed in each release
