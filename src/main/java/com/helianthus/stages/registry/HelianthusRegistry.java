@@ -32,6 +32,10 @@ public final class HelianthusRegistry
     public static final RegistryObject<SoundEvent> ALTAR_UNLOCK = sound("altar.unlock");
     public static final RegistryObject<SoundEvent> ALTAR_DENIED = sound("altar.denied");
     public static final RegistryObject<SoundEvent> ALTAR_ABORT = sound("altar.abort");
+    public static final RegistryObject<SoundEvent> GOD_OPEN = sound("god.open");
+    public static final RegistryObject<SoundEvent> GOD_ACCEPT = sound("god.accept");
+    public static final RegistryObject<SoundEvent> GOD_DECLINE = sound("god.decline");
+    public static final RegistryObject<SoundEvent> GOD_DENIED = sound("god.denied");
 
     // Bedrock's values. A blast resistance of -1 would be clamped to 0, which any explosion breaks
     public static final RegistryObject<HelianthusAltarBlock> ALTAR_BLOCK = BLOCKS.register(ALTAR_ID,
