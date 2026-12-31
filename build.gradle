@@ -70,6 +70,8 @@ legacyForge {
             // Own directory, so a dev server using run/ cannot lock the test world
             gameDirectory = layout.buildDirectory.dir('gametest-run')
             systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+            // The allowlist test reads modpack_configs
+            systemProperty 'helianthus.projectDir', projectDir.absolutePath
         }
 
         data {
