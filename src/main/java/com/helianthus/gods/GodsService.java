@@ -12,6 +12,8 @@ import com.helianthus.gods.config.HouseDef;
 import com.helianthus.gods.config.LineDef;
 import com.helianthus.gods.rule.DealRules;
 import com.helianthus.gods.rule.DealText;
+import com.helianthus.gods.rule.GodView;
+import com.helianthus.gods.rule.OfferBook;
 import com.helianthus.gods.rule.Quote;
 import com.helianthus.gods.rule.WeightedPicker;
 import com.helianthus.gods.state.ActiveDeal;
@@ -36,11 +38,6 @@ import java.util.random.RandomGenerator;
 // Connects the rules to live players. Runs on the server thread only.
 public final class GodsService
 {
-    // Open offers are not saved; after a restart the god simply has to be asked again
-    private record Offer(String token, God god, Quote quote, long expiresAtEpochMs)
-    {
-    }
-
     private record Candidate(God god, EventDef event)
     {
     }
@@ -49,14 +46,19 @@ public final class GodsService
     private final TeamBridge<ServerPlayer> teams;
     private final Clock clock;
     private final RandomGenerator random;
-    private final Map<UUID, Offer> offers = new HashMap<>();
+    private final GodScreens screens;
+    private final OfferBook offers;
+    // The god each player last opened the screen for, which is the one to show when something changes
+    private final Map<UUID, String> viewedGods = new HashMap<>();
 
-    public GodsService(GodsConfigLoader loader, TeamBridge<ServerPlayer> teams, Clock clock, RandomGenerator random)
+    public GodsService(GodsConfigLoader loader, TeamBridge<ServerPlayer> teams, Clock clock, RandomGenerator random, GodScreens screens)
     {
         this.loader = loader;
         this.teams = teams;
         this.clock = clock;
         this.random = random;
+        this.screens = screens;
+        this.offers = new OfferBook(clock);
     }
 
     public GodsConfig config()
@@ -78,54 +80,63 @@ public final class GodsService
         Optional<God> god = config().god(godId);
         if (god.isEmpty())
             return fail(player, "Unknown god '" + godId + "'");
-        Offer open = openOffer(player);
+        OfferBook.Offer open = openOffer(player);
         if (open != null && open.god().id().equals(godId))
         {
             show(player, open);
+            openScreen(player, godId, GodView.Notice.OFFERED);
             return true;
         }
         if (state(player).onCooldown(offerKey(god.get()), clock.nowEpochMs()))
         {
             say(player, god.get(), LineDef.NO_OFFER, null);
+            openScreen(player, godId, GodView.Notice.NO_OFFER);
             return false;
         }
         say(player, god.get(), LineDef.GREET, null);
-        return offer(player, god.get());
+        boolean offered = offer(player, god.get());
+        openScreen(player, godId, offered ? GodView.Notice.OFFERED : GodView.Notice.NO_OFFER);
+        return offered;
     }
 
     public boolean accept(ServerPlayer player, String token)
     {
-        Offer offer = offerFor(player, token);
+        OfferBook.Offer offer = offerFor(player, token);
         if (offer == null)
-            return fail(player, "That offer is no longer open");
+            return offerClosed(player);
         PlayerGodState state = state(player);
         PlayerPurse purse = new PlayerPurse(player);
         Optional<String> refusal = DealRules.refusal(offer.quote(), state, purse);
         if (refusal.isPresent())
+        {
+            screens.show(player, view(player, offer.god().id(), GodView.Notice.REFUSED, refusal.get()), false);
             return fail(player, refusal.get());
+        }
 
-        offers.remove(player.getUUID());
+        offers.close(player.getUUID());
         DealRules.apply(offer.quote(), state, purse, clock.nowEpochMs());
         data(player).setDirty();
         syncHealth(player);
         say(player, offer.god(), LineDef.ACCEPT, offer.quote());
+        screens.show(player, view(player, offer.god().id(), GodView.Notice.ACCEPTED, ""), false);
         return true;
     }
 
     public boolean decline(ServerPlayer player, String token)
     {
-        Offer offer = offerFor(player, token);
+        OfferBook.Offer offer = offerFor(player, token);
         if (offer == null)
-            return fail(player, "That offer is no longer open");
-        offers.remove(player.getUUID());
+            return offerClosed(player);
+        offers.close(player.getUUID());
         say(player, offer.god(), LineDef.DECLINE, offer.quote());
+        screens.show(player, view(player, offer.god().id(), GodView.Notice.DECLINED, ""), false);
         return true;
     }
 
     // The token of the open offer, which is what the chat options send back
     public Optional<String> openToken(ServerPlayer player)
     {
-        return Optional.ofNullable(openOffer(player)).map(Offer::token);
+        return Optional.ofNullable(openOffer(player)).map(OfferBook.Offer::token);
     }
 
     // At most one god reacts to a trigger, so several matching events do not flood the chat
@@ -156,7 +167,10 @@ public final class GodsService
             else
                 sendLine(player, god, text);
             if (event.offer() && openOffer(player) == null && !state.onCooldown(offerKey(god), now))
-                offer(player, god);
+            {
+                if (offer(player, god))
+                    refreshScreen(player, GodView.Notice.OFFERED);
+            }
         });
     }
 
@@ -170,6 +184,7 @@ public final class GodsService
         // Only a god whose own deal ran out has something to say
         trigger(player, EventDef.DEAL_EXPIRED, config().gods().stream()
                 .filter(god -> expired.stream().anyMatch(deal -> deal.god().equals(god.id()))).toList());
+        refreshScreen(player, GodView.Notice.NONE);
     }
 
     public void syncHealth(ServerPlayer player)
@@ -177,9 +192,21 @@ public final class GodsService
         MaxHealthModifier.apply(player, state(player).healthDelta());
     }
 
+    // After a change that did not come from the player, such as a reload
+    public void refreshScreen(ServerPlayer player)
+    {
+        refreshScreen(player, GodView.Notice.NONE);
+    }
+
     void forgetOffers()
     {
         offers.clear();
+        viewedGods.clear();
+    }
+
+    void forgetScreen(ServerPlayer player)
+    {
+        viewedGods.remove(player.getUUID());
     }
 
     public List<String> statusLines(ServerPlayer player)
@@ -203,7 +230,7 @@ public final class GodsService
         lines.add("Flags: " + state.flags());
         lines.add("Max health change: " + state.healthDelta() + " (permanent " + state.permanentHealth() + ")");
         state.cooldowns().forEach((key, until) -> lines.add("Cooldown " + key + ": " + secondsLeft(until) + "s"));
-        Offer offer = openOffer(player);
+        OfferBook.Offer offer = openOffer(player);
         if (offer != null)
             lines.add("Open offer: " + offer.god().id() + "/" + offer.quote().deal().id() + ": " + DealText.debugLine(offer.quote()));
         return lines;
@@ -221,15 +248,14 @@ public final class GodsService
             return false;
         }
         String token = Long.toHexString(random.nextLong());
-        Offer offer = new Offer(token, god, DealRules.quote(god, deal.get(), house), now + god.def().offerExpirySeconds() * 1000L);
-        offers.put(player.getUUID(), offer);
+        OfferBook.Offer offer = offers.open(player.getUUID(), token, god, DealRules.quote(god, deal.get(), house));
         state.startCooldown(offerKey(god), now, god.def().offerCooldownSeconds());
         data(player).setDirty();
         show(player, offer);
         return true;
     }
 
-    private void show(ServerPlayer player, Offer offer)
+    private void show(ServerPlayer player, OfferBook.Offer offer)
     {
         God god = offer.god();
         Quote quote = offer.quote();
@@ -239,6 +265,29 @@ public final class GodsService
         player.sendSystemMessage(option(format(player, god, god.def().acceptLabel(), quote), ChatFormatting.GREEN, "/god accept " + offer.token())
                 .append(" ")
                 .append(option(format(player, god, god.def().declineLabel(), quote), ChatFormatting.RED, "/god decline " + offer.token())));
+    }
+
+    private void openScreen(ServerPlayer player, String godId, GodView.Notice notice)
+    {
+        viewedGods.put(player.getUUID(), godId);
+        screens.show(player, view(player, godId, notice, ""), true);
+    }
+
+    private void refreshScreen(ServerPlayer player, GodView.Notice notice)
+    {
+        String godId = viewedGods.get(player.getUUID());
+        if (godId != null)
+            screens.show(player, view(player, godId, notice, ""), false);
+    }
+
+    private GodView view(ServerPlayer player, String godId, GodView.Notice notice, String detail)
+    {
+        long now = clock.nowEpochMs();
+        Optional<GodView.Offer> offer = offers.current(player.getUUID()).filter(open -> open.god().id().equals(godId))
+                .map(open -> GodView.Offer.of(open, format(player, open.god(), open.quote().deal().pitch(), open.quote()),
+                        format(player, open.god(), open.god().def().acceptLabel(), open.quote()),
+                        format(player, open.god(), open.god().def().declineLabel(), open.quote()), now));
+        return GodView.of(godId, notice, detail, offer, config(), state(player), now);
     }
 
     private static MutableComponent option(String label, ChatFormatting color, String command)
@@ -274,19 +323,14 @@ public final class GodsService
         return Placeholders.format(template, values);
     }
 
-    private Offer offerFor(ServerPlayer player, String token)
+    private OfferBook.Offer offerFor(ServerPlayer player, String token)
     {
-        Offer offer = openOffer(player);
-        return offer != null && offer.token().equals(token) ? offer : null;
+        return offers.find(player.getUUID(), token).orElse(null);
     }
 
-    private Offer openOffer(ServerPlayer player)
+    private OfferBook.Offer openOffer(ServerPlayer player)
     {
-        Offer offer = offers.get(player.getUUID());
-        if (offer == null || offer.expiresAtEpochMs() > clock.nowEpochMs())
-            return offer;
-        offers.remove(player.getUUID());
-        return null;
+        return offers.current(player.getUUID()).orElse(null);
     }
 
     private Optional<HouseDef> house(ServerPlayer player)
@@ -302,6 +346,12 @@ public final class GodsService
     private long secondsLeft(long untilEpochMs)
     {
         return Math.max(0, (untilEpochMs - clock.nowEpochMs() + 999) / 1000);
+    }
+
+    private boolean offerClosed(ServerPlayer player)
+    {
+        refreshScreen(player, GodView.Notice.OFFER_CLOSED);
+        return fail(player, "That offer is no longer open");
     }
 
     private static boolean fail(ServerPlayer player, String message)

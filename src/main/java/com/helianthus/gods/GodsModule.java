@@ -35,11 +35,12 @@ public final class GodsModule
         this.service = service;
     }
 
-    public static void register(TeamBridge<ServerPlayer> teams, Clock clock)
+    public static GodsService register(TeamBridge<ServerPlayer> teams, Clock clock, GodScreens screens)
     {
         // RandomGenerator.getDefault() finds no implementation under Forge's module class loader
-        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), teams, clock, new Random());
+        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), teams, clock, new Random(), screens);
         MinecraftForge.EVENT_BUS.register(new GodsModule(service));
+        return service;
     }
 
     public static Path configDirectory()
@@ -79,6 +80,13 @@ public final class GodsModule
         service.syncHealth(player);
         service.expireDeals(player);
         service.trigger(player, EventDef.LOGIN);
+    }
+
+    @SubscribeEvent
+    public void onLogout(PlayerEvent.PlayerLoggedOutEvent event)
+    {
+        if (event.getEntity() instanceof ServerPlayer player)
+            service.forgetScreen(player);
     }
 
     // Fired after death and after leaving the End. Vanilla does not copy attribute modifiers to the new player.

@@ -1,11 +1,16 @@
 package com.helianthus.stages.network;
 
+import com.helianthus.gods.GodsService;
+import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
+import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -18,17 +23,20 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 
 /**
- * Server -> client sync of unlocked stages and altar ceremony progress.
+ * Server -> client sync of unlocked stages, altar ceremonies and the god screen, and client -> server answers to god offers.
  */
 public final class HelianthusNetwork
 {
-    public static final String PROTOCOL_VERSION = "2";
+    // 3 added the god screen and answer packets. Bump on every wire change; client and server must match
+    public static final String PROTOCOL_VERSION = "3";
 
     // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
     public static final int HEARTBEAT_TICKS = 40;
 
     public static final int SYNC_STAGES_ID = 0;
     public static final int SYNC_CEREMONY_ID = 1;
+    public static final int GOD_SCREEN_ID = 2;
+    public static final int GOD_ANSWER_ID = 3;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HelianthusStages.MODID, "main"),
@@ -36,12 +44,16 @@ public final class HelianthusNetwork
 
     private HelianthusNetwork() {}
 
-    public static void register()
+    public static void register(GodsService gods)
     {
         CHANNEL.registerMessage(SYNC_STAGES_ID, SyncStagesPacket.class, SyncStagesPacket::encode, SyncStagesPacket::decode,
                 SyncStagesPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(SYNC_CEREMONY_ID, SyncCeremonyPacket.class, SyncCeremonyPacket::encode, SyncCeremonyPacket::decode,
                 SyncCeremonyPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(GOD_SCREEN_ID, GodScreenPacket.class, GodScreenPacket::encode, GodScreenPacket::decode,
+                GodScreenPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(GOD_ANSWER_ID, GodAnswerPacket.class, GodAnswerPacket::encode, GodAnswerPacket::decode,
+                (packet, ctx) -> packet.handle(ctx, gods), Optional.of(NetworkDirection.PLAY_TO_SERVER));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
     }
@@ -65,6 +77,22 @@ public final class HelianthusNetwork
     public static void syncStagesToAll(ServerLevel level)
     {
         CHANNEL.send(PacketDistributor.ALL.noArg(), SyncStagesPacket.of(HelianthusSavedData.get(level)));
+    }
+
+    // The sound is for this player only and also plays when the deal is made in chat
+    public static void showGod(ServerPlayer player, GodView view, boolean open)
+    {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GodScreenPacket(view, open));
+        SoundEvent sound = switch (view.notice())
+        {
+            case NONE -> null;
+            case OFFERED, NO_OFFER -> HelianthusRegistry.GOD_OPEN.get();
+            case ACCEPTED -> HelianthusRegistry.GOD_ACCEPT.get();
+            case DECLINED -> HelianthusRegistry.GOD_DECLINE.get();
+            case REFUSED, OFFER_CLOSED -> HelianthusRegistry.GOD_DENIED.get();
+        };
+        if (sound != null)
+            player.playNotifySound(sound, SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     public static void syncCeremony(LevelChunk chunk, SyncCeremonyPacket packet)

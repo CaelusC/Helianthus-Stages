@@ -48,6 +48,7 @@ public final class GodCommand
         List<String> errors = service.reload(directory);
         if (errors.isEmpty())
         {
+            source.getServer().getPlayerList().getPlayers().forEach(service::refreshScreen);
             source.sendSuccess(() -> Component.literal("Reloaded " + service.config().gods().size() + " god(s)"), true);
             return 1;
         }

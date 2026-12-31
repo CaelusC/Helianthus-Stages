@@ -2,6 +2,7 @@ package com.helianthus.stages;
 
 import com.helianthus.core.time.Clock;
 import com.helianthus.gods.GodsModule;
+import com.helianthus.gods.GodsService;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
@@ -30,14 +31,14 @@ public class HelianthusStages
 
         // Register the altar block, its item and block entity type
         HelianthusRegistry.register(modEventBus);
-        // Register the server -> client sync channel and its packets
-        HelianthusNetwork.register();
-
         // Load the JSON configs from config/helianthus_stages/, generating defaults on first run
         ConfigManager.load(FMLPaths.CONFIGDIR.get().resolve(ConfigManager.DIRECTORY));
 
         // The gods have their own house list, so they only need the raw team names from the bridge
-        GodsModule.register(TeamsBridge.create(List::of), Clock.SYSTEM);
+        GodsService gods = GodsModule.register(TeamsBridge.create(List::of), Clock.SYSTEM, HelianthusNetwork::showGod);
+
+        // Register the network channel and its packets; answers to god offers go to the gods
+        HelianthusNetwork.register(gods);
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event)
