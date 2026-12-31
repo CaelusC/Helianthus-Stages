@@ -3,6 +3,7 @@ package com.helianthus.stages;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.block.AltarState;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import net.minecraft.SharedConstants;
@@ -16,6 +17,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -95,6 +97,14 @@ class AssetHygieneTest
         assertTrue(lang().keySet().stream().noneMatch(key -> key.contains("example")), "stale template lang keys");
         assertNull(resource("blockstates/example_block.json"));
         assertNull(resource("models/item/example_item.json"));
+    }
+
+    @Test
+    void godScreenNoticesHaveText() throws IOException
+    {
+        for (GodView.Notice notice : GodView.Notice.values())
+            if (notice != GodView.Notice.NONE && notice != GodView.Notice.OFFERED)
+                assertTrue(lang().has("gui." + HelianthusStages.MODID + ".god.notice." + notice.name().toLowerCase(Locale.ROOT)), notice.name());
     }
 
     private static InputStream resource(String path)
