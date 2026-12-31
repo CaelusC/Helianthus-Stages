@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * Display-ready view of a synced ceremony, kept free of rendering code so it can be tested without a client.
  */
-public record CeremonyHudData(String title, int progressPercent, List<HouseStatus> houses, boolean sealed)
+public record CeremonyHudData(String title, int progressPercent, List<HouseStatus> houses, SyncCeremonyPacket.Status status)
 {
     public record HouseStatus(String name, boolean ready)
     {
@@ -24,14 +24,14 @@ public record CeremonyHudData(String title, int progressPercent, List<HouseStatu
         }
     }
 
-    // Closest altar within radius that has a running session
+    // Closest altar within radius that has a running session or something holding it up
     public static Optional<SyncCeremonyPacket> nearestActive(Collection<SyncCeremonyPacket> ceremonies, double x, double y, double z, double radius)
     {
         SyncCeremonyPacket nearest = null;
         double best = radius * radius;
         for (SyncCeremonyPacket ceremony : ceremonies)
         {
-            if (ceremony.stageId().isEmpty())
+            if (ceremony.isIdle())
                 continue;
             BlockPos pos = ceremony.altarPos();
             double distSq = pos.distToCenterSqr(x, y, z);
@@ -46,15 +46,14 @@ public record CeremonyHudData(String title, int progressPercent, List<HouseStatu
 
     public static CeremonyHudData from(SyncCeremonyPacket ceremony, List<StageConfig> stages, List<HouseConfig> houses)
     {
-        if (!ceremony.sealedByQuest().isEmpty())
-            return new CeremonyHudData("[Altar Sealed: Complete Shared Quest '" + ceremony.sealedByQuest() + "' First]",
-                    0, List.of(), true);
-
-        String stageName = stages.stream()
-                .filter(stage -> stage.id().equals(ceremony.stageId()))
-                .map(StageConfig::displayName)
-                .findFirst()
-                .orElse(ceremony.stageId());
+        String stageName = stageName(stages, ceremony.stageId());
+        String title = switch (ceremony.status())
+        {
+            case ACTIVE -> "Ceremony in Progress: " + stageName;
+            case QUORUM_PENDING -> "[Quorum Pending: " + stageName + "]";
+            case STAGE_LOCKED -> "[Stage Locked: " + stageName + " Requires " + stageName(stages, ceremony.blockedBy()) + "]";
+            case QUEST_SEALED -> "[Altar Sealed: Complete Shared Quest '" + ceremony.blockedBy() + "' First]";
+        };
 
         // Configured houses first in config order, then any synced team the config doesn't know about
         List<HouseStatus> statuses = new ArrayList<>();
@@ -68,7 +67,22 @@ public record CeremonyHudData(String title, int progressPercent, List<HouseStatu
                 .forEach(team -> statuses.add(new HouseStatus(team, readiness.get(team))));
 
         int progress = Math.max(0, Math.min(100, ceremony.progressPercent()));
-        return new CeremonyHudData("Ceremony in Progress: " + stageName, progress, List.copyOf(statuses), false);
+        return new CeremonyHudData(title, progress, List.copyOf(statuses), ceremony.status());
+    }
+
+    private static String stageName(List<StageConfig> stages, String stageId)
+    {
+        return stages.stream()
+                .filter(stage -> stage.id().equals(stageId))
+                .map(StageConfig::displayName)
+                .findFirst()
+                .orElse(stageId);
+    }
+
+    // Only a running ceremony has a countdown to show
+    public boolean showsProgress()
+    {
+        return status == SyncCeremonyPacket.Status.ACTIVE;
     }
 
     public String readinessLine()

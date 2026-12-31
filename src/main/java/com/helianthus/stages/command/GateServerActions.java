@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 // Runs the gate subcommands against the live server
 final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
@@ -118,15 +119,17 @@ final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
         if (altar == null)
             return altarPos == null ? 1 : noAltar(source);
         AltarCeremony ceremony = altar.getCeremony();
-        String next = StageGate.nextStage(ConfigManager.getStages(), id -> data.getStage(id).unlocked(),
+        List<String> tier = StageGate.nextTier(ConfigManager.getStages(), id -> data.getStage(id).unlocked(),
                 data.getBinding(altar.altarKey(source.getLevel())));
-        String quest = StageGate.sealedQuest(ConfigManager.getStages(), next,
-                id -> data.getStage(id).unlocked() || astages().serverHasStage(id));
+        Predicate<String> fulfilled = id -> data.getStage(id).unlocked() || astages().serverHasStage(id);
+        String quest = StageGate.sealedStage(ConfigManager.getStages(), tier, fulfilled)
+                .map(id -> StageGate.sealedQuest(ConfigManager.getStages(), id, fulfilled)).orElse("nothing");
+        List<String> pledged = tier.stream().flatMap(id -> data.getStage(id).pledgedHouses().stream()).distinct().toList();
         long ticksLeft = Math.max(0, ceremony.getDeadline() - source.getLevel().getGameTime());
         say(source, "Altar " + altar.getBlockPos().toShortString() + ": " + ceremony.getPhase() + ", ticks left: " + ticksLeft
                 + ", ready: " + ceremony.getReadyHouses() + ", participants: " + ceremony.getParticipants().size());
-        say(source, "Next stage: " + (next == null ? "none" : next) + ", sealed by: " + (quest.isEmpty() ? "nothing" : quest)
-                + ", ready by command: " + (next == null ? List.of() : data.getStage(next).pledgedHouses()));
+        say(source, "Next stages: " + (tier.isEmpty() ? "none" : String.join(", ", tier)) + ", sealed by: " + quest
+                + ", ready by command: " + pledged);
         return 1;
     }
 

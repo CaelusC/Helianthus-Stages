@@ -22,7 +22,10 @@ import java.util.Optional;
  */
 public final class HelianthusNetwork
 {
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
+
+    // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
+    public static final int HEARTBEAT_TICKS = 40;
 
     public static final int SYNC_STAGES_ID = 0;
     public static final int SYNC_CEREMONY_ID = 1;

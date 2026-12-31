@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -47,6 +48,30 @@ public class HelianthusSavedData extends SavedData
         StageData current = getStage(stageId);
         stages.put(stageId, new StageData(true, atEpochMs, participants, current.readiness()));
         setDirty();
+    }
+
+    // Unlocks every stage of a finished ceremony in one step
+    public void unlockStages(Collection<String> stageIds, long atEpochMs, List<ParticipantRecord> participants)
+    {
+        stageIds.forEach(stageId -> unlockStage(stageId, atEpochMs, participants));
+    }
+
+    // Drops attendance left behind by an ended session. Pledges stay, and another running altar reports its own again
+    public void clearAltarReadiness()
+    {
+        stages.replaceAll((id, stage) -> {
+            if (stage.unlocked() || stage.readiness().values().stream().noneMatch(HelianthusSavedData::attending))
+                return stage;
+            Map<String, HouseReadinessState> kept = new HashMap<>(stage.readiness());
+            kept.values().removeIf(HelianthusSavedData::attending);
+            setDirty();
+            return new StageData(false, stage.unlockedAtEpochMs(), stage.participants(), kept);
+        });
+    }
+
+    private static boolean attending(HouseReadinessState state)
+    {
+        return state.ready() && !state.pledged();
     }
 
     // Forgets the unlock along with its participants and readiness

@@ -22,6 +22,7 @@ import java.util.TreeSet;
  * Finishing is the COMPLETED event, not a phase: the unlock is stored with the stage and the altar is free again.
  * A session needs at least one player present, even when a quorum of 0 or a command makes every house ready.
  * While the stage is sealed by an unfulfilled shared quest no session starts and COMMITTING never advances to CEREMONY.
+ * Sealing it again during CEREMONY aborts. All required houses finish together or none does.
  */
 public final class AltarCeremony
 {
@@ -101,7 +102,7 @@ public final class AltarCeremony
             case CEREMONY ->
             {
                 updateQuorum(quorums, pledgedHouses, presentByHouse);
-                if (!this.stageId.equals(stageId) || !quorumMet(quorums))
+                if (sealed || !this.stageId.equals(stageId) || !quorumMet(quorums))
                     return abort(gameTime, gate);
                 if (gameTime >= deadline)
                 {
@@ -144,7 +145,12 @@ public final class AltarCeremony
     // Aborts a running session on request; does nothing when none is running
     public Event abortSession(long gameTime, GateConfig gate)
     {
-        return phase == Phase.COMMITTING || phase == Phase.CEREMONY ? abort(gameTime, gate) : Event.NONE;
+        return isRunning() ? abort(gameTime, gate) : Event.NONE;
+    }
+
+    public boolean isRunning()
+    {
+        return phase == Phase.COMMITTING || phase == Phase.CEREMONY;
     }
 
     private Event abort(long gameTime, GateConfig gate)

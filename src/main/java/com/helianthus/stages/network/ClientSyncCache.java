@@ -1,8 +1,8 @@
 package com.helianthus.stages.network;
 
+import com.helianthus.core.time.Clock;
 import net.minecraft.core.BlockPos;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +14,7 @@ import java.util.TreeSet;
 public final class ClientSyncCache
 {
     private static final Set<String> unlockedStages = new TreeSet<>();
-    private static final Map<BlockPos, SyncCeremonyPacket> ceremonies = new HashMap<>();
+    private static final CeremonyCache ceremonies = new CeremonyCache(Clock.SYSTEM);
 
     private ClientSyncCache() {}
 
@@ -31,16 +31,28 @@ public final class ClientSyncCache
 
     public static void putCeremony(SyncCeremonyPacket ceremony)
     {
-        ceremonies.put(ceremony.altarPos(), ceremony);
+        ceremonies.put(ceremony);
     }
 
     public static SyncCeremonyPacket getCeremony(BlockPos altarPos)
     {
-        return ceremonies.get(altarPos);
+        return ceremonies.live().get(altarPos);
     }
 
     public static Map<BlockPos, SyncCeremonyPacket> getCeremonies()
     {
-        return Map.copyOf(ceremonies);
+        return ceremonies.live();
+    }
+
+    // Altars are keyed by position only, so nothing may carry over into another dimension
+    public static void clearCeremonies()
+    {
+        ceremonies.clear();
+    }
+
+    public static void clear()
+    {
+        unlockedStages.clear();
+        ceremonies.clear();
     }
 }

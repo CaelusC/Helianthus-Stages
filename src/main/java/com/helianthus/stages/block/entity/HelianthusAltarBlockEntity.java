@@ -6,6 +6,7 @@ import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.GateConfig;
 import com.helianthus.stages.config.HouseConfig;
+import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
@@ -13,6 +14,7 @@ import com.helianthus.stages.network.SyncCeremonyPacket;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.helianthus.stages.state.HouseReadinessState;
 import com.helianthus.stages.state.ParticipantRecord;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -29,14 +31,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Altar that hosts the multi-house ceremony. Ticks on the server only; the owning block hands out
@@ -44,13 +49,22 @@ import java.util.Set;
  */
 public class HelianthusAltarBlockEntity extends BlockEntity
 {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static TeamsBridge teams;
     private static CeremonyRewardHandler rewards;
     private static AStagesBridge stages;
 
     private final AltarCeremony ceremony = new AltarCeremony();
     private final Clock clock;
+    private final TeamsBridge teamsOverride;
     private SyncCeremonyPacket lastSynced;
+    // Stages the current session unlocks together
+    private List<String> sessionTier = List.of();
+    // Not saved: a session restored from disk counts as interrupted
+    private long lastEvaluated = Long.MIN_VALUE / 2;
+    private int configRevision = ConfigManager.getRevision();
+    private boolean failing;
 
     public HelianthusAltarBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
@@ -59,64 +73,158 @@ public class HelianthusAltarBlockEntity extends BlockEntity
 
     public HelianthusAltarBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Clock clock)
     {
+        this(type, pos, state, clock, null);
+    }
+
+    // A null bridge means the shared one, which needs every mod to be loaded and so is created on first use
+    public HelianthusAltarBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Clock clock, TeamsBridge teams)
+    {
         super(type, pos, state);
         this.clock = clock;
+        this.teamsOverride = teams;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, HelianthusAltarBlockEntity altar)
     {
         GateConfig gate = ConfigManager.getGate();
-        if (!(level instanceof ServerLevel serverLevel) || level.getGameTime() % gate.tickIntervalTicks() != 0)
+        if (!(level instanceof ServerLevel serverLevel))
             return;
-        altar.evaluate(serverLevel, gate);
+        if (level.getGameTime() % HelianthusNetwork.HEARTBEAT_TICKS == 0 && !altar.currentPacket().isIdle())
+            HelianthusNetwork.syncCeremony(serverLevel.getChunkAt(pos), altar.currentPacket());
+        if (level.getGameTime() % gate.tickIntervalTicks() != 0)
+            return;
+        altar.evaluateSafely(serverLevel, gate);
+    }
+
+    // A failing evaluation must neither crash the server nor leave a session or its HUD behind
+    private void evaluateSafely(ServerLevel level, GateConfig gate)
+    {
+        try
+        {
+            evaluate(level, gate);
+            failing = false;
+        }
+        catch (RuntimeException e)
+        {
+            if (!failing)
+                LOGGER.error("Altar at {} failed, ending its session", getBlockPos(), e);
+            failing = true;
+            ceremony.abortSession(level.getGameTime(), gate);
+            close(level);
+        }
     }
 
     private void evaluate(ServerLevel level, GateConfig gate)
     {
+        if (interrupted(level.getGameTime(), gate) && abortSession(level))
+            return;
+
         HelianthusSavedData data = HelianthusSavedData.get(level);
+        List<StageConfig> stages = ConfigManager.getStages();
         Map<String, Integer> quorums = new LinkedHashMap<>();
         ConfigManager.getHouses().forEach(house -> quorums.put(house.team(), house.quorumOr(gate.quorumPerHouse())));
-        String stageId = StageGate.nextStage(ConfigManager.getStages(), id -> data.getStage(id).unlocked(), data.getBinding(altarKey(level)));
-        // Readiness belongs to the stage of the running session, even if that session aborts this tick
-        String sessionStage = ceremony.getPhase() == AltarCeremony.Phase.IDLE ? stageId : ceremony.getStageId();
-        String sealedQuest = StageGate.sealedQuest(ConfigManager.getStages(), stageId,
-                id -> data.getStage(id).unlocked() || stages().serverHasStage(id));
-        Set<String> pledged = stageId == null ? Set.of() : data.getStage(stageId).pledgedHouses();
+        Predicate<String> unlocked = id -> data.getStage(id).unlocked();
+        String binding = data.getBinding(altarKey(level));
+        List<String> tier = StageGate.nextTier(stages, unlocked, binding);
+        if (ceremony.getPhase() == AltarCeremony.Phase.IDLE)
+            sessionTier = tier;
+        // A session is only valid for the exact stages it started with
+        String stageId = tier.isEmpty() || !tier.equals(sessionTier) ? null : tier.get(0);
+        Predicate<String> fulfilled = id -> unlocked.test(id) || stages().serverHasStage(id);
+        String sealedStage = StageGate.sealedStage(stages, tier, fulfilled).orElse(null);
+        Set<String> pledged = new HashSet<>();
+        tier.forEach(id -> pledged.addAll(data.getStage(id).pledgedHouses()));
 
         AltarCeremony.Event event = ceremony.evaluate(level.getGameTime(), stageId, quorums, pledged,
-                presentByHouse(level, gate, quorums), gate, !sealedQuest.isEmpty());
-        if (event == AltarCeremony.Event.NONE && ceremony.getPhase() == AltarCeremony.Phase.IDLE)
-        {
-            // Shows the seal, or clears whatever clients still display for this altar
-            sync(level, sealedQuest.isEmpty() ? idlePacket() : sealedPacket(stageId, sealedQuest));
-            return;
-        }
+                presentByHouse(level, gate, quorums), gate, sealedStage != null);
         playEffects(level, event, gate);
 
-        if (event == AltarCeremony.Event.COMPLETED)
+        SyncCeremonyPacket sealed = sealedStage == null ? null
+                : SyncCeremonyPacket.sealed(getBlockPos(), sealedStage, StageGate.sealedQuest(stages, sealedStage, fulfilled));
+        if (event == AltarCeremony.Event.NONE && ceremony.getPhase() == AltarCeremony.Phase.IDLE)
         {
-            data.unlockStage(sessionStage, clock.nowEpochMs(), ceremony.getParticipants());
-            rewards().reward(level.getServer(), sessionStage);
-            HelianthusNetwork.syncStagesToAll(level);
+            // Says what the altar is waiting for, or clears whatever clients still display for it
+            if (sealed != null)
+                sync(level, sealed);
+            else if (stageId != null)
+                sync(level, pendingPacket(stageId, quorums, house -> quorums.get(house) == 0 || pledged.contains(house)));
+            else
+                sync(level, StageGate.lockedStage(stages, unlocked, binding)
+                        .map(stage -> SyncCeremonyPacket.locked(getBlockPos(), stage.id(), stage.requiresStage()))
+                        .orElseGet(this::idlePacket));
+            return;
         }
-        else if (sessionStage != null && !sessionStage.isEmpty())
-            syncReadiness(data, sessionStage, quorums.keySet());
-        boolean sealedSession = !sealedQuest.isEmpty() && ceremony.getPhase() == AltarCeremony.Phase.COMMITTING;
-        sync(level, sealedSession ? sealedPacket(stageId, sealedQuest)
-                : ceremonyPacket(level.getGameTime(), event, sessionStage, quorums.keySet(), gate));
+
+        if (event == AltarCeremony.Event.COMPLETED)
+            complete(level, data);
+        else if (event == AltarCeremony.Event.ABORTED)
+            data.clearAltarReadiness();
+        else if (ceremony.getPhase() != AltarCeremony.Phase.COOLDOWN)
+            sessionTier.forEach(id -> syncReadiness(data, id, quorums.keySet()));
+
+        if (event == AltarCeremony.Event.COMPLETED)
+            sync(level, ceremonyPacket(sessionTier.get(0), 100, quorums, house -> true));
+        else
+            sync(level, switch (ceremony.getPhase())
+            {
+                case IDLE, COOLDOWN -> idlePacket();
+                case COMMITTING -> sealed != null ? sealed : pendingPacket(stageId, quorums, ceremony.getReadyHouses()::contains);
+                case CEREMONY -> ceremonyPacket(stageId, progress(level.getGameTime(), gate), quorums, ceremony.getReadyHouses()::contains);
+            });
         setChanged();
+    }
+
+    // The whole tier is stored before any reward runs, so a failing reward cannot leave a house behind
+    private void complete(ServerLevel level, HelianthusSavedData data)
+    {
+        data.unlockStages(sessionTier, clock.nowEpochMs(), ceremony.getParticipants());
+        for (String id : sessionTier)
+        {
+            try
+            {
+                rewards().reward(level.getServer(), id);
+            }
+            catch (RuntimeException e)
+            {
+                LOGGER.error("Rewards of stage '{}' failed", id, e);
+            }
+        }
+        HelianthusNetwork.syncStagesToAll(level);
+    }
+
+    // True after a config reload, a restart or a gap in ticking, when nobody checked that the houses stayed
+    private boolean interrupted(long gameTime, GateConfig gate)
+    {
+        boolean interrupted = configRevision != ConfigManager.getRevision() || gameTime - lastEvaluated > gate.tickIntervalTicks();
+        configRevision = ConfigManager.getRevision();
+        lastEvaluated = gameTime;
+        return interrupted;
     }
 
     // Aborts the running session into cooldown; false when there is none
     public boolean abortSession(ServerLevel level)
     {
-        String sessionStage = ceremony.getStageId();
         if (ceremony.abortSession(level.getGameTime(), ConfigManager.getGate()) == AltarCeremony.Event.NONE)
             return false;
-        syncReadiness(HelianthusSavedData.get(level), sessionStage, ConfigManager.getHouses().stream().map(HouseConfig::team).toList());
+        close(level);
+        return true;
+    }
+
+    // Clears attendance and everything clients display for this altar
+    public void close(ServerLevel level)
+    {
+        HelianthusSavedData.get(level).clearAltarReadiness();
         sync(level, idlePacket());
         setChanged();
-        return true;
+    }
+
+    // Clients drop the altar with its chunk, and sending would load the chunk again
+    @Override
+    public void onChunkUnloaded()
+    {
+        super.onChunkUnloaded();
+        if (level instanceof ServerLevel serverLevel && ceremony.isRunning())
+            HelianthusSavedData.get(serverLevel).clearAltarReadiness();
     }
 
     public String altarKey(ServerLevel level)
@@ -141,12 +249,31 @@ public class HelianthusAltarBlockEntity extends BlockEntity
 
     private SyncCeremonyPacket idlePacket()
     {
-        return new SyncCeremonyPacket(getBlockPos(), "", 0, Map.of());
+        return SyncCeremonyPacket.idle(getBlockPos());
     }
 
-    private SyncCeremonyPacket sealedPacket(String stageId, String quest)
+    private SyncCeremonyPacket pendingPacket(String stageId, Map<String, Integer> quorums, Predicate<String> ready)
     {
-        return new SyncCeremonyPacket(getBlockPos(), stageId, 0, Map.of(), quest);
+        return SyncCeremonyPacket.pending(getBlockPos(), stageId, readiness(quorums, ready));
+    }
+
+    private SyncCeremonyPacket ceremonyPacket(String stageId, int progress, Map<String, Integer> quorums, Predicate<String> ready)
+    {
+        return new SyncCeremonyPacket(getBlockPos(), stageId, progress, readiness(quorums, ready));
+    }
+
+    private static Map<String, Boolean> readiness(Map<String, Integer> quorums, Predicate<String> ready)
+    {
+        Map<String, Boolean> readiness = new LinkedHashMap<>();
+        quorums.keySet().forEach(house -> readiness.put(house, ready.test(house)));
+        return readiness;
+    }
+
+    private int progress(long gameTime, GateConfig gate)
+    {
+        long total = (long) gate.ceremonySeconds() * AltarCeremony.TICKS_PER_SECOND;
+        long remaining = Math.max(0, ceremony.getDeadline() - gameTime);
+        return (int) Math.min(100, (total - remaining) * 100 / total);
     }
 
     // Committing shows the active particle; the countdown adds the ceremony particle and tick sound; completion plays its sound
@@ -196,31 +323,9 @@ public class HelianthusAltarBlockEntity extends BlockEntity
         return sound == null ? fallback : sound;
     }
 
-    // Completion reports the finished stage at 100%; otherwise progress runs only while the ceremony phase counts down
-    private SyncCeremonyPacket ceremonyPacket(long gameTime, AltarCeremony.Event event, String sessionStage,
-                                              Collection<String> requiredHouses, GateConfig gate)
-    {
-        if (event == AltarCeremony.Event.COMPLETED)
-        {
-            Map<String, Boolean> allReady = new LinkedHashMap<>();
-            requiredHouses.forEach(house -> allReady.put(house, true));
-            return new SyncCeremonyPacket(getBlockPos(), sessionStage, 100, allReady);
-        }
-        int progress = 0;
-        if (ceremony.getPhase() == AltarCeremony.Phase.CEREMONY)
-        {
-            long total = (long) gate.ceremonySeconds() * AltarCeremony.TICKS_PER_SECOND;
-            long remaining = Math.max(0, ceremony.getDeadline() - gameTime);
-            progress = (int) Math.min(100, (total - remaining) * 100 / total);
-        }
-        Map<String, Boolean> readiness = new LinkedHashMap<>();
-        requiredHouses.forEach(house -> readiness.put(house, ceremony.getReadyHouses().contains(house)));
-        return new SyncCeremonyPacket(getBlockPos(), ceremony.getStageId(), progress, readiness);
-    }
-
     private Map<String, List<ParticipantRecord>> presentByHouse(ServerLevel level, GateConfig gate, Map<String, Integer> quorums)
     {
-        TeamsBridge bridge = teams();
+        TeamsBridge bridge = teamsOverride == null ? teams() : teamsOverride;
         Vec3 center = Vec3.atCenterOf(getBlockPos());
         // With every quorum at 0 anyone can run the ceremony, so it also works without a team or FTB Teams
         boolean openToAll = quorums.values().stream().allMatch(quorum -> quorum == 0);

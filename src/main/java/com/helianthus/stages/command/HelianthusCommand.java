@@ -3,6 +3,7 @@ package com.helianthus.stages.command;
 import com.helianthus.core.time.Clock;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.ceremony.CeremonyRewardHandler;
+import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
@@ -86,7 +87,8 @@ public final class HelianthusCommand
         return lines;
     }
 
-    static List<String> statusLines(HelianthusSavedData data, List<StageConfig> stages, List<HouseConfig> houses)
+    static List<String> statusLines(HelianthusSavedData data, List<StageConfig> stages, List<HouseConfig> houses,
+                                    Predicate<String> serverHasStage)
     {
         List<String> lines = new ArrayList<>();
         stages.stream().sorted(Comparator.comparingInt(StageConfig::order).thenComparing(StageConfig::id)).forEach(stage -> {
@@ -100,6 +102,11 @@ public final class HelianthusCommand
                 boolean ready = readiness != null && readiness.ready();
                 lines.add("  " + house.name() + ": " + (ready ? "ready" : "not ready"));
             }
+            if (!StageGate.prerequisiteMet(stage, id -> data.getStage(id).unlocked()))
+                lines.add("  stage locked: requires stage '" + stage.requiresStage() + "'");
+            String quest = StageGate.sealedQuest(stages, stage.id(), id -> data.getStage(id).unlocked() || serverHasStage.test(id));
+            if (!quest.isEmpty())
+                lines.add("  quest sealed: requires '" + quest + "'");
         });
         return lines;
     }
@@ -153,7 +160,8 @@ public final class HelianthusCommand
         public int status(CommandSourceStack source)
         {
             HelianthusSavedData data = HelianthusSavedData.get(source.getServer().overworld());
-            for (String line : statusLines(data, ConfigManager.getStages(), ConfigManager.getHouses()))
+            for (String line : statusLines(data, ConfigManager.getStages(), ConfigManager.getHouses(),
+                    AStagesBridge.create()::serverHasStage))
                 source.sendSuccess(() -> Component.literal(line), false);
             return 1;
         }

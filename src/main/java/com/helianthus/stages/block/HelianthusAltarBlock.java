@@ -50,7 +50,11 @@ public class HelianthusAltarBlock extends BaseEntityBlock
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston)
     {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel)
+        {
+            if (level.getBlockEntity(pos) instanceof HelianthusAltarBlockEntity altar)
+                altar.close(serverLevel);
             HelianthusSavedData.get(serverLevel).bind(HelianthusSavedData.altarKey(level.dimension().location(), pos), null);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 

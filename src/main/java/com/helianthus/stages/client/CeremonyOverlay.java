@@ -10,7 +10,7 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 /**
- * Top-centre HUD showing the nearest active altar ceremony's stage, progress and house readiness, or its quest seal.
+ * Top-centre HUD showing the nearest active altar ceremony's stage, progress and house readiness, or what holds it up.
  */
 public final class CeremonyOverlay implements IGuiOverlay
 {
@@ -20,6 +20,9 @@ public final class CeremonyOverlay implements IGuiOverlay
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 5;
     private static final int TEXT_COLOR = 0xFFFFFF;
+    private static final int PENDING_COLOR = 0xFFFF55;
+    private static final int LOCKED_COLOR = 0xFF5555;
+    private static final int SEALED_COLOR = 0xFF55FF;
     private static final int BAR_BACKGROUND = 0xFF404040;
     private static final int BAR_FILL = 0xFFFFC020;
     private static final int READY_COLOR = 0x55FF55;
@@ -42,18 +45,25 @@ public final class CeremonyOverlay implements IGuiOverlay
     private static void draw(GuiGraphics graphics, Font font, int screenWidth, CeremonyHudData data)
     {
         int centre = screenWidth / 2;
-        graphics.drawCenteredString(font, data.title(), centre, TOP, TEXT_COLOR);
-        // A quest-sealed altar has no countdown to show
-        if (data.sealed())
-            return;
+        int color = switch (data.status())
+        {
+            case ACTIVE -> TEXT_COLOR;
+            case QUORUM_PENDING -> PENDING_COLOR;
+            case STAGE_LOCKED -> LOCKED_COLOR;
+            case QUEST_SEALED -> SEALED_COLOR;
+        };
+        graphics.drawCenteredString(font, data.title(), centre, TOP, color);
 
-        int barLeft = centre - BAR_WIDTH / 2;
-        int barTop = TOP + font.lineHeight + 2;
-        graphics.fill(barLeft, barTop, barLeft + BAR_WIDTH, barTop + BAR_HEIGHT, BAR_BACKGROUND);
-        graphics.fill(barLeft, barTop, barLeft + BAR_WIDTH * data.progressPercent() / 100, barTop + BAR_HEIGHT, BAR_FILL);
+        int y = TOP + font.lineHeight + 2;
+        if (data.showsProgress())
+        {
+            int barLeft = centre - BAR_WIDTH / 2;
+            graphics.fill(barLeft, y, barLeft + BAR_WIDTH, y + BAR_HEIGHT, BAR_BACKGROUND);
+            graphics.fill(barLeft, y, barLeft + BAR_WIDTH * data.progressPercent() / 100, y + BAR_HEIGHT, BAR_FILL);
+            y += BAR_HEIGHT + 3;
+        }
 
         int x = centre - font.width(data.readinessLine()) / 2;
-        int y = barTop + BAR_HEIGHT + 3;
         for (CeremonyHudData.HouseStatus house : data.houses())
             x = graphics.drawString(font, house.label() + " ", x, y, house.ready() ? READY_COLOR : WAITING_COLOR);
     }

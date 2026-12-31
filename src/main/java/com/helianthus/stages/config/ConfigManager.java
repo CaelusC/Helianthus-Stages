@@ -34,6 +34,7 @@ public final class ConfigManager
             new JsonConfigFile<>(STAGES_FILE, STAGES_TYPE, defaultStages(), ConfigManager::validateStages);
 
     private static volatile List<String> lastErrors = List.of();
+    private static volatile int revision;
 
     private ConfigManager()
     {
@@ -67,6 +68,13 @@ public final class ConfigManager
         GATE.reload(directory, errors);
         STAGES.reload(directory, errors);
         lastErrors = List.copyOf(errors);
+        revision++;
+    }
+
+    // Changes with every load, so a running session can tell that its rules were replaced
+    public static int getRevision()
+    {
+        return revision;
     }
 
     static List<HouseConfig> defaultHouses()
