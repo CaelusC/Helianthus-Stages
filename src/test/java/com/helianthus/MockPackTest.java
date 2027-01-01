@@ -44,7 +44,7 @@ class MockPackTest
     private static final Path PACK = PROJECT.resolve("build/mock-pack/minecraft");
     private static final Path QUESTS = PACK.resolve("config/ftbquests/quests");
     private static final Path PRESETS = PACK.resolve("mock/presets");
-    private static final Pattern READY = Pattern.compile("/helianthus gate ready (\"[^\"]*\"|\\S+) (\\S+)");
+    static final Pattern READY = Pattern.compile("/helianthus gate ready (\"[^\"]*\"|\\S+) (\\S+)");
     private static final Pattern GATE = Pattern.compile("/helianthus gate (ready|unready|unlock) .*");
     private static final Pattern HOUSE_TITLE = Pattern.compile("(?:\\[TEST] )?([^:]+): .*");
     private static final Pattern SEAL = Pattern.compile("/astages server add (\\S+)");
@@ -278,7 +278,7 @@ class MockPackTest
     }
 
     // Each house chapter is one line that starts at its member gate, and nothing outside depends on it
-    private static void checkChains(Map<String, CompoundTag> chapters, Set<String> houses, List<String> problems)
+    static void checkChains(Map<String, CompoundTag> chapters, Set<String> houses, List<String> problems)
     {
         Map<String, String> owners = new HashMap<>();
         chapters.forEach((name, chapter) -> quests(chapter).forEach(quest -> owners.put(quest.getString("id"), name)));
@@ -412,7 +412,7 @@ class MockPackTest
     }
 
     // house is null for a shared quest
-    private static List<String> checkReward(CompoundTag reward, String house, Set<String> houses, Set<String> stages)
+    static List<String> checkReward(CompoundTag reward, String house, Set<String> houses, Set<String> stages)
     {
         if (!reward.getString("type").equals("command"))
             return house == null ? List.of() : List.of("house quest with a raw " + reward.getString("type") + " reward");

@@ -9,6 +9,7 @@ import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
 import dev.ftb.mods.ftblibrary.snbt.SNBT;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,12 +18,14 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,7 +49,9 @@ class SeasonAllowlistTest
             "minecraft:mossy_cobblestone", "forge:cobblestone/mossy",
             "minecraft:diamond", "forge:gems/diamond",
             "minecraft:emerald", "forge:gems/emerald",
-            "minecraft:blaze_rod", "forge:rods/blaze");
+            "minecraft:blaze_rod", "forge:rods/blaze",
+            "minecraft:gold_block", "forge:storage_blocks/gold",
+            "minecraft:netherite_ingot", "forge:ingots/netherite");
 
     private JsonObject allowlist;
     private final Map<String, JsonObject> tiers = new LinkedHashMap<>();
@@ -176,6 +181,92 @@ class SeasonAllowlistTest
             String text = Files.readString(file);
             assertTrue(!text.matches("(?s).*(house_\\w+_member|gate ready|\"command\").*"), file.toString());
         }
+    }
+
+    @Test
+    void houseChaptersAreGatedLines() throws IOException
+    {
+        Map<String, CompoundTag> chapters = new LinkedHashMap<>();
+        Set<String> ids = new HashSet<>();
+        try (Stream<Path> files = Files.list(CHAPTERS))
+        {
+            for (Path file : files.sorted().toList())
+            {
+                CompoundTag chapter = SNBT.read(file);
+                assertNotNull(chapter, file.toString());
+                String name = file.getFileName().toString().replace(".snbt", "");
+                assertEquals(name, chapter.getString("filename"));
+                chapters.put(name, chapter);
+                assertTrue(ids.add(chapter.getString("id")), name);
+                for (CompoundTag quest : quests(chapter))
+                {
+                    assertTrue(ids.add(quest.getString("id")), quest.getString("title"));
+                    for (String list : List.of("tasks", "rewards"))
+                        quest.getList(list, Tag.TAG_COMPOUND).forEach(part -> assertTrue(ids.add(((CompoundTag) part).getString("id")), part.toString()));
+                }
+            }
+        }
+        assertTrue(chapters.keySet().containsAll(houses()), chapters.keySet().toString());
+        List<String> problems = new ArrayList<>();
+        MockPackTest.checkChains(chapters, houses(), problems);
+        assertEquals(List.of(), problems);
+    }
+
+    // The last quest of each tier readies the house for the next one, and no other quest gives a reward
+    @Test
+    void houseQuestsReadyEachTierWithWhatIsOpen() throws IOException
+    {
+        JsonObject monopolies = read(CONFIGS.resolve("mock/season_1/kubejs/config/helianthus_monopolies.json"));
+        for (String house : houses())
+        {
+            List<CompoundTag> quests = quests(SNBT.read(CHAPTERS.resolve(house + ".snbt")));
+            Set<String> foreign = new HashSet<>();
+            monopolies.entrySet().stream().filter(entry -> !entry.getKey().equals(house))
+                    .forEach(entry -> foreign.addAll(strings(entry.getValue().getAsJsonObject(), "items")));
+            List<String> readied = new ArrayList<>();
+            // The first quest is the member gate
+            for (int i = 1; i < quests.size(); i++)
+            {
+                CompoundTag quest = quests.get(i);
+                String title = house + ": " + quest.getString("title");
+                int tier = tier(quest);
+                assertEquals(quests.get(i - 1).getString("id"), quest.getList("dependencies", Tag.TAG_STRING).getString(0), title);
+                assertTrue(i == 1 ? tier == 0 : tier - tier(quests.get(i - 1)) == 0 || tier - tier(quests.get(i - 1)) == 1, title + " skips a tier");
+                for (String part : List.of("What to do:", "Why it matters:", "Co-op tip:"))
+                    assertTrue(quest.getList("description", Tag.TAG_STRING).stream().anyMatch(line -> line.getAsString().contains(part)), title + ": " + part);
+                assertTrue(!quest.getList("tasks", Tag.TAG_COMPOUND).isEmpty(), title);
+                for (Tag entry : quest.getList("tasks", Tag.TAG_COMPOUND))
+                {
+                    CompoundTag task = (CompoundTag) entry;
+                    assertTrue(Set.of("item", "checkmark").contains(task.getString("type")), title + ": " + task);
+                    if (!task.getString("type").equals("item"))
+                        continue;
+                    assertTrue(opensWith(task.getString("item")) <= tier, title + ": " + task);
+                    assertTrue(!foreign.contains(task.getString("item")), title + " needs the monopoly of another house: " + task);
+                }
+                boolean last = tier < TIERS.size() - 1 && (i == quests.size() - 1 || tier(quests.get(i + 1)) > tier);
+                ListTag rewards = quest.getList("rewards", Tag.TAG_COMPOUND);
+                assertEquals(last ? 1 : 0, rewards.size(), title);
+                if (!last)
+                    continue;
+                assertEquals(List.of(), MockPackTest.checkReward(rewards.getCompound(0), house, houses(), Set.copyOf(TIERS.subList(1, 5))), title);
+                Matcher ready = MockPackTest.READY.matcher(rewards.getCompound(0).getString("command"));
+                assertTrue(ready.matches() && ready.group(1).equals("\"" + house + "\"") && rewards.getCompound(0).getBoolean("team_reward"), title);
+                assertEquals(TIERS.get(tier + 1), ready.group(2), title);
+                readied.add(ready.group(2));
+            }
+            assertEquals(TIERS.subList(1, 5), readied, house);
+        }
+    }
+
+    private static Set<String> houses()
+    {
+        return Set.copyOf(ConfigManager.getHouses().stream().map(HouseConfig::team).toList());
+    }
+
+    private static List<CompoundTag> quests(CompoundTag chapter)
+    {
+        return chapter.getList("quests", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
     }
 
     private static List<Path> chapters() throws IOException
