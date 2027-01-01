@@ -27,6 +27,7 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - To tie a reward to one house, name it: `/helianthus gate ready vanity novice_tier`. Only Vanity players can claim that.
 - FTB Quests does not know that a command was refused and still counts the reward as claimed. Reset the quest progress to claim it again.
 - `gate unlock` and `/astages server add` are not tied to a house, so use them for shared quests only.
+- Players without a party can still claim those shared rewards, use `/god speak` and take deals.
 - `ready` does not unlock anything. It counts the house as ready, so the altar does not need its players. At least one player still has to stand at the altar to run the ceremony.
 - Completing the ceremony and `gate unlock` both add the AStages stage, show the title, send the broadcast and run `onUnlockCommands`.
 - `requiresQuest` is not an FTB Quests id. It is the name of an AStages server stage (or another stage in `stages.json`) that has to exist first. AStages prints "not recognized" for a stage no restriction uses, but still adds it.
