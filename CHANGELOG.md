@@ -3,6 +3,10 @@
 ## Unreleased
 
 - **House check**: `/helianthus gate ready` and `unready` only work for the player's own house, also from elevated quest rewards. Players without a house party are refused, and each refusal is logged. Party names now match `houses.json` regardless of case, and a player without a party no longer counts for a house that shares their name.
+- **Party pinning**: an optional `partyId` in `helianthus_stages/houses.json` ties a house to one FTB party, so a party with the same name cannot act for it. Without a pin, a house whose name is used by several parties is refused until you pin it. `/helianthus gate whoami [player]` shows the party ID to copy.
+- **Denial log**: `House claim denied` now names the outcome, the party ID and all parties with the same name. Accepted changes log who made them and the previous state. Errors in `houses.json` name both colliding entries.
+- **`gate unready`**: players now have to be real operators, so elevated quest rewards can no longer use it. The console and command blocks still can.
+- **Denied rewards**: FTB Quests keeps them as claimed; the modpack guide explains how to reset a single reward.
 - **Shared tiers**: one ceremony now unlocks every available stage with the same `order`, all or none. A quest seal on one of them holds the whole tier. An altar bound with `/helianthus gate bind` still unlocks only its own stage.
 - **Interrupted ceremonies**: a house leaving, a quest seal returning, a config reload, a restart or an error aborts the ceremony without unlocking anything.
 - **Altar HUD**: it clears on abort, disconnect, dimension change and altar removal, and names what an altar waits for: a locked stage, a quest or missing houses. `/helianthus gate status` lists the same locks and seals.

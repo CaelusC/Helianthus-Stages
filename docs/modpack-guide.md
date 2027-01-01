@@ -11,6 +11,39 @@ Checked on a Forge 47.4.0 dedicated server with AStages 2.5.3, FTB Teams 2001.3.
 
 Each house needs an FTB party whose name matches `team` in `houses.json`. FTB Teams reports the name as `greed#1a2b3c4d`; the mod ignores the suffix. Upper and lower case do not matter, so two houses may not differ only in case. A player without a party belongs to no house.
 
+## Pin the house parties
+
+Party names are not unique: anyone can create a second party called `vanity`. Before going live, pin each house to one party with `partyId` in `helianthus_stages/houses.json`:
+
+```json
+[
+  {"name": "Greed", "team": "greed", "color": "yellow", "partyId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"},
+  {"name": "Vanity", "team": "vanity", "color": "light_purple", "partyId": "deadbeef"}
+]
+```
+
+1. Create the parties.
+2. As an operator, run `/helianthus gate whoami <player>` for a member of each party. It prints the party name, the party ID and the matched house.
+3. Copy the ID into `partyId`. Use the full UUID; the first 8 digits, as in `vanity#deadbeef`, also work.
+4. Run `/helianthus gate reload`.
+
+- A pinned house only accepts that party, also at the altar, and keeps accepting it after a rename. `team` stays the name used in commands and saved readiness, so do not change it.
+- `"team": "vanity#deadbeef"` without `partyId` also pins a house. Do not combine the two.
+- A house without a pin still matches by name. If two parties share that name, neither counts as the house until you pin it or one party is renamed.
+- `helianthus_gods/houses.json` has no `partyId`. To pin a house there, write `"team": "vanity#deadbeef"`. This needs the current party name, so update it after a rename.
+
+Each refused claim logs `House claim denied` with an `outcome`, the player, the party and its ID. `sameName` lists the IDs of all parties with that name.
+
+| `outcome` | Meaning |
+| --- | --- |
+| `NO_PARTY` | The player is in no party |
+| `UNMAPPED` | The party is no house, or has the name of a house pinned to another party |
+| `AMBIGUOUS_COLLISION` | Several parties have the name of an unpinned house |
+| `WRONG_HOUSE` | The player belongs to another house |
+| `UNKNOWN_HOUSE` | The command names a house that is not in `houses.json` |
+| `CONFIG_INVALID` | `houses.json` has errors |
+| `NO_PERMISSION` | A player who is not an operator ran `unready` |
+
 ## FTB Quests rewards
 
 Add a **Command** reward and turn on its elevated permissions option. Without it the command runs with the player's own permissions and is refused.
@@ -25,8 +58,9 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - Use `{team_id}` with the quotes. It contains a `#`, which the command does not accept unquoted. `{team}` is the display name.
 - A player can only mark their own house, also through an elevated reward or as an operator. The party is checked when the reward is claimed. Without a house party, or while `houses.json` has errors, the claim is refused, nothing changes and the server log gets a `House claim denied` warning. The console and command blocks can name any house.
 - To tie a reward to one house, name it: `/helianthus gate ready vanity novice_tier`. Only Vanity players can claim that.
-- FTB Quests does not know that a command was refused and still counts the reward as claimed. Reset the quest progress to claim it again.
-- `gate unlock` and `/astages server add` are not tied to a house, so use them for shared quests only.
+- FTB Quests does not know that a command was refused and still counts the reward as claimed. See [Recover a denied reward](#recover-a-denied-reward).
+- Only `gate ready` checks the house. Items, `/astages server add` and `gate unlock` go to whoever claims them, so keep them on shared quests. Let house quests progress through `/helianthus gate ready "<house>" <stage>` only.
+- `/helianthus gate unready` does not work as a quest reward. It needs the console, a command block or a real operator of that house; elevated permissions are not enough.
 - Players without a party can still claim those shared rewards, use `/god speak` and take deals.
 - `ready` does not unlock anything. It counts the house as ready, so the altar does not need its players. At least one player still has to stand at the altar to run the ceremony.
 - Completing the ceremony and `gate unlock` both add the AStages stage, show the title, send the broadcast and run `onUnlockCommands`.
@@ -34,6 +68,17 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - Stages with the same `order` form a tier. One ceremony unlocks all of its available stages together, and a `requiresQuest` on one of them seals the whole tier. A house can be marked ready through any stage of the tier.
 - `/helianthus gate reload` aborts running ceremonies.
 - `onUnlockCommands` run from the server at world spawn. To play a sound for everyone, use `execute as @a at @s run playsound <sound> master @s ~ ~ ~`.
+
+### Recover a denied reward
+
+1. Find the `House claim denied` line in the server log and fix its cause, for example the pin or the player's party.
+2. In the quest editor, copy the ID of the command reward, not of the quest.
+3. While the player is online and in the right party, run `/ftbquests change_progress <player> reset <reward id>`.
+4. The player claims the reward again. Check it with `/helianthus gate status`.
+
+With the quest ID instead, the command also resets the task progress of the whole party and that player's other rewards, so items could be claimed twice.
+
+If the quest does not matter, skip the reset and run `/helianthus gate ready <house> <stage>` from the console.
 
 The sample chapters in `modpack_configs/ftbquests/` have one chapter per stage: gather items, finish the trial that opens the seal, then report the house as ready. The first house to claim a trial opens the seal for everyone.
 
