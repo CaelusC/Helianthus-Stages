@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,16 +27,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class AssetHygieneTest
 {
     private static final String ASSETS = "/assets/" + HelianthusStages.MODID + "/";
+    private static final List<String> ALTARS = List.of(HelianthusRegistry.ALTAR_ID, HelianthusRegistry.GODLY_ALTAR_ID);
 
     @Test
-    void altarHasBlockstateModelsAndName() throws IOException
+    void altarsHaveBlockstateModelsAndName() throws IOException
     {
-        String id = HelianthusRegistry.ALTAR_ID;
-        assertNotNull(resource("blockstates/" + id + ".json"), "missing blockstate");
-        assertNotNull(resource("models/block/" + id + ".json"), "missing block model");
-        assertNotNull(resource("models/item/" + id + ".json"), "missing item model");
-        assertNotNull(resource("textures/block/" + id + ".png"), "missing texture");
-        assertTrue(lang().has("block." + HelianthusStages.MODID + "." + id), "missing lang name");
+        for (String id : ALTARS)
+        {
+            assertNotNull(resource("blockstates/" + id + ".json"), "missing blockstate");
+            assertNotNull(resource("models/item/" + id + ".json"), "missing item model");
+            assertTrue(lang().has("block." + HelianthusStages.MODID + "." + id), "missing lang name");
+            JsonObject textures = json("models/block/" + id + ".json").getAsJsonObject("textures");
+            for (String key : textures.keySet())
+                assertNotNull(resource("textures/" + path(textures.get(key).getAsString()) + ".png"), id + " " + key);
+        }
     }
 
     @Test
@@ -77,18 +82,18 @@ class AssetHygieneTest
 
     // Bedrock is in both tags; without them the dragon and the wither ignore its hardness
     @Test
-    void altarIsImmuneToBossesAndKeepsItsLootTable() throws IOException
+    void altarsAreImmuneToBossesAndKeepTheirLootTable() throws IOException
     {
-        String id = HelianthusStages.MODID + ":" + HelianthusRegistry.ALTAR_ID;
-        for (String path : new String[] {"/data/" + HelianthusStages.MODID + "/loot_tables/blocks/" + HelianthusRegistry.ALTAR_ID + ".json",
-                "/data/minecraft/tags/blocks/dragon_immune.json", "/data/minecraft/tags/blocks/wither_immune.json"})
-        {
-            try (InputStream in = AssetHygieneTest.class.getResourceAsStream(path))
+        for (String id : ALTARS)
+            for (String path : new String[] {"/data/" + HelianthusStages.MODID + "/loot_tables/blocks/" + id + ".json",
+                    "/data/minecraft/tags/blocks/dragon_immune.json", "/data/minecraft/tags/blocks/wither_immune.json"})
             {
-                assertNotNull(in, "missing " + path);
-                assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"" + id + "\""), path);
+                try (InputStream in = AssetHygieneTest.class.getResourceAsStream(path))
+                {
+                    assertNotNull(in, "missing " + path);
+                    assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"" + HelianthusStages.MODID + ":" + id + "\""), path);
+                }
             }
-        }
     }
 
     @Test
