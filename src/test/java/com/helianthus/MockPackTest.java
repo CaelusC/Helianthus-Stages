@@ -190,7 +190,7 @@ class MockPackTest
             }
             assertEquals(List.of(), ConfigManager.getLastErrors(), preset.toString());
 
-            GodsConfigLoader gods = new GodsConfigLoader(item -> item.startsWith("minecraft:"));
+            GodsConfigLoader gods = new GodsConfigLoader(item -> item.startsWith("minecraft:"), effect -> effect.startsWith("minecraft:"));
             assertEquals(List.of(), gods.reload(config.resolve(GodsConfigLoader.DIRECTORY)), preset.toString());
             // A pin has no field of its own in the gods file, it goes into the team name
             assertEquals(ConfigManager.getHouses().stream().map(house -> house.team() + (house.pin() == null ? "" : "#" + house.pin().substring(0, 8))).toList(),

@@ -7,8 +7,10 @@ import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodDef;
 import com.helianthus.gods.config.GodsConfig;
 import com.helianthus.gods.config.GodsSettings;
+import com.helianthus.gods.config.RequestDef;
 import com.helianthus.gods.config.Weighting;
 import com.helianthus.gods.state.ActiveDeal;
+import com.helianthus.gods.state.GlobalRequest;
 import com.helianthus.gods.state.PlayerGodState;
 import com.helianthus.stages.client.GodScreenState;
 import com.helianthus.stages.network.GodAnswerPacket;
@@ -33,9 +35,11 @@ class GodViewTest
 
     private final DealDef deal = new DealDef("trick", "Trick", "Well?", 1, true, List.of(new Effect(Effect.LEVELS, 5, null)),
             List.of(new Effect(Effect.LEVELS, 3, null)),
-            List.of(new Effect(Effect.ITEM, 7777, "minecraft:nether_star"), new Effect(Effect.DEBT, 8888, null)), 60, 0, "secret_flag", null);
-    private final God god = new God(new GodDef("tester", "Tester", "gold", "h", EVEN, EVEN, 0, 30, "Yes", "No"), List.of(), List.of(deal), List.of());
-    private final GodsConfig config = new GodsConfig(List.of(), List.of(god), new GodsSettings(true));
+            List.of(new Effect(Effect.ITEM, 7777, "minecraft:nether_star"), new Effect(Effect.DEBT, 8888, null)), 60, "secret_flag", null);
+    private final God god = new God(new GodDef("tester", "Tester", "gold", "h", EVEN, EVEN, "Yes", "No"), List.of(), List.of(deal), List.of(), List.of());
+    private final GodsConfig config = new GodsConfig(List.of(), List.of(god), GodsSettings.DEFAULT);
+    private final GlobalRequest request = new GlobalRequest("tester", new RequestDef("r", "Tax", "Pay", RequestDef.IMPATIENCE, 1, "minecraft:bread", 9,
+            List.of(new Effect(Effect.DEBT, 5, null)), 0), 4, 0, 0, 5_000);
     private final ManualClock clock = new ManualClock(1000);
     private final OfferBook book = new OfferBook(clock);
     private final PlayerGodState state = new PlayerGodState();
@@ -75,10 +79,10 @@ class GodViewTest
             assertFalse(payload.contains(secret), secret);
 
         // The same deal without its hidden side gives the same payload
-        DealDef honest = new DealDef(deal.id(), deal.name(), deal.pitch(), 1, false, deal.gain(), deal.cost(), List.of(), 60, 0, null, null);
-        book.open(PLAYER, "a", god, DealRules.quote(god, honest, null));
+        DealDef honest = new DealDef(deal.id(), deal.name(), deal.pitch(), 1, false, deal.gain(), deal.cost(), List.of(), 60, null, null);
+        book.open(PLAYER, "a", god, DealRules.quote(god, honest, null), clock.nowEpochMs() + 30_000, true);
         FriendlyByteBuf honestBuf = new FriendlyByteBuf(Unpooled.buffer());
-        new GodScreenPacket(GodView.of("tester", GodView.Notice.OFFERED, "", offer(), config, state, clock.nowEpochMs()), true).encode(honestBuf);
+        new GodScreenPacket(GodView.of("tester", GodView.Notice.OFFERED, "", offer(), config, state, Optional.of(request), clock.nowEpochMs()), true).encode(honestBuf);
         assertEquals(honestBuf, buf);
     }
 
@@ -95,6 +99,7 @@ class GodViewTest
         assertEquals(List.of(new GodView.Pact("Tester", "gold", "Trick", 60_000), new GodView.Pact("removed_god", "white", "old", 60_000)),
                 packet.view().pacts());
         assertEquals(List.of(new GodView.Debt("Tester", "gold", 4)), packet.view().debts());
+        assertEquals(Optional.of(new GodView.Request("Tester", "gold", "Tax", "Pay", "9x bread", "5 debt", 4, 9, 4_000)), packet.view().request());
 
         GodAnswerPacket answer = new GodAnswerPacket(Long.toHexString(-1L), true);
         answer.encode(buf);
@@ -119,7 +124,7 @@ class GodViewTest
 
     private void open(String token)
     {
-        book.open(PLAYER, token, god, DealRules.quote(god, deal, null));
+        book.open(PLAYER, token, god, DealRules.quote(god, deal, null), clock.nowEpochMs() + 30_000, true);
     }
 
     private Optional<GodView.Offer> offer()
@@ -130,6 +135,6 @@ class GodViewTest
     private GodView view()
     {
         open("a");
-        return GodView.of("tester", GodView.Notice.OFFERED, "", offer(), config, state, clock.nowEpochMs());
+        return GodView.of("tester", GodView.Notice.OFFERED, "", offer(), config, state, Optional.of(request), clock.nowEpochMs());
     }
 }

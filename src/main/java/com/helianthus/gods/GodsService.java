@@ -4,12 +4,14 @@ import com.helianthus.core.bridge.TeamBridge;
 import com.helianthus.core.bridge.TeamMatcher;
 import com.helianthus.core.text.Placeholders;
 import com.helianthus.core.time.Clock;
+import com.helianthus.gods.config.DealDef;
 import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodsConfig;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.gods.config.HouseDef;
 import com.helianthus.gods.config.LineDef;
+import com.helianthus.gods.rule.DailyRotation;
 import com.helianthus.gods.rule.DealRules;
 import com.helianthus.gods.rule.DealText;
 import com.helianthus.gods.rule.GodView;
@@ -17,6 +19,7 @@ import com.helianthus.gods.rule.OfferBook;
 import com.helianthus.gods.rule.Quote;
 import com.helianthus.gods.rule.WeightedPicker;
 import com.helianthus.gods.state.ActiveDeal;
+import com.helianthus.gods.state.DailyPool;
 import com.helianthus.gods.state.GodsSavedData;
 import com.helianthus.gods.state.PlayerGodState;
 import com.mojang.logging.LogUtils;
@@ -29,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -84,8 +88,8 @@ public final class GodsService
         return errors;
     }
 
-    // The player asks a god for a deal
-    public boolean speak(ServerPlayer player, String godId)
+    // The player asks a god for a deal. Quiet means that only the screen answers, not the chat
+    public boolean speak(ServerPlayer player, String godId, boolean quiet)
     {
         Optional<God> god = config().god(godId);
         if (god.isEmpty())
@@ -93,18 +97,14 @@ public final class GodsService
         OfferBook.Offer open = openOffer(player);
         if (open != null && open.god().id().equals(godId))
         {
-            show(player, open);
+            if (!quiet)
+                show(player, open);
             openScreen(player, godId, GodView.Notice.OFFERED);
             return true;
         }
-        if (state(player).onCooldown(offerKey(god.get()), clock.nowEpochMs()))
-        {
+        boolean offered = !state(player).onCooldown(offerKey(god.get()), clock.nowEpochMs()) && offer(player, god.get(), quiet);
+        if (!offered && !quiet)
             say(player, god.get(), LineDef.NO_OFFER, null);
-            openScreen(player, godId, GodView.Notice.NO_OFFER);
-            return false;
-        }
-        say(player, god.get(), LineDef.GREET, null);
-        boolean offered = offer(player, god.get());
         openScreen(player, godId, offered ? GodView.Notice.OFFERED : GodView.Notice.NO_OFFER);
         return offered;
     }
@@ -115,6 +115,13 @@ public final class GodsService
         if (offer == null)
             return offerClosed(player);
         PlayerGodState state = state(player);
+        String dealId = offer.quote().deal().id();
+        if (state.hasClaimed(offer.god().id(), dealId))
+        {
+            offers.close(player.getUUID());
+            logDuplicate(player, offer.god(), dealId, "accept");
+            return offerClosed(player);
+        }
         PlayerPurse purse = new PlayerPurse(player);
         Optional<String> refusal = DealRules.refusal(offer.quote(), state, purse);
         if (refusal.isPresent())
@@ -125,9 +132,11 @@ public final class GodsService
 
         offers.close(player.getUUID());
         DealRules.apply(offer.quote(), state, purse, clock.nowEpochMs());
+        endVisit(player, offer);
         data(player).setDirty();
         syncHealth(player);
-        say(player, offer.god(), LineDef.ACCEPT, offer.quote());
+        if (!offer.quiet())
+            say(player, offer.god(), LineDef.ACCEPT, offer.quote());
         screens.show(player, view(player, offer.god().id(), GodView.Notice.ACCEPTED, ""), false);
         return true;
     }
@@ -138,7 +147,9 @@ public final class GodsService
         if (offer == null)
             return offerClosed(player);
         offers.close(player.getUUID());
-        say(player, offer.god(), LineDef.DECLINE, offer.quote());
+        endVisit(player, offer);
+        if (!offer.quiet())
+            say(player, offer.god(), LineDef.DECLINE, offer.quote());
         screens.show(player, view(player, offer.god().id(), GodView.Notice.DECLINED, ""), false);
         return true;
     }
@@ -185,7 +196,7 @@ public final class GodsService
                 sendLine(player, god, text);
             if (event.offer() && openOffer(player) == null && !state.onCooldown(offerKey(god), now))
             {
-                if (offer(player, god))
+                if (offer(player, god, false))
                     refreshScreen(player, GodView.Notice.OFFERED);
             }
         });
@@ -226,6 +237,11 @@ public final class GodsService
         viewedGods.remove(player.getUUID());
     }
 
+    boolean hasOpenedScreen(ServerPlayer player)
+    {
+        return viewedGods.containsKey(player.getUUID());
+    }
+
     public List<String> statusLines(ServerPlayer player)
     {
         PlayerGodState state = state(player);
@@ -245,6 +261,7 @@ public final class GodsService
         List<String> lines = new ArrayList<>(statusLines(player));
         lines.add("Saved debts: " + state.debts());
         lines.add("Flags: " + state.flags());
+        lines.add("Claimed deals: " + state.claimed());
         lines.add("Max health change: " + state.healthDelta() + " (permanent " + state.permanentHealth() + ")");
         state.cooldowns().forEach((key, until) -> lines.add("Cooldown " + key + ": " + secondsLeft(until) + "s"));
         OfferBook.Offer offer = openOffer(player);
@@ -253,23 +270,58 @@ public final class GodsService
         return lines;
     }
 
-    private boolean offer(ServerPlayer player, God god)
+    // The first deal of today's pool that fits the player, so asking again after a restart gives the same one
+    private boolean offer(ServerPlayer player, God god, boolean quiet)
     {
-        long now = clock.nowEpochMs();
         PlayerGodState state = state(player);
         String house = houseId(player);
-        var deal = WeightedPicker.pick(DealRules.available(god, house, state, hasStage(player), now), option -> option.weight(), random);
-        if (deal.isEmpty())
+        DailyPool pool = pool(player, god);
+        List<DealDef> available = DealRules.available(god, house, state, hasStage(player));
+        Optional<DealDef> deal = Optional.empty();
+        for (String id : pool.deals())
         {
-            say(player, god, LineDef.NO_OFFER, null);
-            return false;
+            if (state.hasClaimed(god.id(), id))
+                logDuplicate(player, god, id, "offer");
+            else if (deal.isEmpty())
+                deal = available.stream().filter(option -> option.id().equals(id)).findFirst();
         }
+        if (deal.isEmpty())
+            return false;
         String token = Long.toHexString(random.nextLong());
-        OfferBook.Offer offer = offers.open(player.getUUID(), token, god, DealRules.quote(god, deal.get(), house));
-        state.startCooldown(offerKey(god), now, god.def().offerCooldownSeconds());
-        data(player).setDirty();
-        show(player, offer);
+        OfferBook.Offer offer = offers.open(player.getUUID(), token, god, DealRules.quote(god, deal.get(), house), pool.untilEpochMs(), quiet);
+        if (!quiet)
+        {
+            say(player, god, LineDef.GREET, null);
+            show(player, offer);
+        }
         return true;
+    }
+
+    // The pool is the same for everyone and is drawn when the first player asks. Only stages count here, the rest depends on the player
+    private DailyPool pool(ServerPlayer player, God god)
+    {
+        long now = clock.nowEpochMs();
+        DailyPool pool = data(player).pool(god.id());
+        if (pool != null && pool.covers(now))
+            return pool;
+        List<DealDef> open = god.deals().stream().filter(deal -> DealRules.stagesMatch(deal.when(), hasStage(player))).toList();
+        DailyPool rolled = DailyRotation.roll(open, config().settings(), now, random);
+        data(player).setPool(god.id(), rolled);
+        LOGGER.info("[helianthus/gods] event=rotation god={} deals={} until={}", god.id(), rolled.deals(), Instant.ofEpochMilli(rolled.untilEpochMs()));
+        return rolled;
+    }
+
+    // One answer per god until the next rotation
+    private void endVisit(ServerPlayer player, OfferBook.Offer offer)
+    {
+        state(player).setCooldown(offerKey(offer.god()), offer.expiresAtEpochMs());
+        data(player).setDirty();
+    }
+
+    private static void logDuplicate(ServerPlayer player, God god, String deal, String at)
+    {
+        LOGGER.info("[helianthus/gods] event=duplicate_deal player={} uuid={} god={} deal={} at={}",
+                player.getGameProfile().getName(), player.getUUID(), god.id(), deal, at);
     }
 
     private void show(ServerPlayer player, OfferBook.Offer offer)
@@ -304,7 +356,8 @@ public final class GodsService
                 .map(open -> GodView.Offer.of(open, format(player, open.god(), open.quote().deal().pitch(), open.quote()),
                         format(player, open.god(), open.god().def().acceptLabel(), open.quote()),
                         format(player, open.god(), open.god().def().declineLabel(), open.quote()), now));
-        return GodView.of(godId, notice, detail, offer, config(), state(player), now);
+        return GodView.of(godId, notice, detail, offer, config(), state(player),
+                Optional.ofNullable(data(player).request()), now);
     }
 
     private static MutableComponent option(String label, ChatFormatting color, String command)

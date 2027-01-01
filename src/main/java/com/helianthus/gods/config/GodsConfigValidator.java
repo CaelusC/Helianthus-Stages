@@ -10,8 +10,8 @@ import java.util.function.Predicate;
 import static com.helianthus.core.config.InvalidConfigException.require;
 import static com.helianthus.core.config.InvalidConfigException.requireText;
 
-// knownItem is passed in because the item registry is a Minecraft class
-record GodsConfigValidator(Predicate<String> knownItem)
+// knownItem and knownEffect are passed in because the registries are Minecraft classes
+record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownEffect)
 {
     private static final int MAX_AMOUNT = 10_000;
     private static final Set<String> COLORS = Set.of("black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple",
@@ -19,7 +19,9 @@ record GodsConfigValidator(Predicate<String> knownItem)
     private static final Set<String> LINE_TRIGGERS = Set.of(LineDef.GREET, LineDef.NO_OFFER, LineDef.ACCEPT, LineDef.DECLINE);
     private static final Set<String> EVENT_TRIGGERS = Set.of(EventDef.LOGIN, EventDef.RESPAWN, EventDef.DEAL_EXPIRED);
     private static final Set<String> DISPLAYS = Set.of(EventDef.CHAT, EventDef.TITLE);
-    private static final Set<String> EFFECTS = Set.of(Effect.LEVELS, Effect.ITEM, Effect.MAX_HEALTH, Effect.DEBT);
+    private static final Set<String> EFFECTS = Set.of(Effect.LEVELS, Effect.ITEM, Effect.MAX_HEALTH, Effect.DEBT, Effect.FOOD, Effect.EFFECT);
+    private static final Set<String> REASONS = Set.of(RequestDef.DEBT, RequestDef.STALLED, RequestDef.IMPATIENCE);
+    private static final int MIN_GLOBAL_COOLDOWN_DAYS = 7;
 
     List<HouseDef> houses(List<HouseDef> houses) throws InvalidConfigException
     {
@@ -51,8 +53,6 @@ record GodsConfigValidator(Predicate<String> knownItem)
         require(houses == null || houses.stream().anyMatch(house -> house.id().equals(god.house())), "$.house", "unknown house '" + god.house() + "'");
         weighting(god.homeHouse(), "$.homeHouse");
         weighting(god.offHouse(), "$.offHouse");
-        require(god.offerCooldownSeconds() >= 0, "$.offerCooldownSeconds", "must not be negative");
-        require(god.offerExpirySeconds() > 0, "$.offerExpirySeconds", "must be greater than 0");
         requireText(god.acceptLabel(), "$.acceptLabel");
         requireText(god.declineLabel(), "$.declineLabel");
         return god;
@@ -86,7 +86,6 @@ record GodsConfigValidator(Predicate<String> knownItem)
         require(deal.deceptive() || deal.hiddenCost().isEmpty(), "$.hiddenCost", "only allowed when deceptive is true");
         require(!deal.deceptive() || !deal.hiddenCost().isEmpty(), "$.hiddenCost", "is required when deceptive is true");
         require(deal.durationSeconds() >= 0, "$.durationSeconds", "must not be negative");
-        require(deal.cooldownSeconds() >= 0, "$.cooldownSeconds", "must not be negative");
         condition(deal.when(), "$.when");
         return deal;
     }
@@ -103,6 +102,34 @@ record GodsConfigValidator(Predicate<String> knownItem)
         return event;
     }
 
+    RequestDef request(RequestDef request) throws InvalidConfigException
+    {
+        requireId(request.id(), "$.id");
+        requireText(request.name(), "$.name");
+        requireText(request.text(), "$.text");
+        requireOneOf(request.reason(), REASONS, "$.reason");
+        require(request.weight() > 0, "$.weight", "must be greater than 0");
+        require(request.item() != null && knownItem.test(request.item()), "$.item", "unknown item '" + request.item() + "'");
+        require(request.amount() > 0 && request.amount() <= MAX_AMOUNT, "$.amount", "must be between 1 and " + MAX_AMOUNT);
+        require(!request.penalty().isEmpty(), "$.penalty", "at least one effect is required");
+        effects(request.penalty(), "$.penalty");
+        require(request.penaltySeconds() >= 0, "$.penaltySeconds", "must not be negative");
+        return request;
+    }
+
+    GodsSettings settings(GodsSettings settings) throws InvalidConfigException
+    {
+        require(settings.dealsPerDay() > 0, "$.deals_per_day", "must be greater than 0");
+        require(settings.rotationHours() >= 24, "$.rotation_hours", "must be at least 24");
+        require(settings.globalChancePerHour() >= 0 && settings.globalChancePerHour() <= 1, "$.global_request_chance_per_hour", "must be between 0 and 1");
+        require(settings.globalCooldownDays() >= MIN_GLOBAL_COOLDOWN_DAYS, "$.global_request_cooldown_days", "must be at least " + MIN_GLOBAL_COOLDOWN_DAYS);
+        require(settings.globalDeadlineHours() > 0, "$.global_request_deadline_hours", "must be greater than 0");
+        require(settings.globalBossBarHours() >= 0 && settings.globalBossBarHours() <= settings.globalDeadlineHours(),
+                "$.global_request_boss_bar_hours", "must be between 0 and the deadline");
+        require(settings.globalStalledDays() > 0, "$.global_request_stalled_days", "must be greater than 0");
+        return settings;
+    }
+
     private void effects(List<Effect> effects, String listPath) throws InvalidConfigException
     {
         Set<String> seen = new HashSet<>();
@@ -115,7 +142,12 @@ record GodsConfigValidator(Predicate<String> knownItem)
             boolean isItem = effect.type().equals(Effect.ITEM);
             require(isItem == (effect.item() != null), path + ".item", "is required for item effects and not allowed for others");
             require(!isItem || knownItem.test(effect.item()), path + ".item", "unknown item '" + effect.item() + "'");
-            require(seen.add(effect.type() + "|" + effect.item()), path, "duplicate effect, use one entry with the full amount");
+            boolean isStatus = effect.type().equals(Effect.EFFECT);
+            require(isStatus == (effect.effect() != null), path + ".effect", "is required for status effects and not allowed for others");
+            require(!isStatus || knownEffect.test(effect.effect()), path + ".effect", "unknown status effect '" + effect.effect() + "'");
+            require(!isStatus || effect.amount() <= 10, path + ".amount", "must be at most 10 for a status effect");
+            require(isStatus == (effect.seconds() > 0), path + ".seconds", "must be above 0 for status effects and is not allowed for others");
+            require(seen.add(effect.type() + "|" + effect.item() + "|" + effect.effect()), path, "duplicate effect, use one entry with the full amount");
         }
     }
 

@@ -148,7 +148,7 @@ public final class GodShrines
     {
         if (service.config().god(god).isEmpty())
             return deny(player, god, place, "unknown_god", "Unknown god '" + god + "'");
-        boolean offered = service.speak(player, god);
+        boolean offered = service.speak(player, god, place != null);
         log("open", player, god, place, offered ? "offered" : "no_offer");
         return offered;
     }

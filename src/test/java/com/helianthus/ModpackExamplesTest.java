@@ -38,7 +38,7 @@ class ModpackExamplesTest
 
             ConfigManager.load(stages);
             assertEquals(List.of(), ConfigManager.getLastErrors());
-            GodsConfigLoader loader = new GodsConfigLoader(item -> item.startsWith("minecraft:"));
+            GodsConfigLoader loader = new GodsConfigLoader(item -> item.startsWith("minecraft:"), effect -> effect.startsWith("minecraft:"));
             assertEquals(List.of(), loader.reload(gods));
 
             // Both modules must map the same FTB teams

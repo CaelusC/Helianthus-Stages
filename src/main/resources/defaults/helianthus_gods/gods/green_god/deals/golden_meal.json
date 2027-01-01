@@ -15,6 +15,5 @@
     {"type": "debt", "amount": 5}
   ],
   "durationSeconds": 0,
-  "cooldownSeconds": 7200,
   "setFlag": "green_tricked"
 }

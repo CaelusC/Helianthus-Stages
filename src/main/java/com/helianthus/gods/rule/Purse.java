@@ -14,4 +14,9 @@ public interface Purse
     void give(String item, int amount);
 
     void take(String item, int amount);
+
+    // Negative amounts make the player hungrier
+    void addFood(int amount);
+
+    void addEffect(String effect, int level, int seconds);
 }

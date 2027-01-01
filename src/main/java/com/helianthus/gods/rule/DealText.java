@@ -33,7 +33,7 @@ public final class DealText
         return gainLine(quote) + "; " + costLine(quote) + "; Hidden: " + (quote.hiddenCost().isEmpty() ? "nothing" : join(quote.hiddenCost()));
     }
 
-    static String describe(Effect effect)
+    public static String describe(Effect effect)
     {
         int amount = effect.amount();
         return switch (effect.type())
@@ -41,11 +41,14 @@ public final class DealText
             case Effect.LEVELS -> amount + (amount == 1 ? " level" : " levels");
             case Effect.ITEM -> amount + "x " + effect.item().substring(effect.item().indexOf(':') + 1).replace('_', ' ');
             case Effect.MAX_HEALTH -> amount / 2 + (amount % 2 == 0 ? "" : ".5") + (amount == 2 ? " max heart" : " max hearts");
+            case Effect.FOOD -> amount + " food";
+            case Effect.EFFECT -> effect.effect().substring(effect.effect().indexOf(':') + 1).replace('_', ' ') + (amount == 1 ? "" : " " + amount)
+                    + " for " + (effect.seconds() + 59) / 60 + " min";
             default -> amount + " " + effect.type();
         };
     }
 
-    private static String join(List<Effect> effects)
+    public static String join(List<Effect> effects)
     {
         return effects.stream().map(DealText::describe).collect(Collectors.joining(", "));
     }

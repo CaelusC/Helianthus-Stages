@@ -11,7 +11,6 @@
     {"type": "item", "item": "minecraft:emerald", "amount": 10}
   ],
   "durationSeconds": 0,
-  "cooldownSeconds": 600,
   "when": {
     "minDebt": 1
   }

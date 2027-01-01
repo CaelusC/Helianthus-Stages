@@ -12,6 +12,5 @@
     {"type": "debt", "amount": 15}
   ],
   "durationSeconds": 0,
-  "cooldownSeconds": 14400,
   "setFlag": "blue_tricked"
 }

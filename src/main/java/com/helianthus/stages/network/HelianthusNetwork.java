@@ -26,12 +26,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Server -> client sync of unlocked stages, altar ceremonies and the god screens, and client -> server answers to god offers and altar bindings.
+ * Server -> client sync of unlocked stages, altar ceremonies and the god screens, and client -> server answers to god offers, tributes and altar bindings.
  */
 public final class HelianthusNetwork
 {
-    // 4 added the bind packets of the Godly Altar. Bump on every wire change; client and server must match
-    public static final String PROTOCOL_VERSION = "4";
+    // 5 added the global request to the god screen and the tribute packet. Bump on every wire change; client and server must match
+    public static final String PROTOCOL_VERSION = "5";
 
     // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
     public static final int HEARTBEAT_TICKS = 40;
@@ -42,6 +42,7 @@ public final class HelianthusNetwork
     public static final int GOD_ANSWER_ID = 3;
     public static final int GOD_BIND_SCREEN_ID = 4;
     public static final int GOD_BIND_ID = 5;
+    public static final int GOD_TRIBUTE_ID = 6;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HelianthusStages.MODID, "main"),
@@ -63,6 +64,8 @@ public final class HelianthusNetwork
                 GodBindScreenPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(GOD_BIND_ID, GodBindPacket.class, GodBindPacket::encode, GodBindPacket::decode,
                 (packet, ctx) -> packet.handle(ctx, gods.shrines()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(GOD_TRIBUTE_ID, GodTributePacket.class, GodTributePacket::encode, GodTributePacket::decode,
+                (packet, ctx) -> packet.handle(ctx, gods.requests()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
     }

@@ -3,9 +3,13 @@ package com.helianthus.gods;
 import com.helianthus.gods.rule.Purse;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
 
 record PlayerPurse(ServerPlayer player) implements Purse
 {
@@ -53,6 +57,24 @@ record PlayerPurse(ServerPlayer player) implements Purse
         Item type = item(item);
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(type), amount, player.inventoryMenu.getCraftSlots());
         player.containerMenu.broadcastChanges();
+    }
+
+    // Saturation goes along, otherwise a full player would not feel the loss
+    @Override
+    public void addFood(int amount)
+    {
+        FoodData food = player.getFoodData();
+        food.setFoodLevel(Math.max(0, Math.min(20, food.getFoodLevel() + amount)));
+        food.setSaturation(Math.max(0, Math.min(food.getFoodLevel(), food.getSaturationLevel() + amount)));
+    }
+
+    // Milk does not cure what a god gave
+    @Override
+    public void addEffect(String effect, int level, int seconds)
+    {
+        MobEffectInstance instance = new MobEffectInstance(ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(effect)), seconds * 20, level - 1);
+        instance.setCurativeItems(new ArrayList<>());
+        player.addEffect(instance);
     }
 
     private static Item item(String id)

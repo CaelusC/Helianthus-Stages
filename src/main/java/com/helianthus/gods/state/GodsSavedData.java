@@ -1,5 +1,6 @@
 package com.helianthus.gods.state;
 
+import com.google.gson.Gson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
@@ -12,17 +13,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 // Stored with the Overworld, keyed by player UUID, so it is independent of the player entity and its dimension
 public final class GodsSavedData extends SavedData
 {
     public static final String NAME = "helianthus_gods";
+    private static final Gson GSON = new Gson();
 
     private final Map<UUID, PlayerGodState> players = new HashMap<>();
     private final Map<GlobalPos, Shrine> shrines = new HashMap<>();
+
+    private final Map<String, DailyPool> pools = new HashMap<>();
+    private GlobalRequest request;
+    private long lastRequestEpochMs;
+    private long nextRollEpochMs;
+    private int knownStages = -1;
+    private long stagesSinceEpochMs;
 
     // block is the id of the block that was bound
     public record Shrine(String god, String block)
@@ -44,6 +55,70 @@ public final class GodsSavedData extends SavedData
     {
         if (players.remove(id) != null)
             setDirty();
+    }
+
+    public Set<UUID> knownPlayers()
+    {
+        return Set.copyOf(players.keySet());
+    }
+
+    // Null before the first roll
+    public DailyPool pool(String god)
+    {
+        return pools.get(god);
+    }
+
+    public void setPool(String god, DailyPool pool)
+    {
+        pools.put(god, pool);
+        setDirty();
+    }
+
+    // The running request to the whole server, or null
+    public GlobalRequest request()
+    {
+        return request;
+    }
+
+    public void setRequest(GlobalRequest request)
+    {
+        this.request = request;
+        setDirty();
+    }
+
+    // When the last request started, 0 for never
+    public long lastRequestEpochMs()
+    {
+        return lastRequestEpochMs;
+    }
+
+    public void setLastRequest(long epochMs)
+    {
+        lastRequestEpochMs = epochMs;
+        setDirty();
+    }
+
+    public long nextRollEpochMs()
+    {
+        return nextRollEpochMs;
+    }
+
+    public void setNextRoll(long epochMs)
+    {
+        nextRollEpochMs = epochMs;
+        setDirty();
+    }
+
+    // Returns since when the server has had this many stages
+    public long stagesSince(int stages, long nowEpochMs)
+    {
+        if (stages != knownStages)
+        {
+            knownStages = stages;
+            stagesSinceEpochMs = nowEpochMs;
+            setDirty();
+        }
+        return stagesSinceEpochMs;
     }
 
     // Null without a binding
@@ -80,6 +155,19 @@ public final class GodsSavedData extends SavedData
                     BlockPos.of(shrine.getLong("pos")));
             data.shrines.put(pos, new Shrine(shrine.getString("god"), shrine.getString("block")));
         }
+        CompoundTag pools = tag.getCompound("pools");
+        for (String god : pools.getAllKeys())
+        {
+            CompoundTag pool = pools.getCompound(god);
+            data.pools.put(god, new DailyPool(pool.getLong("from"), pool.getLong("until"),
+                    pool.getList("deals", Tag.TAG_STRING).stream().map(Tag::getAsString).toList()));
+        }
+        if (tag.contains("request"))
+            data.request = GSON.fromJson(tag.getString("request"), GlobalRequest.class);
+        data.lastRequestEpochMs = tag.getLong("lastRequest");
+        data.nextRollEpochMs = tag.getLong("nextRoll");
+        data.knownStages = tag.contains("knownStages") ? tag.getInt("knownStages") : -1;
+        data.stagesSinceEpochMs = tag.getLong("stagesSince");
         return data;
     }
 
@@ -99,6 +187,21 @@ public final class GodsSavedData extends SavedData
             savedShrines.add(entry);
         });
         tag.put("shrines", savedShrines);
+        CompoundTag savedPools = new CompoundTag();
+        pools.forEach((god, pool) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("from", pool.fromEpochMs());
+            entry.putLong("until", pool.untilEpochMs());
+            entry.put("deals", strings(pool.deals()));
+            savedPools.put(god, entry);
+        });
+        tag.put("pools", savedPools);
+        if (request != null)
+            tag.putString("request", GSON.toJson(request));
+        tag.putLong("lastRequest", lastRequestEpochMs);
+        tag.putLong("nextRoll", nextRollEpochMs);
+        tag.putInt("knownStages", knownStages);
+        tag.putLong("stagesSince", stagesSinceEpochMs);
         return tag;
     }
 
@@ -115,6 +218,8 @@ public final class GodsSavedData extends SavedData
             CompoundTag deal = (CompoundTag) entry;
             state.addActive(new ActiveDeal(deal.getString("god"), deal.getString("deal"), deal.getLong("expiresAtEpochMs"), deal.getInt("healthDelta")));
         }
+        tag.getList("claimed", Tag.TAG_STRING).forEach(key -> state.restoreClaim(key.getAsString()));
+        tag.getList("penalties", Tag.TAG_STRING).forEach(penalty -> state.addPenalty(GSON.fromJson(penalty.getAsString(), PendingPenalty.class)));
         state.addPermanentHealth(tag.getInt("permanentHealth"));
         return state;
     }
@@ -125,9 +230,9 @@ public final class GodsSavedData extends SavedData
         CompoundTag debts = new CompoundTag();
         state.debts().forEach(debts::putInt);
         tag.put("debts", debts);
-        ListTag flags = new ListTag();
-        state.flags().forEach(flag -> flags.add(StringTag.valueOf(flag)));
-        tag.put("flags", flags);
+        tag.put("flags", strings(state.flags()));
+        tag.put("claimed", strings(state.claimed()));
+        tag.put("penalties", strings(state.penalties().stream().map(GSON::toJson).toList()));
         CompoundTag cooldowns = new CompoundTag();
         state.cooldowns().forEach(cooldowns::putLong);
         tag.put("cooldowns", cooldowns);
@@ -144,5 +249,12 @@ public final class GodsSavedData extends SavedData
         tag.put("activeDeals", active);
         tag.putInt("permanentHealth", state.permanentHealth());
         return tag;
+    }
+
+    private static ListTag strings(Collection<String> values)
+    {
+        ListTag list = new ListTag();
+        values.forEach(value -> list.add(StringTag.valueOf(value)));
+        return list;
     }
 }

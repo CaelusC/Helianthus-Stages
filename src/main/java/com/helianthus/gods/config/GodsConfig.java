@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public record GodsConfig(List<HouseDef> houses, List<God> gods, GodsSettings settings)
 {
-    public static final GodsConfig EMPTY = new GodsConfig(List.of(), List.of(), new GodsSettings(true));
+    public static final GodsConfig EMPTY = new GodsConfig(List.of(), List.of(), GodsSettings.DEFAULT);
 
     public Optional<God> god(String id)
     {

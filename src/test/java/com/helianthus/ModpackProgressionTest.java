@@ -160,7 +160,7 @@ class ModpackProgressionTest
     @Test
     void godOffersFitTheScreenAndKeepTheirSecrets() throws IOException
     {
-        GodsConfigLoader loader = new GodsConfigLoader(item -> item.startsWith("minecraft:"));
+        GodsConfigLoader loader = new GodsConfigLoader(item -> item.startsWith("minecraft:"), effect -> effect.startsWith("minecraft:"));
         assertEquals(List.of(), loader.reload(SEASON.resolve(GodsConfigLoader.DIRECTORY)));
         for (God god : loader.get().gods())
         {

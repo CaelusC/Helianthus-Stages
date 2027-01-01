@@ -11,7 +11,8 @@ import java.util.UUID;
 // The open offer of each player, at most one. Not saved; after a restart the god simply has to be asked again.
 public final class OfferBook
 {
-    public record Offer(String token, God god, Quote quote, long expiresAtEpochMs)
+    // A quiet offer came from an altar and is only shown on the screen
+    public record Offer(String token, God god, Quote quote, long expiresAtEpochMs, boolean quiet)
     {
     }
 
@@ -24,9 +25,9 @@ public final class OfferBook
     }
 
     // Replaces the previous offer, whose token stops working
-    public Offer open(UUID player, String token, God god, Quote quote)
+    public Offer open(UUID player, String token, God god, Quote quote, long expiresAtEpochMs, boolean quiet)
     {
-        Offer offer = new Offer(token, god, quote, clock.nowEpochMs() + god.def().offerExpirySeconds() * 1000L);
+        Offer offer = new Offer(token, god, quote, expiresAtEpochMs, quiet);
         offers.put(player, offer);
         return offer;
     }

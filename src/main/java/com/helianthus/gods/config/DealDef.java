@@ -4,10 +4,10 @@ import java.util.List;
 
 /**
  * A deal is deceptive when it has hidden costs, and has to say so in the config. A duration above 0 keeps the deal
- * active for that long and undoes its max health changes afterwards; everything else is permanent.
+ * active for that long and undoes its max health changes afterwards; everything else is permanent. A player gets each deal once.
  */
 public record DealDef(String id, String name, String pitch, int weight, boolean deceptive, List<Effect> gain, List<Effect> cost,
-                      List<Effect> hiddenCost, int durationSeconds, int cooldownSeconds, String setFlag, Condition when)
+                      List<Effect> hiddenCost, int durationSeconds, String setFlag, Condition when)
 {
     public DealDef
     {

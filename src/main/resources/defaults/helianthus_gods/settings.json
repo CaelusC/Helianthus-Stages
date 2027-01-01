@@ -1,3 +1,11 @@
 {
-  "require_altar_for_gods": true
+  "require_altar_for_gods": true,
+  "deals_per_day": 3,
+  "rotation_hours": 24,
+  "rotation_offset_minutes": 0,
+  "global_request_chance_per_hour": 0.02,
+  "global_request_cooldown_days": 7,
+  "global_request_deadline_hours": 12,
+  "global_request_boss_bar_hours": 4,
+  "global_request_stalled_days": 7
 }

@@ -10,6 +10,5 @@
   "cost": [
     {"type": "item", "item": "minecraft:paper", "amount": 16}
   ],
-  "durationSeconds": 0,
-  "cooldownSeconds": 3600
+  "durationSeconds": 0
 }

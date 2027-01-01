@@ -11,7 +11,6 @@
     {"type": "item", "item": "minecraft:gold_ingot", "amount": 12}
   ],
   "durationSeconds": 0,
-  "cooldownSeconds": 600,
   "when": {
     "minDebt": 1
   }

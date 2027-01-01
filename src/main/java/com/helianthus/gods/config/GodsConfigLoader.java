@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * Loads houses.json, settings.json and gods/&lt;id&gt;/ (god.json, lines/*.json, deals/*.json, events/*.json). The files refer to each
+ * Loads houses.json, settings.json and gods/&lt;id&gt;/ (god.json, lines/*.json, deals/*.json, events/*.json, requests/*.json). The files refer to each
  * other, so a load is all or nothing: any error keeps the complete previous config.
  */
 public final class GodsConfigLoader
@@ -31,9 +31,9 @@ public final class GodsConfigLoader
     private final GodsConfigValidator validator;
     private volatile GodsConfig config = GodsConfig.EMPTY;
 
-    public GodsConfigLoader(Predicate<String> knownItem)
+    public GodsConfigLoader(Predicate<String> knownItem, Predicate<String> knownEffect)
     {
-        this.validator = new GodsConfigValidator(knownItem);
+        this.validator = new GodsConfigValidator(knownItem, knownEffect);
     }
 
     public GodsConfig get()
@@ -81,7 +81,7 @@ public final class GodsConfigLoader
     private GodsConfig load(Path root, List<String> errors) throws IOException
     {
         List<HouseDef> houses = read(root, HOUSES_FILE, new TypeToken<>() {}, validator::houses, errors);
-        GodsSettings settings = read(root, SETTINGS_FILE, TypeToken.get(GodsSettings.class), value -> value, errors);
+        GodsSettings settings = read(root, SETTINGS_FILE, TypeToken.get(GodsSettings.class), validator::settings, errors);
         List<God> gods = new ArrayList<>();
         for (Path folder : list(root.resolve(GODS_FOLDER), Files::isDirectory))
         {
@@ -97,9 +97,11 @@ public final class GodsConfigLoader
                     .stream().flatMap(List::stream).toList();
             List<DealDef> deals = readAll(root, base + "deals", TypeToken.get(DealDef.class), validator::deal, errors);
             List<EventDef> events = readAll(root, base + "events", TypeToken.get(EventDef.class), validator::event, errors);
+            List<RequestDef> requests = readAll(root, base + "requests", TypeToken.get(RequestDef.class), validator::request, errors);
             requireUnique(deals, DealDef::id, base + "deals", errors);
             requireUnique(events, EventDef::id, base + "events", errors);
-            gods.add(new God(def, lines, deals, events));
+            requireUnique(requests, RequestDef::id, base + "requests", errors);
+            gods.add(new God(def, lines, deals, events, requests));
         }
         return new GodsConfig(houses, List.copyOf(gods), settings);
     }

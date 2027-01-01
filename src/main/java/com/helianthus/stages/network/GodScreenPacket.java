@@ -42,6 +42,17 @@ public record GodScreenPacket(GodView view, boolean open)
             out.writeUtf(debt.color());
             out.writeVarInt(debt.amount());
         });
+        buf.writeOptional(view.request(), (out, request) -> {
+            out.writeUtf(request.godName());
+            out.writeUtf(request.color());
+            out.writeUtf(request.name());
+            out.writeUtf(request.text());
+            out.writeUtf(request.tribute());
+            out.writeUtf(request.penalty());
+            out.writeVarInt(request.given());
+            out.writeVarInt(request.needed());
+            out.writeVarLong(request.millisLeft());
+        });
     }
 
     public static GodScreenPacket decode(FriendlyByteBuf buf)
@@ -51,7 +62,9 @@ public record GodScreenPacket(GodView view, boolean open)
                 buf.readOptional(in -> new GodView.Offer(in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(),
                         in.readUtf(), in.readUtf(), in.readVarLong())),
                 buf.readList(in -> new GodView.Pact(in.readUtf(), in.readUtf(), in.readUtf(), in.readVarLong())),
-                buf.readList(in -> new GodView.Debt(in.readUtf(), in.readUtf(), in.readVarInt()))), open);
+                buf.readList(in -> new GodView.Debt(in.readUtf(), in.readUtf(), in.readVarInt())),
+                buf.readOptional(in -> new GodView.Request(in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(),
+                        in.readUtf(), in.readVarInt(), in.readVarInt(), in.readVarLong()))), open);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx)

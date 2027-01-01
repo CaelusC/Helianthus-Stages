@@ -10,6 +10,5 @@
   "cost": [
     {"type": "levels", "amount": 5}
   ],
-  "durationSeconds": 0,
-  "cooldownSeconds": 3600
+  "durationSeconds": 0
 }

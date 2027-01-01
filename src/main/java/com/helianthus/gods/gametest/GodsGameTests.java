@@ -1,6 +1,7 @@
 package com.helianthus.gods.gametest;
 
 import com.helianthus.core.bridge.TeamBridge;
+import com.helianthus.gods.GlobalRequests;
 import com.helianthus.gods.GodAltar;
 import com.helianthus.gods.GodScreens;
 import com.helianthus.gods.GodShrines;
@@ -71,7 +72,7 @@ public final class GodsGameTests
         PlayerGodState state = data.player(player.getUUID());
         player.giveExperienceLevels(5);
 
-        helper.assertTrue(service.speak(player, "tester"), "no offer was made");
+        helper.assertTrue(service.speak(player, "tester", false), "no offer was made");
         helper.assertTrue(last(views).offer().orElseThrow().costLine().equals("Cost: 3 levels"), "wrong cost line on the screen");
         helper.assertTrue(!service.accept(player, "stale"), "a wrong token was accepted");
         String token = service.openToken(player).orElseThrow();
@@ -106,7 +107,7 @@ public final class GodsGameTests
         List<GodView> views = new ArrayList<>();
         GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> views.add(view));
         FakePlayer player = player(helper, UUID.randomUUID());
-        helper.assertTrue(service.speak(player, "tester"), "no offer was made");
+        helper.assertTrue(service.speak(player, "tester", false), "no offer was made");
         String token = service.openToken(player).orElseThrow();
         helper.assertTrue(!service.accept(player, token) && last(views).notice() == GodView.Notice.REFUSED && last(views).offer().isPresent(),
                 "an unaffordable offer was not refused, or was closed");
@@ -144,7 +145,7 @@ public final class GodsGameTests
         GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> views.add(view));
         GodShrines shrines = new GodShrines(service, (operator, pos, gods) -> asked.add(pos));
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
-        GodCommand.register(dispatcher, service, shrines, () -> null);
+        GodCommand.register(dispatcher, service, shrines, new GlobalRequests(service, () -> 1_000L, new Random(1), server -> 0), () -> null);
         BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos progression = altar.east();
         helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.GODLY_ALTAR_BLOCK.get().defaultBlockState());
@@ -209,14 +210,7 @@ public final class GodsGameTests
     {
         BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
         List<String> messages = new ArrayList<>();
-        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "visitor"))
-        {
-            @Override
-            public void sendSystemMessage(Component message)
-            {
-                messages.add(message.getString());
-            }
-        };
+        FakePlayer player = listener(helper, messages);
         player.setPos(Vec3.atBottomCenterOf(altar.above()));
 
         helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
@@ -250,6 +244,173 @@ public final class GodsGameTests
         helper.succeed();
     }
 
+    // One deal a day is drawn from two, so once both were taken the days bring nothing new
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void altarOffersOneDealADayAndNeverTheSameTwice(GameTestHelper helper) throws IOException
+    {
+        AtomicLong now = new AtomicLong(1_000L);
+        List<GodView> views = new ArrayList<>();
+        List<String> messages = new ArrayList<>();
+        GodsService service = service(now, (viewer, view, open) -> views.add(view));
+        GodShrines shrines = new GodShrines(service, (operator, pos, gods) -> {});
+        FakePlayer player = listener(helper, messages);
+        GodsSavedData data = GodsSavedData.get(player.server);
+        PlayerGodState state = data.player(player.getUUID());
+        BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.GODLY_ALTAR_BLOCK.get().defaultBlockState());
+        helper.assertTrue(shrines.bind(helper.getLevel(), altar, "daily", "test").isEmpty(), "the altar was not bound");
+
+        List<String> taken = new ArrayList<>();
+        for (int day = 0; day < 30; day++)
+        {
+            if (shrines.open(player, altar))
+            {
+                String deal = last(views).offer().orElseThrow().dealName();
+                helper.assertTrue(!taken.contains(deal), deal + " was offered twice");
+                helper.assertTrue(data.pool("daily").equals(GodsSavedData.load(data.save(new CompoundTag())).pool("daily")), "the rotation was not saved");
+                taken.add(deal);
+                helper.assertTrue(service.accept(player, service.openToken(player).orElseThrow()), "the offer was not accepted");
+            }
+            helper.assertTrue(!shrines.open(player, altar) && last(views).notice() == GodView.Notice.NO_OFFER, "a second offer on the same day");
+            now.addAndGet(24 * 3_600_000L);
+        }
+        helper.assertTrue(taken.size() == 2, "offered " + taken);
+        helper.assertTrue(messages.isEmpty(), "the altar wrote to the chat: " + messages);
+
+        // An open offer does not get around the rule either
+        helper.assertTrue(service.speak(player, "tester", true), "no offer was made");
+        player.giveExperienceLevels(5);
+        int levels = player.experienceLevel;
+        state.claim("tester", "trick");
+        helper.assertTrue(!service.accept(player, service.openToken(player).orElseThrow()) && player.experienceLevel == levels, "a claimed deal was accepted");
+        helper.getLevel().removeBlock(altar, false);
+        data.forget(player.getUUID());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void missedGlobalRequestPunishesEveryoneOnceAWeek(GameTestHelper helper) throws IOException
+    {
+        long hour = 3_600_000L;
+        long start = 1_000 * hour;
+        AtomicLong now = new AtomicLong(start);
+        GlobalRequests requests = new GlobalRequests(service(now, (viewer, view, open) -> {}), now::get, new Random(1), server -> 0);
+        FakePlayer player = player(helper, UUID.randomUUID());
+        FakePlayer away = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(player.server);
+        resetRequests(data);
+        PlayerGodState state = data.player(player.getUUID());
+        PlayerGodState awayState = data.player(away.getUUID());
+        List<ServerPlayer> online = List.of(player);
+
+        requests.tick(player.server, online);
+        helper.assertTrue(data.request() != null && requests.showsBar(), "the request did not start with a boss bar");
+        now.set(start + 4 * hour - 1);
+        requests.tick(player.server, online);
+        helper.assertTrue(requests.showsBar(), "the boss bar ended early");
+        now.set(start + 4 * hour);
+        requests.tick(player.server, online);
+        helper.assertTrue(!requests.showsBar() && data.request() != null, "only the boss bar should end after 4 hours");
+        now.set(start + 12 * hour - 1);
+        requests.tick(player.server, online);
+        helper.assertTrue(data.request() != null && state.debt("tester") == 0, "the request ended early");
+
+        now.set(start + 12 * hour);
+        requests.tick(player.server, online);
+        helper.assertTrue(data.request() == null && state.debt("tester") == 5 && player.getMaxHealth() == 18F, "the player was not punished");
+        helper.assertTrue(awayState.debt("tester") == 0 && awayState.penalties().size() == 1, "the penalty of the absent player was not saved");
+        requests.deliver(away);
+        requests.deliver(away);
+        helper.assertTrue(awayState.debt("tester") == 5 && away.getMaxHealth() == 18F, "the penalty was not delivered exactly once");
+
+        for (long time = 13; time < 7 * 24; time++)
+        {
+            now.set(start + time * hour);
+            requests.tick(player.server, online);
+            helper.assertTrue(data.request() == null, "a second request after " + time + " hours");
+        }
+        now.set(start + 7 * 24 * hour);
+        requests.tick(player.server, online);
+        helper.assertTrue(data.request() != null, "no request after the cooldown");
+        helper.assertTrue(requests.clear(player.server, "test") && !requests.showsBar(), "the request was not cleared");
+
+        resetRequests(data);
+        data.forget(player.getUUID());
+        data.forget(away.getUUID());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void tributeEndsTheGlobalRequestAndCommandsNeedAnOperator(GameTestHelper helper) throws IOException, CommandSyntaxException
+    {
+        AtomicLong now = new AtomicLong(1_000L);
+        List<GodView> views = new ArrayList<>();
+        GodsService service = service(now, (viewer, view, open) -> views.add(view));
+        GlobalRequests requests = new GlobalRequests(service, now::get, new Random(1), server -> 0);
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        GodCommand.register(dispatcher, service, new GodShrines(service, (operator, pos, gods) -> {}), requests, () -> null);
+        FakePlayer player = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(player.server);
+        resetRequests(data);
+        CommandSourceStack source = player.createCommandSourceStack().withPermission(0);
+        CommandSourceStack admin = source.withPermission(2);
+
+        boolean refused = false;
+        try
+        {
+            dispatcher.execute("god global trigger", source);
+        }
+        catch (CommandSyntaxException e)
+        {
+            refused = true;
+        }
+        helper.assertTrue(refused && data.request() == null, "a player started a global request");
+        helper.assertTrue(dispatcher.execute("god global trigger daily", admin) == 0, "a god without requests started one");
+        helper.assertTrue(dispatcher.execute("god global trigger tester", admin) == 1, "the request did not start");
+        helper.assertTrue(dispatcher.execute("god global trigger", admin) == 0, "two requests at once");
+        helper.assertTrue(dispatcher.execute("god global status", admin) == 1, "no status");
+
+        player.getInventory().add(new ItemStack(Items.BREAD, 5));
+        helper.assertTrue(!requests.contribute(player), "a tribute without an altar was taken");
+        service.speak(player, "daily", true);
+        helper.assertTrue(last(views).request().orElseThrow().needed() == 8, "the screen does not show the request");
+        helper.assertTrue(requests.contribute(player) && data.request().given() == 5 && last(views).request().orElseThrow().given() == 5, "the tribute was not counted");
+        helper.assertTrue(!requests.contribute(player), "an empty hand counted as a tribute");
+        player.getInventory().add(new ItemStack(Items.BREAD, 5));
+        helper.assertTrue(requests.contribute(player) && data.request() == null && !requests.showsBar(), "the full tribute did not end the request");
+        helper.assertTrue(player.getInventory().countItem(Items.BREAD) == 2, "too much was taken");
+        now.addAndGet(13 * 3_600_000L);
+        requests.tick(player.server, List.of(player));
+        helper.assertTrue(data.player(player.getUUID()).debts().isEmpty(), "a fulfilled request was punished");
+
+        helper.assertTrue(dispatcher.execute("god global trigger", admin) == 1 && dispatcher.execute("god global clear", admin) == 1, "the request was not cleared");
+        helper.assertTrue(data.request() == null && dispatcher.execute("god global clear", admin) == 0, "there was nothing left to clear");
+        resetRequests(data);
+        data.forget(player.getUUID());
+        helper.succeed();
+    }
+
+    // The saved data is shared with the other tests and with the module of the game
+    private static void resetRequests(GodsSavedData data)
+    {
+        data.setRequest(null);
+        data.setLastRequest(0);
+        data.setNextRoll(0);
+        data.knownPlayers().forEach(id -> data.player(id).takePenalties());
+    }
+
+    private static FakePlayer listener(GameTestHelper helper, List<String> messages)
+    {
+        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "visitor"))
+        {
+            @Override
+            public void sendSystemMessage(Component message)
+            {
+                messages.add(message.getString());
+            }
+        };
+    }
+
     private static InteractionResult click(GameTestHelper helper, FakePlayer player, BlockPos pos)
     {
         return player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
@@ -279,15 +440,21 @@ public final class GodsGameTests
         try
         {
             write(dir, "houses.json", "[{\"id\":\"h\",\"name\":\"H\",\"team\":\"h\"}]");
-            write(dir, "settings.json", "{\"require_altar_for_gods\": " + altarRequired + "}");
+            write(dir, "settings.json", "{\"require_altar_for_gods\": " + altarRequired + ", \"deals_per_day\": 1, \"global_request_chance_per_hour\": 1}");
             write(dir, "gods/tester/events/login.json", "{\"id\":\"login\",\"on\":\"login\",\"text\":\"Hi\",\"display\":\"chat\",\"chance\":1.0,\"cooldownSeconds\":60,\"offer\":true}");
             write(dir, "gods/tester/god.json", "{\"id\":\"tester\",\"name\":\"Tester\",\"color\":\"gold\",\"house\":\"h\","
-                    + "\"homeHouse\":{\"gain\":1,\"cost\":1},\"offHouse\":{\"gain\":1,\"cost\":1},\"offerExpirySeconds\":30,"
-                    + "\"acceptLabel\":\"[Accept {deal}]\",\"declineLabel\":\"[Decline]\"}");
+                    + "\"homeHouse\":{\"gain\":1,\"cost\":1},\"offHouse\":{\"gain\":1,\"cost\":1},\"acceptLabel\":\"[Accept {deal}]\",\"declineLabel\":\"[Decline]\"}");
             write(dir, "gods/tester/deals/trick.json", "{\"id\":\"trick\",\"name\":\"Trick\",\"pitch\":\"{player}?\",\"weight\":1,\"deceptive\":true,"
                     + "\"gain\":[{\"type\":\"item\",\"item\":\"minecraft:emerald\",\"amount\":70},{\"type\":\"max_health\",\"amount\":4}],"
                     + "\"cost\":[{\"type\":\"levels\",\"amount\":3}],\"hiddenCost\":[{\"type\":\"max_health\",\"amount\":2}],\"durationSeconds\":60}");
-            GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), new NoTeams(), (player, stage) -> false, now::get, new Random(1), screens);
+            write(dir, "gods/tester/requests/tax.json", "{\"id\":\"tax\",\"name\":\"Tax\",\"text\":\"Pay\",\"reason\":\"impatience\",\"weight\":1,\"item\":\"minecraft:bread\","
+                    + "\"amount\":8,\"penalty\":[{\"type\":\"debt\",\"amount\":5},{\"type\":\"max_health\",\"amount\":2}],\"penaltySeconds\":864000}");
+            write(dir, "gods/daily/god.json", "{\"id\":\"daily\",\"name\":\"Daily\",\"color\":\"gold\",\"house\":\"h\","
+                    + "\"homeHouse\":{\"gain\":1,\"cost\":1},\"offHouse\":{\"gain\":1,\"cost\":1},\"acceptLabel\":\"Yes\",\"declineLabel\":\"No\"}");
+            for (String deal : List.of("first", "second"))
+                write(dir, "gods/daily/deals/" + deal + ".json", "{\"id\":\"" + deal + "\",\"name\":\"" + deal + "\",\"pitch\":\"?\",\"weight\":1,"
+                        + "\"gain\":[{\"type\":\"levels\",\"amount\":1}],\"cost\":[{\"type\":\"effect\",\"effect\":\"minecraft:weakness\",\"amount\":1,\"seconds\":5}]}");
+            GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem, GodsModule::isKnownEffect), new NoTeams(), (player, stage) -> false, now::get, new Random(1), screens);
             List<String> errors = service.reload(dir);
             if (!errors.isEmpty())
                 throw new IllegalStateException("Test config was rejected: " + errors);

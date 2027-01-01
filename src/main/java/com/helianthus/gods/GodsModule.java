@@ -7,6 +7,7 @@ import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +28,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
 import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 
 // Entry point of the gods. The mod class passes in the team and stage lookups and the screens, so nothing here depends on com.helianthus.stages.
 public final class GodsModule
@@ -36,19 +38,24 @@ public final class GodsModule
 
     private final GodsService service;
     private final GodShrines shrines;
+    private final GlobalRequests requests;
 
-    private GodsModule(GodsService service, GodShrines shrines)
+    private GodsModule(GodsService service, GodShrines shrines, GlobalRequests requests)
     {
+        this.requests = requests;
         this.service = service;
         this.shrines = shrines;
     }
 
+    // unlockedStages counts the stages of the server, to notice when progress stalls
     public static GodsModule register(TeamBridge<ServerPlayer> teams, BiPredicate<ServerPlayer, String> stages,
-                                       Clock clock, GodScreens screens, GodBindScreens bindScreens)
+                                       ToIntFunction<MinecraftServer> unlockedStages, Clock clock, GodScreens screens, GodBindScreens bindScreens)
     {
         // RandomGenerator.getDefault() finds no implementation under Forge's module class loader
-        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), teams, stages, clock, new Random(), screens);
-        GodsModule module = new GodsModule(service, new GodShrines(service, bindScreens));
+        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem, GodsModule::isKnownEffect), teams, stages, clock,
+                new Random(), screens);
+        GodsModule module = new GodsModule(service, new GodShrines(service, bindScreens),
+                new GlobalRequests(service, clock, new Random(), unlockedStages));
         MinecraftForge.EVENT_BUS.register(module);
         return module;
     }
@@ -63,6 +70,11 @@ public final class GodsModule
         return shrines;
     }
 
+    public GlobalRequests requests()
+    {
+        return requests;
+    }
+
     public static Path configDirectory()
     {
         return FMLPaths.CONFIGDIR.get().resolve(GodsConfigLoader.DIRECTORY);
@@ -74,11 +86,18 @@ public final class GodsModule
         return key != null && ForgeRegistries.ITEMS.containsKey(key);
     }
 
+    public static boolean isKnownEffect(String id)
+    {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        return key != null && ForgeRegistries.MOB_EFFECTS.containsKey(key);
+    }
+
     // Not in the mod constructor, because item ids can only be checked once every mod has registered its items
     @SubscribeEvent
     public void onServerAboutToStart(ServerAboutToStartEvent event)
     {
         service.forgetOffers();
+        requests.forgetBar();
         List<String> errors = service.reload(configDirectory());
         if (errors.isEmpty())
             LOGGER.info("Loaded {} god(s)", service.config().gods().size());
@@ -89,7 +108,7 @@ public final class GodsModule
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event)
     {
-        GodCommand.register(event.getDispatcher(), service, shrines, GodsModule::configDirectory);
+        GodCommand.register(event.getDispatcher(), service, shrines, requests, GodsModule::configDirectory);
     }
 
     @SubscribeEvent
@@ -99,6 +118,7 @@ public final class GodsModule
             return;
         service.syncHealth(player);
         service.expireDeals(player);
+        requests.deliver(player);
         service.trigger(player, EventDef.LOGIN);
     }
 
@@ -152,7 +172,9 @@ public final class GodsModule
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event)
     {
-        if (event.phase == TickEvent.Phase.END && event.getServer().getTickCount() % EXPIRY_CHECK_TICKS == 0)
-            event.getServer().getPlayerList().getPlayers().forEach(service::expireDeals);
+        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % EXPIRY_CHECK_TICKS != 0)
+            return;
+        event.getServer().getPlayerList().getPlayers().forEach(service::expireDeals);
+        requests.tick(event.getServer());
     }
 }

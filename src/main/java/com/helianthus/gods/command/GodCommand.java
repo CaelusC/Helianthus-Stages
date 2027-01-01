@@ -1,5 +1,6 @@
 package com.helianthus.gods.command;
 
+import com.helianthus.gods.GlobalRequests;
 import com.helianthus.gods.GodShrines;
 import com.helianthus.gods.GodsService;
 import com.mojang.brigadier.CommandDispatcher;
@@ -22,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-// /god: accept, decline and status for players, bind, unbind, reload and debug for operators.
+// /god: accept, decline and status for players, bind, unbind, global, reload and debug for operators.
 // speak is for everyone, or only for operators while the gods need an altar.
 public final class GodCommand
 {
@@ -32,7 +33,8 @@ public final class GodCommand
     {
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, GodsService service, GodShrines shrines, Supplier<Path> directory)
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, GodsService service, GodShrines shrines, GlobalRequests requests,
+                                Supplier<Path> directory)
     {
         dispatcher.register(Commands.literal("god")
                 .then(Commands.literal("speak").then(god(service)
@@ -56,6 +58,12 @@ public final class GodCommand
                         .executes(ctx -> send(ctx.getSource(), service.debugLines(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> send(ctx.getSource(), service.debugLines(EntityArgument.getPlayer(ctx, "player"))))))
+                .then(Commands.literal("global").requires(GodCommand::isOperator)
+                        .then(Commands.literal("trigger")
+                                .executes(ctx -> trigger(ctx.getSource(), requests, null))
+                                .then(god(service).executes(ctx -> trigger(ctx.getSource(), requests, StringArgumentType.getString(ctx, "god")))))
+                        .then(Commands.literal("status").executes(ctx -> send(ctx.getSource(), requests.statusLines(ctx.getSource().getServer()))))
+                        .then(Commands.literal("clear").executes(ctx -> clear(ctx.getSource(), requests))))
                 .then(Commands.literal("reload").requires(GodCommand::isOperator)
                         .executes(ctx -> reload(ctx.getSource(), service, directory.get()))));
     }
@@ -72,6 +80,23 @@ public final class GodCommand
         source.sendFailure(Component.literal("Reload found " + errors.size() + " error(s), the previous config stays active:"));
         errors.forEach(error -> source.sendFailure(Component.literal(" - " + error)));
         return 0;
+    }
+
+    private static int trigger(CommandSourceStack source, GlobalRequests requests, String god)
+    {
+        Optional<String> error = requests.trigger(source.getServer(), god, source.getTextName());
+        if (error.isPresent())
+            return fail(source, error.get());
+        source.sendSuccess(() -> Component.literal("Started a global request"), true);
+        return 1;
+    }
+
+    private static int clear(CommandSourceStack source, GlobalRequests requests)
+    {
+        if (!requests.clear(source.getServer(), source.getTextName()))
+            return fail(source, "No global request is running");
+        source.sendSuccess(() -> Component.literal("Cleared the global request"), true);
+        return 1;
     }
 
     private static int bind(CommandContext<CommandSourceStack> ctx, GodShrines shrines, BlockPos pos)

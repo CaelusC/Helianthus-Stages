@@ -4,6 +4,7 @@ import com.helianthus.core.time.Clock;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.network.GodAnswerPacket;
+import com.helianthus.stages.network.GodTributePacket;
 import com.helianthus.stages.network.HelianthusNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -17,13 +18,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A god's offer, and the player's active pacts and debts, in three tabs. The server decides everything; this only shows it.
+ * A god's offer, and the player's active pacts and debts, and the request to the server, in four tabs. The server decides everything; this only shows it.
  */
 public final class GodScreen extends Screen
 {
     private enum Tab
     {
-        OFFER, PACTS, DEBTS
+        OFFER, PACTS, DEBTS, REQUEST
     }
 
     private record Row(String label, String color, Component value)
@@ -93,6 +94,9 @@ public final class GodScreen extends Screen
                         .bounds(left + PADDING + inner / 2 + 2, y, inner / 2 - 2, BUTTON_HEIGHT).build());
                 updateButtons();
             });
+        if (tab == Tab.REQUEST && state.view().request().isPresent())
+            addRenderableWidget(Button.builder(text("request.give"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(new GodTributePacket()))
+                    .bounds(left + PADDING, top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT, inner, BUTTON_HEIGHT).build());
     }
 
     private void select(Tab target)
@@ -144,6 +148,8 @@ public final class GodScreen extends Screen
         graphics.drawCenteredString(font, view.godName(), width / 2, top + PADDING, color(view.color()));
         if (tab == Tab.OFFER)
             renderOffer(graphics, view);
+        else if (tab == Tab.REQUEST)
+            renderRequest(graphics, view);
         else
             renderRows(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -173,6 +179,22 @@ public final class GodScreen extends Screen
             });
     }
 
+    private void renderRequest(GuiGraphics graphics, GodView view)
+    {
+        int y = contentTop();
+        if (view.request().isEmpty())
+        {
+            paragraph(graphics, text("request.none"), y, MUTED_COLOR);
+            return;
+        }
+        GodView.Request request = view.request().get();
+        y = paragraph(graphics, Component.literal(request.godName() + ": " + request.name()).withStyle(ChatFormatting.BOLD), y, color(request.color()));
+        y = paragraph(graphics, Component.literal(request.text()), y, TEXT_COLOR);
+        y = paragraph(graphics, text("request.progress", request.given(), request.tribute()), y, GOOD_COLOR);
+        y = paragraph(graphics, text("request.penalty", request.penalty()), y, BAD_COLOR);
+        paragraph(graphics, text("pacts.left", time(state.secondsLeft(request.millisLeft()))), y, MUTED_COLOR);
+    }
+
     private void renderRows(GuiGraphics graphics)
     {
         List<Row> rows = rows();
@@ -194,7 +216,7 @@ public final class GodScreen extends Screen
     {
         return switch (tab)
         {
-            case OFFER -> List.of();
+            case OFFER, REQUEST -> List.of();
             case PACTS -> state.view().pacts().stream().map(pact -> new Row(pact.godName() + ": " + pact.dealName(), pact.color(),
                     text("pacts.left", time(state.secondsLeft(pact.millisLeft()))))).toList();
             case DEBTS -> state.view().debts().stream().map(debt -> new Row(debt.godName(), debt.color(),
@@ -227,7 +249,8 @@ public final class GodScreen extends Screen
 
     private static String time(long seconds)
     {
-        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return seconds < 3600 ? String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
+                : String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
     }
 
     private static String key(Enum<?> value)

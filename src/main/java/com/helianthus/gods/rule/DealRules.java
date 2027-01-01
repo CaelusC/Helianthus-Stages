@@ -5,6 +5,7 @@ import com.helianthus.gods.config.DealDef;
 import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.Weighting;
+import com.helianthus.gods.config.RequestDef;
 import com.helianthus.gods.state.ActiveDeal;
 import com.helianthus.gods.state.PlayerGodState;
 
@@ -33,15 +34,19 @@ public final class DealRules
                 && (when.maxDebt() == null || debt <= when.maxDebt())
                 && (when.flag() == null || state.flags().contains(when.flag()))
                 && (when.notFlag() == null || !state.flags().contains(when.notFlag()))
-                && (when.stage() == null || hasStage.test(when.stage()))
-                && (when.notStage() == null || !hasStage.test(when.notStage()));
+                && stagesMatch(when, hasStage);
     }
 
-    public static List<DealDef> available(God god, String house, PlayerGodState state, Predicate<String> hasStage, long nowEpochMs)
+    public static boolean stagesMatch(Condition when, Predicate<String> hasStage)
+    {
+        return (when.stage() == null || hasStage.test(when.stage())) && (when.notStage() == null || !hasStage.test(when.notStage()));
+    }
+
+    public static List<DealDef> available(God god, String house, PlayerGodState state, Predicate<String> hasStage)
     {
         return god.deals().stream()
                 .filter(deal -> matches(deal.when(), god, house, state, hasStage))
-                .filter(deal -> !state.isActive(god.id(), deal.id()) && !state.onCooldown(cooldownKey(god.id(), deal.id()), nowEpochMs))
+                .filter(deal -> !state.isActive(god.id(), deal.id()) && !state.hasClaimed(god.id(), deal.id()))
                 .toList();
     }
 
@@ -87,19 +92,36 @@ public final class DealRules
                 case Effect.LEVELS -> purse.addLevels(gain.amount());
                 case Effect.ITEM -> purse.give(gain.item(), gain.amount());
                 case Effect.DEBT -> state.addDebt(quote.god(), -gain.amount());
+                case Effect.FOOD -> purse.addFood(gain.amount());
+                case Effect.EFFECT -> purse.addEffect(gain.effect(), gain.amount(), gain.seconds());
                 default -> { }
             }
         }
 
         DealDef deal = quote.deal();
         int health = sum(quote.gain(), Effect.MAX_HEALTH) - sum(quote.cost(), Effect.MAX_HEALTH) - sum(quote.hiddenCost(), Effect.MAX_HEALTH);
-        if (deal.durationSeconds() > 0)
-            state.addActive(new ActiveDeal(quote.god(), deal.id(), nowEpochMs + deal.durationSeconds() * 1000L, health));
-        else
-            state.addPermanentHealth(health);
+        changeHealth(quote.god(), deal.id(), health, deal.durationSeconds(), state, nowEpochMs);
         if (deal.setFlag() != null)
             state.setFlag(deal.setFlag());
-        state.startCooldown(cooldownKey(quote.god(), deal.id()), nowEpochMs, deal.cooldownSeconds());
+        state.claim(quote.god(), deal.id());
+    }
+
+    // What a missed request costs one player
+    public static void punish(String god, RequestDef request, PlayerGodState state, Purse purse, long nowEpochMs)
+    {
+        charge(god, request.penalty(), state, purse);
+        int health = sum(request.penalty(), Effect.MAX_HEALTH);
+        if (health > 0)
+            changeHealth(god, request.name(), -health, request.penaltySeconds(), state, nowEpochMs);
+    }
+
+    // Permanent without a duration
+    private static void changeHealth(String god, String deal, int health, int seconds, PlayerGodState state, long nowEpochMs)
+    {
+        if (seconds > 0)
+            state.addActive(new ActiveDeal(god, deal, nowEpochMs + seconds * 1000L, health));
+        else
+            state.addPermanentHealth(health);
     }
 
     private static void charge(String god, List<Effect> costs, PlayerGodState state, Purse purse)
@@ -111,6 +133,8 @@ public final class DealRules
                 case Effect.LEVELS -> purse.removeLevels(cost.amount());
                 case Effect.ITEM -> purse.take(cost.item(), cost.amount());
                 case Effect.DEBT -> state.addDebt(god, cost.amount());
+                case Effect.FOOD -> purse.addFood(-cost.amount());
+                case Effect.EFFECT -> purse.addEffect(cost.effect(), cost.amount(), cost.seconds());
                 default -> { } // max health is summed up in apply
             }
         }
@@ -118,16 +142,11 @@ public final class DealRules
 
     private static List<Effect> scale(List<Effect> effects, double factor)
     {
-        return effects.stream().map(effect -> effect.withAmount((int) Math.max(1, Math.round(effect.amount() * factor)))).toList();
+        return effects.stream().map(effect -> effect.scale(factor)).toList();
     }
 
     private static int sum(List<Effect> effects, String type)
     {
         return effects.stream().filter(effect -> effect.type().equals(type)).mapToInt(Effect::amount).sum();
-    }
-
-    private static String cooldownKey(String god, String deal)
-    {
-        return "deal:" + god + "/" + deal;
     }
 }

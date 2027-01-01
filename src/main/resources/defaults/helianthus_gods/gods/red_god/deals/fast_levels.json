@@ -14,6 +14,5 @@
     {"type": "max_health", "amount": 2}
   ],
   "durationSeconds": 3600,
-  "cooldownSeconds": 7200,
   "setFlag": "red_tricked"
 }

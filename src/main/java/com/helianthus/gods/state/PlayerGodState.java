@@ -19,6 +19,8 @@ public final class PlayerGodState
     private final Set<String> flags = new TreeSet<>();
     private final Map<String, Long> cooldowns = new TreeMap<>();
     private final List<ActiveDeal> activeDeals = new ArrayList<>();
+    private final Set<String> claimed = new TreeSet<>();
+    private final List<PendingPenalty> penalties = new ArrayList<>();
     private int permanentHealth;
 
     public int debt(String god)
@@ -68,9 +70,47 @@ public final class PlayerGodState
             setCooldown(key, nowEpochMs + seconds * 1000L);
     }
 
-    void setCooldown(String key, long untilEpochMs)
+    public void setCooldown(String key, long untilEpochMs)
     {
         cooldowns.put(key, untilEpochMs);
+    }
+
+    // Every deal the player ever accepted, as god/deal
+    public Set<String> claimed()
+    {
+        return Collections.unmodifiableSet(claimed);
+    }
+
+    public boolean hasClaimed(String god, String deal)
+    {
+        return claimed.contains(god + "/" + deal);
+    }
+
+    public void claim(String god, String deal)
+    {
+        claimed.add(god + "/" + deal);
+    }
+
+    void restoreClaim(String key)
+    {
+        claimed.add(key);
+    }
+
+    public List<PendingPenalty> penalties()
+    {
+        return Collections.unmodifiableList(penalties);
+    }
+
+    public void addPenalty(PendingPenalty penalty)
+    {
+        penalties.add(penalty);
+    }
+
+    public List<PendingPenalty> takePenalties()
+    {
+        List<PendingPenalty> taken = List.copyOf(penalties);
+        penalties.clear();
+        return taken;
     }
 
     public List<ActiveDeal> activeDeals()

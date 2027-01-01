@@ -6,10 +6,14 @@ import com.helianthus.gods.config.DealDef;
 import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodDef;
+import com.helianthus.gods.config.GodsSettings;
+import com.helianthus.gods.config.RequestDef;
 import com.helianthus.gods.config.Weighting;
+import com.helianthus.gods.state.DailyPool;
 import com.helianthus.gods.state.PlayerGodState;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +30,8 @@ class DealRulesTest
     private static final class FakePurse implements Purse
     {
         private int levels;
+        private int food = 20;
+        private final List<String> effects = new ArrayList<>();
         private final Map<String, Integer> items = new HashMap<>();
 
         @Override
@@ -63,6 +69,18 @@ class DealRulesTest
         {
             items.put(item, Math.max(0, count(item) - amount));
         }
+
+        @Override
+        public void addFood(int amount)
+        {
+            food += amount;
+        }
+
+        @Override
+        public void addEffect(String effect, int level, int seconds)
+        {
+            effects.add(effect + " " + level + " " + seconds);
+        }
     }
 
     private static final String STONE = "minecraft:smooth_stone";
@@ -75,8 +93,8 @@ class DealRulesTest
     private final DealDef honest = deal("honest", List.of(health(4)), List.of(levels(5)), List.of(), 60, null);
     private final DealDef deceptive = deal("deceptive", List.of(item(3)), List.of(levels(2)), List.of(health(3), debt(7)), 0, null);
     private final DealDef indebtedOnly = deal("settle", List.of(debt(5)), List.of(levels(1)), List.of(), 0, new Condition("home", 1, null, null, "banned", null, null));
-    private final God god = new God(new GodDef("g", "G", "red", "h", new Weighting(1, 1), new Weighting(0.5, 2), 0, 60, "a", "d"),
-            List.of(), List.of(honest, deceptive, indebtedOnly), List.of());
+    private final God god = new God(new GodDef("g", "G", "red", "h", new Weighting(1, 1), new Weighting(0.5, 2), "a", "d"),
+            List.of(), List.of(honest, deceptive, indebtedOnly), List.of(), List.of());
 
     @Test
     void costLineOmitsHiddenCosts()
@@ -152,10 +170,10 @@ class DealRulesTest
         clock.advance(1);
         assertEquals(1, state.expire(clock.nowEpochMs()).size());
         assertEquals(0, state.healthDelta());
-        assertFalse(available("h").contains(honest), "still on cooldown");
+        assertFalse(available("h").contains(honest), "a deal can only be taken once");
 
-        clock.advance(60_000);
-        assertTrue(available("h").contains(honest));
+        clock.advance(365L * 24 * 3_600_000);
+        assertFalse(available("h").contains(honest));
     }
 
     @Test
@@ -176,6 +194,43 @@ class DealRulesTest
         purse.levels = 1;
         DealRules.apply(DealRules.quote(god, indebtedOnly, "h"), state, purse, clock.nowEpochMs());
         assertEquals(0, state.debt("g"));
+    }
+
+    @Test
+    void statusEffectsScaleTheirTimeAndFoodIsTaken()
+    {
+        Effect curse = new Effect(Effect.EFFECT, 2, null, "minecraft:mining_fatigue", 300);
+        DealDef deal = deal("curse", List.of(levels(4)), List.of(curse, new Effect(Effect.FOOD, 3, null)), List.of(), 0, null);
+        Quote quote = DealRules.quote(god, deal, null);
+        assertEquals("Cost: mining fatigue 2 for 10 min, 6 food", DealText.costLine(quote));
+        DealRules.apply(quote, state, purse, clock.nowEpochMs());
+        assertEquals(List.of("minecraft:mining_fatigue 2 600"), purse.effects);
+        assertEquals(14, purse.food);
+    }
+
+    @Test
+    void penaltyIsUndoneAfterItsTime()
+    {
+        RequestDef request = new RequestDef("r", "R", "r", RequestDef.STALLED, 1, STONE, 1, List.of(health(2), debt(5)), 60);
+        DealRules.punish("g", request, state, purse, clock.nowEpochMs());
+        assertEquals(-2, state.healthDelta());
+        assertEquals(5, state.debt("g"));
+        clock.advance(60_000);
+        state.expire(clock.nowEpochMs());
+        assertEquals(0, state.healthDelta());
+    }
+
+    @Test
+    void rotationChangesAtFixedTimesAndDrawsNoDealTwice()
+    {
+        long day = 24 * 3_600_000L;
+        DailyPool pool = DailyRotation.roll(god.deals(), GodsSettings.DEFAULT, day + 5, new Random(1));
+        assertEquals(3, Set.copyOf(pool.deals()).size());
+        assertTrue(pool.covers(day) && pool.covers(2 * day - 1) && !pool.covers(2 * day) && !pool.covers(day - 1));
+        GodsSettings shifted = new GodsSettings(null, 1, null, 60, null, null, null, null, null);
+        DailyPool early = DailyRotation.roll(god.deals(), shifted, day + 5, new Random(1));
+        assertEquals(1, early.deals().size());
+        assertEquals(day + 3_600_000, early.untilEpochMs());
     }
 
     @Test
@@ -205,12 +260,12 @@ class DealRulesTest
 
     private List<DealDef> available(String house)
     {
-        return DealRules.available(god, house, state, stages::contains, clock.nowEpochMs());
+        return DealRules.available(god, house, state, stages::contains);
     }
 
     private static DealDef deal(String id, List<Effect> gain, List<Effect> cost, List<Effect> hidden, int duration, Condition when)
     {
-        return new DealDef(id, id, id, 1, !hidden.isEmpty(), gain, cost, hidden, duration, 120, null, when);
+        return new DealDef(id, id, id, 1, !hidden.isEmpty(), gain, cost, hidden, duration, null, when);
     }
 
     private static Effect levels(int amount)

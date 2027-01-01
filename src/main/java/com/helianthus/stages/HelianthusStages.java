@@ -44,6 +44,7 @@ public class HelianthusStages
         // The gods have their own house list, so they only need the raw team names from the bridge
         GodsModule gods = GodsModule.register(TeamsBridge.create(List::of),
                 (player, stage) -> HelianthusSavedData.get(player.serverLevel()).getStage(stage).unlocked() || astages.serverHasStage(stage),
+                server -> (int) HelianthusSavedData.get(server.overworld()).getStages().values().stream().filter(stage -> stage.unlocked()).count(),
                 Clock.SYSTEM, HelianthusNetwork::showGod, HelianthusNetwork::chooseGod);
 
         // Register the network channel and its packets; answers to god offers and altar bindings go to the gods

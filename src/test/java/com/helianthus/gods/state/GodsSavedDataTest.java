@@ -1,5 +1,7 @@
 package com.helianthus.gods.state;
 
+import com.helianthus.gods.config.Effect;
+import com.helianthus.gods.config.RequestDef;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +27,17 @@ class GodsSavedDataTest
         state.startCooldown("deal:g/deal", 1000L, 60);
         state.addActive(active);
         state.addPermanentHealth(-2);
+        state.claim("g", "deal");
+        RequestDef def = new RequestDef("r", "R", "Pay", RequestDef.DEBT, 1, "minecraft:bread", 8, List.of(new Effect(Effect.FOOD, 2, null)), 60);
+        PendingPenalty penalty = new PendingPenalty("g", def);
+        state.addPenalty(penalty);
+        DailyPool pool = new DailyPool(1, 2, List.of("b", "a"));
+        data.setPool("g", pool);
+        GlobalRequest request = new GlobalRequest("g", def, 3, 10, 20, 30);
+        data.setRequest(request);
+        data.setLastRequest(10);
+        data.setNextRoll(40);
+        data.stagesSince(2, 50);
 
         GodsSavedData loaded = GodsSavedData.load(data.save(new CompoundTag()));
 
@@ -34,6 +47,14 @@ class GodsSavedDataTest
         assertEquals(Map.of("deal:g/deal", 61_000L), copy.cooldowns());
         assertEquals(List.of(active), copy.activeDeals());
         assertEquals(2, copy.healthDelta());
+        assertTrue(copy.hasClaimed("g", "deal") && !copy.hasClaimed("g", "other"));
+        assertEquals(List.of(penalty), copy.penalties());
+        assertEquals(pool, loaded.pool("g"));
+        assertEquals(request, loaded.request());
+        assertEquals(10, loaded.lastRequestEpochMs());
+        assertEquals(40, loaded.nextRollEpochMs());
+        assertEquals(50, loaded.stagesSince(2, 99));
+        assertEquals(99, loaded.stagesSince(3, 99));
         assertTrue(loaded.player(UUID.randomUUID()).debts().isEmpty());
     }
 }
