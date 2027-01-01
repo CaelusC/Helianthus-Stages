@@ -11,6 +11,8 @@ import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.state.HelianthusSavedData;
+import com.mojang.logging.LogUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.core.BlockPos;
@@ -19,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.slf4j.Logger;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -26,6 +29,7 @@ import java.util.function.Predicate;
 // Runs the gate subcommands against the live server
 final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
 {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SEARCH_CHUNKS = 1;
 
     private final HelianthusCommand.ServerActions root;
@@ -34,10 +38,12 @@ final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
     private AStagesBridge astages;
     private TeamsBridge teams;
 
-    GateServerActions(HelianthusCommand.ServerActions root, Clock clock)
+    // teams is null outside of tests
+    GateServerActions(HelianthusCommand.ServerActions root, Clock clock, TeamsBridge teams)
     {
         this.root = root;
         this.clock = clock;
+        this.teams = teams;
     }
 
     @Override
@@ -55,16 +61,37 @@ final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
     @Override
     public int ready(CommandSourceStack source, String house, String stageId, boolean ready)
     {
+        ServerPlayer player = claimer(source);
         String team = house;
-        if (team == null)
+        if (player != null)
         {
-            ServerPlayer player = source.getPlayer();
-            team = player == null ? null : teams().getHouse(player).map(HouseConfig::team).orElse(null);
-            if (team == null)
-                return fail(source, "Name a house, or run this as a player who belongs to one");
+            String party = teams().getTeamShortName(player).orElse(null);
+            String blocker = GateCommand.houseBlocker(ConfigManager.getHouses(), ConfigManager.isHousesFileBroken(), party, house);
+            if (blocker != null)
+            {
+                LOGGER.warn("House claim denied: player={} uuid={} party='{}' house='{}' stage='{}' ready={} reason=\"{}\"",
+                        player.getGameProfile().getName(), player.getUUID(), party, house, stageId, ready, blocker);
+                // Sent directly, as a silent command reward suppresses the failure message of its source
+                player.sendSystemMessage(Component.literal(blocker).withStyle(ChatFormatting.RED));
+                return 0;
+            }
+            team = party;
         }
-        return report(source, GateCommand.setReady(data(source), ConfigManager.getStages(), ConfigManager.getHouses(),
-                team, stageId, ready, clock.nowEpochMs()));
+        else if (team == null)
+            return fail(source, "Name a house, or run this as a player who belongs to one");
+
+        GateCommand.Result result = GateCommand.setReady(data(source), ConfigManager.getStages(), ConfigManager.getHouses(),
+                team, stageId, ready, clock.nowEpochMs());
+        if (result.success() && player != null)
+            LOGGER.info("House claim accepted: player={} uuid={} party='{}' ready={} result=\"{}\"",
+                    player.getGameProfile().getName(), player.getUUID(), team, ready, result.message());
+        return report(source, result);
+    }
+
+    // The player who sent the command, also through /execute as, or the one it was run as. Null for console and command blocks
+    private static ServerPlayer claimer(CommandSourceStack source)
+    {
+        return source.source instanceof ServerPlayer sender ? sender : source.getPlayer();
     }
 
     @Override

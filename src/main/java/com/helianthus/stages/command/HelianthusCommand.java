@@ -8,6 +8,7 @@ import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.integration.AStagesBridge;
+import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.helianthus.stages.state.HouseReadinessState;
@@ -48,14 +49,15 @@ public final class HelianthusCommand
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event)
     {
-        register(event.getDispatcher(), Clock.SYSTEM);
+        register(event.getDispatcher(), Clock.SYSTEM, null);
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, Clock clock)
+    // teams replaces the FTB Teams lookup of the gate subcommands in tests, null uses the real one
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, Clock clock, TeamsBridge teams)
     {
         Predicate<CommandSourceStack> isOperator = source -> source.hasPermission(OPERATOR_LEVEL);
         ServerActions actions = new ServerActions(clock);
-        dispatcher.register(build(isOperator, actions).then(GateCommand.build(isOperator, new GateServerActions(actions, clock))));
+        dispatcher.register(build(isOperator, actions).then(GateCommand.build(isOperator, new GateServerActions(actions, clock, teams))));
     }
 
     // Generic over the source so the tree can be dispatched in tests without a running server

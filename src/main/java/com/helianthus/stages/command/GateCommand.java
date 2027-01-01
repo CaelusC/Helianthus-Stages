@@ -26,6 +26,7 @@ import java.util.stream.Stream;
  * /helianthus gate status | ready | unready | unlock | lock | abort | bind | reload | debug.
  * Only status is open to everyone. An FTB Quests command reward runs as the claiming player and reaches operator
  * level 2 only when the reward elevates permissions, so rewards using the other subcommands must enable that.
+ * A player can only ready or unready their own house, elevated or not. The console and command blocks may name any house.
  * Stage and house names with characters outside [A-Za-z0-9_.+-] have to be quoted.
  */
 final class GateCommand
@@ -133,6 +134,24 @@ final class GateCommand
         {
             return new Result(false, message);
         }
+    }
+
+    // Why a player may not change the readiness of a house, or null when it is their own. party is null without one
+    static String houseBlocker(List<HouseConfig> houses, boolean housesFileBroken, String party, String house)
+    {
+        if (housesFileBroken)
+            return ConfigManager.HOUSES_FILE + " has errors, an operator has to fix it and run /helianthus gate reload";
+        Optional<HouseConfig> target = TeamMatcher.find(houses, HouseConfig::team, house);
+        if (house != null && target.isEmpty())
+            return "Unknown house '" + house + "'";
+        if (party == null)
+            return "You are not in a house party";
+        Optional<HouseConfig> own = TeamMatcher.find(houses, HouseConfig::team, party);
+        if (own.isEmpty())
+            return "Your party '" + party + "' is not a house";
+        if (house != null && !own.equals(target))
+            return "You belong to " + own.get().name() + ", not " + target.get().name();
+        return null;
     }
 
     // Without a stage id the next available stage is used

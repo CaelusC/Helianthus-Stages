@@ -6,12 +6,16 @@ import com.helianthus.stages.block.AltarState;
 import com.helianthus.stages.block.HelianthusAltarBlock;
 import com.helianthus.stages.block.entity.AltarCeremony;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
+import com.helianthus.stages.command.HelianthusCommand;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.SyncCeremonyPacket;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
@@ -24,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -42,11 +47,14 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -105,6 +113,18 @@ public final class AltarGameTests
     public static void beforeLocked(ServerLevel level)
     {
         prepare(level, 1);
+    }
+
+    @BeforeBatch(batch = "houses")
+    public static void beforeHouses(ServerLevel level)
+    {
+        prepare(level, 1);
+    }
+
+    @AfterBatch(batch = "houses")
+    public static void afterHouses(ServerLevel level)
+    {
+        restore(level);
     }
 
     @AfterBatch(batch = "atomic")
@@ -372,6 +392,41 @@ public final class AltarGameTests
                     helper.setBlock(ALTAR, Blocks.AIR);
                 })
                 .thenSucceed();
+    }
+
+    // Runs the command like an elevated, silent FTB Quests reward
+    @GameTest(template = EMPTY, batch = "houses")
+    public static void playersOnlyReadyTheirOwnHouse(GameTestHelper helper) throws CommandSyntaxException
+    {
+        AtomicReference<String> party = new AtomicReference<>();
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        HelianthusCommand.register(dispatcher, () -> NOW, new TeamsBridge(player -> Optional.ofNullable(party.get()), ConfigManager::getHouses));
+        FakePlayer player = addPlayer(helper);
+        CommandSourceStack reward = player.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        CommandSourceStack console = helper.getLevel().getServer().createCommandSourceStack();
+        HelianthusSavedData data = HelianthusSavedData.get(helper.getLevel());
+        String readyB = "helianthus gate ready b first";
+
+        for (String other : Arrays.asList(null, "stars#1a2b3c4d", "a#1a2b3c4d", "a#1a2b3c4d"))
+        {
+            party.set(other);
+            helper.assertTrue(dispatcher.execute(readyB, reward) == 0, other + " readied house b");
+            helper.assertTrue(dispatcher.execute(readyB, reward.withEntity(helper.spawn(EntityType.ARMOR_STAND, ALTAR))) == 0,
+                    other + " readied house b through another entity");
+            helper.assertTrue(data.getStage("first").readiness().isEmpty(), "a denied claim changed the readiness");
+        }
+
+        party.set("B#1a2b3c4d");
+        helper.assertTrue(dispatcher.execute(readyB, reward) == 1, "house b was refused");
+        helper.assertTrue(data.getStage("first").pledgedHouses().equals(Set.of("b")), "house b is not ready");
+
+        party.set("a#1a2b3c4d");
+        helper.assertTrue(dispatcher.execute("helianthus gate unready b first", reward) == 0, "switched party still acts for house b");
+        helper.assertTrue(data.getStage("first").pledgedHouses().equals(Set.of("b")), "a denied unready changed the readiness");
+        helper.assertTrue(dispatcher.execute("helianthus gate unready b first", console) == 1, "the console was refused");
+
+        removePlayer(helper, player);
+        helper.succeed();
     }
 
     private static void mine(FakePlayer player, ServerboundPlayerActionPacket.Action action, BlockPos pos)

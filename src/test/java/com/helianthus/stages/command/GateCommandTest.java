@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -25,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GateCommandTest
 {
     private static final List<HouseConfig> HOUSES = List.of(new HouseConfig("Sun House", "sun", "gold"));
+    private static final List<HouseConfig> SEASON = List.of(new HouseConfig("Greed", "greed", "yellow"),
+            new HouseConfig("Gluttony", "gluttony", "green"), new HouseConfig("Vanity", "vanity", "light_purple"));
     private static final List<StageConfig> STAGES = List.of(
             new StageConfig("first", 0, "First", "a_first", null, null, null, null),
             new StageConfig("second", 1, "Second", "a_second", "first", "trial", null, null, null));
@@ -130,6 +133,39 @@ class GateCommandTest
 
         assertFalse(GateCommand.setReady(data, STAGES, HOUSES, "nope", null, true, 9L).success());
         assertFalse(GateCommand.setReady(data, STAGES, HOUSES, "sun", "nope", true, 9L).success());
+    }
+
+    private static String blocker(String party, String house)
+    {
+        return GateCommand.houseBlocker(SEASON, false, party, house);
+    }
+
+    @Test
+    void playersOnlyPassForTheirOwnHouse()
+    {
+        for (String party : List.of("vanity#1a2b3c4d", "Vanity#1a2b3c4d", "VANITY"))
+            for (String house : Arrays.asList("vanity", "Vanity", "vanity#1a2b3c4d", null))
+                assertNull(blocker(party, house), party + " " + house);
+
+        assertEquals("You belong to Gluttony, not Vanity", blocker("gluttony#1a2b3c4d", "vanity"));
+        assertEquals("You belong to Greed, not Vanity", blocker("Greed#1a2b3c4d", "vanity"));
+        assertEquals("Unknown house 'vanitty'", blocker("vanity#1a2b3c4d", "vanitty"));
+    }
+
+    @Test
+    void playersWithoutAHouseNeverGetADefault()
+    {
+        for (String house : Arrays.asList("greed", "vanity", null))
+        {
+            assertEquals("You are not in a house party", blocker(null, house));
+            assertEquals("Your party 'stars#1a2b3c4d' is not a house", blocker("stars#1a2b3c4d", house));
+        }
+    }
+
+    @Test
+    void brokenHousesFileBlocksEveryPlayer()
+    {
+        assertTrue(GateCommand.houseBlocker(SEASON, true, "vanity", "vanity").contains("houses.json has errors"));
     }
 
     @Test
