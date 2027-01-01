@@ -170,8 +170,7 @@ legacyForge.addModdingDependenciesTo(sourceSets.test)
 def mockPackFolder = tasks.register('mockPackFolder', Sync) {
     def mock = 'modpack_configs/mock/season_1'
     into layout.buildDirectory.dir('mock-pack/minecraft')
-    // FTB Quests reads config/ftbquests. The second copy is only there for instances that were set up with the quests in the root
-    ['config/ftbquests', 'ftbquests'].each { target -> into(target) { from "$mock/ftbquests" } }
+    into('config/ftbquests') { from "$mock/ftbquests" }
     into('kubejs') {
         from 'modpack_configs/kubejs', "$mock/kubejs"
     }
@@ -201,7 +200,7 @@ tasks.named('assemble') { dependsOn mockPack }
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
-    dependsOn mockPackFolder
+    dependsOn mockPack
     // Minecraft's log4j config writes logs/ relative to the working dir; keep it out of the repo root
     def testRunDir = layout.buildDirectory.dir('test-run').get().asFile
     workingDir = testRunDir

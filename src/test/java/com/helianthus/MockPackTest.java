@@ -26,6 +26,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -83,11 +85,21 @@ class MockPackTest
         assertFalse(Files.exists(QUESTS.resolve("quests")));
         assertEquals(Set.of("shared_progression.snbt", "shared_mods.snbt", "shared_gates.snbt", "greed.snbt", "gluttony.snbt", "vanity.snbt", "test_drills.snbt"),
                 Set.copyOf(files(QUESTS.resolve("chapters")).stream().map(path -> path.getFileName().toString()).toList()));
-        for (Path file : files(QUESTS))
-            assertEquals(-1, Files.mismatch(file, PACK.resolve("ftbquests/quests").resolve(QUESTS.relativize(file).toString())), file.toString());
         for (Path file : files(PACK))
             if (file.toString().endsWith(".json"))
                 JsonParser.parseString(Files.readString(file));
+    }
+
+    @Test
+    void zipHasQuestsOnlyInConfig() throws IOException
+    {
+        try (ZipFile zip = new ZipFile(PROJECT.resolve("build/mock-pack/helianthus-season-1-mock.zip").toFile()))
+        {
+            Set<String> quests = new HashSet<>(zip.stream().filter(entry -> !entry.isDirectory()).map(ZipEntry::getName)
+                    .filter(name -> name.contains("ftbquests/")).toList());
+            assertEquals(Set.copyOf(files(QUESTS).stream()
+                    .map(file -> "minecraft/config/ftbquests/quests/" + QUESTS.relativize(file).toString().replace('\\', '/')).toList()), quests);
+        }
     }
 
     @Test
