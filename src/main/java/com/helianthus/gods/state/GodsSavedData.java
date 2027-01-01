@@ -24,7 +24,7 @@ public final class GodsSavedData extends SavedData
     private final Map<UUID, PlayerGodState> players = new HashMap<>();
     private final Map<GlobalPos, Shrine> shrines = new HashMap<>();
 
-    // god is a god id or GodShrines.ANY, block the id of the block that was bound
+    // block is the id of the block that was bound
     public record Shrine(String god, String block)
     {
     }

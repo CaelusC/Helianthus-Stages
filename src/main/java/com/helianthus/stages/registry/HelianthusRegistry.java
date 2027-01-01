@@ -1,7 +1,9 @@
 package com.helianthus.stages.registry;
 
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.block.GodlyAltarBlock;
 import com.helianthus.stages.block.HelianthusAltarBlock;
+import com.helianthus.stages.block.entity.GodlyAltarBlockEntity;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -19,6 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class HelianthusRegistry
 {
     public static final String ALTAR_ID = "helianthus_altar";
+    public static final String GODLY_ALTAR_ID = "godly_altar";
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, HelianthusStages.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, HelianthusStages.MODID);
@@ -47,6 +50,15 @@ public final class HelianthusRegistry
     public static final RegistryObject<BlockEntityType<HelianthusAltarBlockEntity>> ALTAR_BLOCK_ENTITY = BLOCK_ENTITIES.register(ALTAR_ID,
             () -> BlockEntityType.Builder.<HelianthusAltarBlockEntity>of(
                     (pos, state) -> new HelianthusAltarBlockEntity(HelianthusRegistry.ALTAR_BLOCK_ENTITY.get(), pos, state), ALTAR_BLOCK.get()).build(null));
+
+    public static final RegistryObject<GodlyAltarBlock> GODLY_ALTAR_BLOCK = BLOCKS.register(GODLY_ALTAR_ID,
+            () -> new GodlyAltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .noOcclusion().lightLevel(state -> 7)));
+    public static final RegistryObject<Item> GODLY_ALTAR_ITEM = ITEMS.register(GODLY_ALTAR_ID,
+            () -> new BlockItem(GODLY_ALTAR_BLOCK.get(), new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue") // see above
+    public static final RegistryObject<BlockEntityType<GodlyAltarBlockEntity>> GODLY_ALTAR_BLOCK_ENTITY = BLOCK_ENTITIES.register(GODLY_ALTAR_ID,
+            () -> BlockEntityType.Builder.of(GodlyAltarBlockEntity::new, GODLY_ALTAR_BLOCK.get()).build(null));
 
     private HelianthusRegistry() {}
 

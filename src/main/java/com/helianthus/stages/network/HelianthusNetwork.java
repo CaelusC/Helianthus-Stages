@@ -1,11 +1,13 @@
 package com.helianthus.stages.network;
 
-import com.helianthus.gods.GodsService;
+import com.helianthus.gods.GodsModule;
+import com.helianthus.gods.config.God;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,15 +22,16 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
- * Server -> client sync of unlocked stages, altar ceremonies and the god screen, and client -> server answers to god offers.
+ * Server -> client sync of unlocked stages, altar ceremonies and the god screens, and client -> server answers to god offers and altar bindings.
  */
 public final class HelianthusNetwork
 {
-    // 3 added the god screen and answer packets. Bump on every wire change; client and server must match
-    public static final String PROTOCOL_VERSION = "3";
+    // 4 added the bind packets of the Godly Altar. Bump on every wire change; client and server must match
+    public static final String PROTOCOL_VERSION = "4";
 
     // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
     public static final int HEARTBEAT_TICKS = 40;
@@ -37,6 +40,8 @@ public final class HelianthusNetwork
     public static final int SYNC_CEREMONY_ID = 1;
     public static final int GOD_SCREEN_ID = 2;
     public static final int GOD_ANSWER_ID = 3;
+    public static final int GOD_BIND_SCREEN_ID = 4;
+    public static final int GOD_BIND_ID = 5;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HelianthusStages.MODID, "main"),
@@ -44,7 +49,7 @@ public final class HelianthusNetwork
 
     private HelianthusNetwork() {}
 
-    public static void register(GodsService gods)
+    public static void register(GodsModule gods)
     {
         CHANNEL.registerMessage(SYNC_STAGES_ID, SyncStagesPacket.class, SyncStagesPacket::encode, SyncStagesPacket::decode,
                 SyncStagesPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -53,7 +58,11 @@ public final class HelianthusNetwork
         CHANNEL.registerMessage(GOD_SCREEN_ID, GodScreenPacket.class, GodScreenPacket::encode, GodScreenPacket::decode,
                 GodScreenPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(GOD_ANSWER_ID, GodAnswerPacket.class, GodAnswerPacket::encode, GodAnswerPacket::decode,
-                (packet, ctx) -> packet.handle(ctx, gods), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+                (packet, ctx) -> packet.handle(ctx, gods.service()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(GOD_BIND_SCREEN_ID, GodBindScreenPacket.class, GodBindScreenPacket::encode, GodBindScreenPacket::decode,
+                GodBindScreenPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(GOD_BIND_ID, GodBindPacket.class, GodBindPacket::encode, GodBindPacket::decode,
+                (packet, ctx) -> packet.handle(ctx, gods.shrines()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
     }
@@ -93,6 +102,12 @@ public final class HelianthusNetwork
         };
         if (sound != null)
             player.playNotifySound(sound, SoundSource.PLAYERS, 0.5F, 1.0F);
+    }
+
+    public static void chooseGod(ServerPlayer player, BlockPos pos, List<God> gods)
+    {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GodBindScreenPacket(pos, gods.stream()
+                .map(god -> new GodBindScreenPacket.Choice(god.id(), god.def().name(), god.def().color())).toList()));
     }
 
     public static void syncCeremony(LevelChunk chunk, SyncCeremonyPacket packet)

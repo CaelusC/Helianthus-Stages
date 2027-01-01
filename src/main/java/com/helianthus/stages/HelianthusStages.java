@@ -2,7 +2,6 @@ package com.helianthus.stages;
 
 import com.helianthus.core.time.Clock;
 import com.helianthus.gods.GodsModule;
-import com.helianthus.gods.GodsService;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.FtbTeamsEvents;
@@ -36,18 +35,18 @@ public class HelianthusStages
         modEventBus.addListener(this::addToCreativeTab);
         modEventBus.addListener(this::setup);
 
-        // Register the altar block, its item and block entity type
+        // Register the altar blocks, their items and block entity types
         HelianthusRegistry.register(modEventBus);
         // Load the JSON configs from config/helianthus_stages/, generating defaults on first run
         ConfigManager.load(FMLPaths.CONFIGDIR.get().resolve(ConfigManager.DIRECTORY));
 
         AStagesBridge astages = AStagesBridge.create();
         // The gods have their own house list, so they only need the raw team names from the bridge
-        GodsService gods = GodsModule.register(TeamsBridge.create(List::of),
+        GodsModule gods = GodsModule.register(TeamsBridge.create(List::of),
                 (player, stage) -> HelianthusSavedData.get(player.serverLevel()).getStage(stage).unlocked() || astages.serverHasStage(stage),
-                state -> state.is(HelianthusRegistry.ALTAR_BLOCK.get()), Clock.SYSTEM, HelianthusNetwork::showGod);
+                Clock.SYSTEM, HelianthusNetwork::showGod, HelianthusNetwork::chooseGod);
 
-        // Register the network channel and its packets; answers to god offers go to the gods
+        // Register the network channel and its packets; answers to god offers and altar bindings go to the gods
         HelianthusNetwork.register(gods);
     }
 
@@ -61,6 +60,9 @@ public class HelianthusStages
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event)
     {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS)
+        {
             event.accept(HelianthusRegistry.ALTAR_ITEM);
+            event.accept(HelianthusRegistry.GODLY_ALTAR_ITEM);
+        }
     }
 }

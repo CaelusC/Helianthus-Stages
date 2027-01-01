@@ -19,14 +19,13 @@ import net.minecraft.world.phys.HitResult;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
-// /god: accept, decline, status and approach for players, bind, unbind, reload and debug for operators.
-// speak is for everyone, or only for operators while the gods need an altar. The menu of an altar runs approach.
+// /god: accept, decline and status for players, bind, unbind, reload and debug for operators.
+// speak is for everyone, or only for operators while the gods need an altar.
 public final class GodCommand
 {
-    private static final int OPERATOR_LEVEL = 2;
     private static final double BIND_REACH = 6;
 
     private GodCommand()
@@ -39,12 +38,10 @@ public final class GodCommand
                 .then(Commands.literal("speak").then(god(service)
                         .executes(ctx -> result(shrines.speakByCommand(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "god"),
                                 isOperator(ctx.getSource()))))))
-                .then(Commands.literal("approach").then(god(service)
-                        .executes(ctx -> result(shrines.approach(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "god"))))))
-                .then(Commands.literal("bind").requires(GodCommand::isOperator).then(god(service, GodShrines.ANY)
-                        .executes(ctx -> bind(ctx, service, shrines, lookedAt(ctx.getSource())))
+                .then(Commands.literal("bind").requires(GodCommand::isOperator).then(god(service)
+                        .executes(ctx -> bind(ctx, shrines, lookedAt(ctx.getSource())))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .executes(ctx -> bind(ctx, service, shrines, BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
+                                .executes(ctx -> bind(ctx, shrines, BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
                 .then(Commands.literal("unbind").requires(GodCommand::isOperator)
                         .executes(ctx -> unbind(ctx.getSource(), lookedAt(ctx.getSource())))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -77,15 +74,15 @@ public final class GodCommand
         return 0;
     }
 
-    private static int bind(CommandContext<CommandSourceStack> ctx, GodsService service, GodShrines shrines, BlockPos pos)
+    private static int bind(CommandContext<CommandSourceStack> ctx, GodShrines shrines, BlockPos pos)
     {
         CommandSourceStack source = ctx.getSource();
         String god = StringArgumentType.getString(ctx, "god");
-        if (!god.equals(GodShrines.ANY) && service.config().god(god).isEmpty())
-            return fail(source, "Unknown god '" + god + "'");
-        if (pos == null || source.getLevel().getBlockState(pos).isAir())
-            return fail(source, "Look at a block or give its position");
-        shrines.bind(source.getLevel(), pos, god, source.getTextName());
+        if (pos == null)
+            return fail(source, "Look at a Godly Altar or give its position");
+        Optional<String> error = shrines.bind(source.getLevel(), pos, god, source.getTextName());
+        if (error.isPresent())
+            return fail(source, error.get());
         source.sendSuccess(() -> Component.literal("Bound " + pos.toShortString() + " to " + god), true);
         return 1;
     }
@@ -93,7 +90,7 @@ public final class GodCommand
     private static int unbind(CommandSourceStack source, BlockPos pos)
     {
         if (pos == null)
-            return fail(source, "Look at a block or give its position");
+            return fail(source, "Look at a Godly Altar or give its position");
         if (!GodShrines.unbind(source.getLevel(), pos, source.getTextName()))
             return fail(source, "Nothing is bound at " + pos.toShortString());
         source.sendSuccess(() -> Component.literal("Unbound " + pos.toShortString()), true);
@@ -113,10 +110,10 @@ public final class GodCommand
         return 0;
     }
 
-    private static RequiredArgumentBuilder<CommandSourceStack, String> god(GodsService service, String... extra)
+    private static RequiredArgumentBuilder<CommandSourceStack, String> god(GodsService service)
     {
         return word("god").suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                Stream.concat(Stream.of(extra), service.config().gods().stream().map(god -> god.id())), builder));
+                service.config().gods().stream().map(god -> god.id()), builder));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> word(String name)
@@ -126,7 +123,7 @@ public final class GodCommand
 
     private static boolean isOperator(CommandSourceStack source)
     {
-        return source.hasPermission(OPERATOR_LEVEL);
+        return source.hasPermission(GodShrines.OPERATOR_LEVEL);
     }
 
     private static int send(CommandSourceStack source, List<String> lines)

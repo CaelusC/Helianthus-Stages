@@ -1,11 +1,13 @@
 package com.helianthus.gods.gametest;
 
 import com.helianthus.core.bridge.TeamBridge;
+import com.helianthus.gods.GodAltar;
 import com.helianthus.gods.GodScreens;
 import com.helianthus.gods.GodShrines;
 import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.GodsService;
 import com.helianthus.gods.command.GodCommand;
+import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.gods.state.GodsSavedData;
@@ -28,7 +30,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
@@ -138,52 +140,74 @@ public final class GodsGameTests
     public static void playersNeedAnAltarAndOperatorsDoNot(GameTestHelper helper) throws IOException, CommandSyntaxException
     {
         List<GodView> views = new ArrayList<>();
+        List<BlockPos> asked = new ArrayList<>();
         GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> views.add(view));
-        GodShrines shrines = new GodShrines(service, state -> state.is(HelianthusRegistry.ALTAR_BLOCK.get()));
+        GodShrines shrines = new GodShrines(service, (operator, pos, gods) -> asked.add(pos));
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         GodCommand.register(dispatcher, service, shrines, () -> null);
         BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
-        BlockPos stone = altar.east();
-        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
-        helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        BlockPos progression = altar.east();
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.GODLY_ALTAR_BLOCK.get().defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(progression, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
         FakePlayer player = player(helper, UUID.randomUUID());
+        FakePlayer operator = operator(helper);
         player.setPos(Vec3.atBottomCenterOf(altar.above()));
+        operator.setPos(player.position());
         CommandSourceStack source = player.createCommandSourceStack().withPermission(0);
+        CommandSourceStack admin = source.withPermission(2);
+        String at = " " + altar.getX() + " " + altar.getY() + " " + altar.getZ();
 
         helper.assertTrue(dispatcher.execute("god speak tester", source) == 0 && views.isEmpty(), "a player opened a deal by command");
-        helper.assertTrue(dispatcher.execute("god approach tester", source) == 0 && views.isEmpty(), "a player picked a god without an altar");
-        helper.assertTrue(!shrines.open(player, stone) && views.isEmpty(), "an unbound block opened a deal");
-        helper.assertTrue(shrines.open(player, altar) && last(views).notice() == GodView.Notice.OFFERED, "the altar did not open the god");
-        helper.assertTrue(dispatcher.execute("god approach tester", source) == 1, "the menu of the altar does not work");
-        player.setPos(Vec3.atBottomCenterOf(altar.above(20)));
-        helper.assertTrue(dispatcher.execute("god approach tester", source) == 0, "the menu works from far away");
-        helper.assertTrue(dispatcher.execute("god speak tester", source.withPermission(2)) == 1, "an operator was refused");
+        helper.assertTrue(!shrines.open(player, progression) && views.isEmpty(), "the Helianthus Altar opened a deal");
+        helper.assertTrue(!shrines.open(player, altar) && views.isEmpty() && asked.isEmpty(), "an unbound altar answered a player");
+        helper.assertTrue(!shrines.open(operator, altar) && asked.equals(List.of(altar)), "an operator was not asked for a god");
 
-        String at = " " + stone.getX() + " " + stone.getY() + " " + stone.getZ();
-        helper.assertTrue(dispatcher.execute("god bind nobody" + at, source.withPermission(2)) == 0, "an unknown god was bound");
-        helper.assertTrue(dispatcher.execute("god bind tester" + at, source.withPermission(2)) == 1, "the block was not bound");
-        helper.assertTrue(shrines.open(player, stone), "the bound block did not open the god");
-        GlobalPos bound = GlobalPos.of(helper.getLevel().dimension(), stone);
-        helper.assertTrue(GodsSavedData.load(GodsSavedData.get(player.server).save(new CompoundTag())).shrine(bound).equals(new GodsSavedData.Shrine("tester", "minecraft:stone")),
-                "the binding was not saved");
-        helper.getLevel().setBlockAndUpdate(stone, Blocks.DIRT.defaultBlockState());
-        helper.assertTrue(!shrines.isShrine(helper.getLevel(), stone), "another block took over the binding");
-        helper.assertTrue(dispatcher.execute("god unbind" + at, source.withPermission(2)) == 1, "the block was not unbound");
+        shrines.placed(player, altar);
+        helper.assertTrue(asked.size() == 1, "a player was asked for a god after placing an altar");
+        shrines.placed(operator, altar);
+        helper.assertTrue(asked.size() == 2, "an operator was not asked for a god after placing an altar");
 
+        helper.assertTrue(!shrines.choose(player, altar, "tester"), "a player bound an altar");
+        helper.assertTrue(!shrines.choose(operator, altar, "nobody"), "an unknown god was bound");
+        helper.assertTrue(!shrines.choose(operator, progression, "tester"), "the Helianthus Altar was bound");
+        operator.setPos(Vec3.atBottomCenterOf(altar.above(20)));
+        helper.assertTrue(!shrines.choose(operator, altar, "tester"), "an altar was bound from far away");
+        operator.setPos(player.position());
+        helper.assertTrue(shrines.choose(operator, altar, "tester"), "the altar was not bound");
+        helper.assertTrue(dispatcher.execute("god bind tester" + at, admin) == 0, "a bound altar was bound again");
+        shrines.placed(operator, altar);
+        helper.assertTrue(asked.size() == 2, "an altar that was placed with its god asked again");
+        helper.assertTrue(shrines.open(player, altar) && last(views).notice() == GodView.Notice.OFFERED, "the altar did not open its god");
+        helper.assertTrue(dispatcher.execute("god speak tester", admin) == 1, "an operator was refused");
+
+        // Each side restores the other
+        GodsSavedData data = GodsSavedData.get(player.server);
+        GlobalPos place = GlobalPos.of(helper.getLevel().dimension(), altar);
+        GodsSavedData.Shrine shrine = new GodsSavedData.Shrine("tester", "helianthus_stages:godly_altar");
+        helper.assertTrue(shrine.equals(GodsSavedData.load(data.save(new CompoundTag())).shrine(place)), "the binding was not saved");
+        BlockEntity entity = helper.getLevel().getBlockEntity(altar);
+        helper.assertTrue(entity.saveWithoutMetadata().getString("god").equals("tester"), "the block entity did not save its god");
+        data.unbindShrine(place);
+        helper.assertTrue(shrines.open(player, altar) && shrine.equals(data.shrine(place)), "the saved data was not restored");
+        entity.load(new CompoundTag());
+        helper.assertTrue(shrines.open(player, altar) && "tester".equals(((GodAltar) entity).god()), "the block entity was not restored");
+
+        helper.assertTrue(dispatcher.execute("god unbind" + at, admin) == 1, "the altar was not unbound");
+        helper.assertTrue(!shrines.open(player, altar) && data.shrine(place) == null, "the altar still has a god");
         // A removed altar takes its binding along
-        helper.assertTrue(dispatcher.execute("god bind tester " + altar.getX() + " " + altar.getY() + " " + altar.getZ(), source.withPermission(2)) == 1, "the altar was not bound");
+        helper.assertTrue(dispatcher.execute("god bind tester" + at, admin) == 1, "the altar was not bound by command");
         helper.getLevel().removeBlock(altar, false);
-        helper.assertTrue(!GodShrines.unbind(helper.getLevel(), altar, "test"), "the altar left its binding behind");
-        GodsSavedData.get(player.server).forget(player.getUUID());
+        helper.assertTrue(data.shrine(place) == null, "the altar left its binding behind");
+        helper.getLevel().removeBlock(progression, false);
+        data.forget(player.getUUID());
         helper.succeed();
     }
 
-    // Goes through the event and the module that is registered with the game, which runs the bundled gods
+    // Goes through the events and the module that is registered with the game
     @GameTest(template = EMPTY, timeoutTicks = 40)
-    public static void rightClickingAnAltarOpensTheMenu(GameTestHelper helper)
+    public static void onlyABoundGodlyAltarReactsToClicks(GameTestHelper helper)
     {
         BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
-        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
         List<String> messages = new ArrayList<>();
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "visitor"))
         {
@@ -194,20 +218,69 @@ public final class GodsGameTests
             }
         };
         player.setPos(Vec3.atBottomCenterOf(altar.above()));
-        InteractionResult result = player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false));
-        helper.assertTrue(result.consumesAction(), "the click was not handled");
-        helper.assertTrue(messages.size() == 1 && messages.get(0).startsWith("Who do you want to speak to?"), "no menu: " + messages);
+
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
+        click(helper, player, altar);
+        helper.assertTrue(messages.isEmpty(), "the Helianthus Altar answered: " + messages);
+
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.GODLY_ALTAR_BLOCK.get().defaultBlockState());
+        helper.assertTrue(click(helper, player, altar).consumesAction(), "the click was not handled");
+        helper.assertTrue(messages.equals(List.of("No god has claimed this altar yet")), "unexpected answer: " + messages);
+
+        ((GodAltar) helper.getLevel().getBlockEntity(altar)).setGod("nobody");
+        click(helper, player, altar);
+        helper.assertTrue(messages.size() == 2 && messages.get(1).equals("Unknown god 'nobody'"), "the altar did not ask its own god: " + messages);
         helper.getLevel().removeBlock(altar, false);
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void eventsOfferNothingWhileTheAltarIsRequired(GameTestHelper helper) throws IOException
+    {
+        for (boolean required : List.of(true, false))
+        {
+            GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> {}, required);
+            FakePlayer player = player(helper, UUID.randomUUID());
+            service.trigger(player, EventDef.LOGIN);
+            helper.assertTrue(service.openToken(player).isPresent() != required, "wrong login offer with require_altar_for_gods " + required);
+            PlayerGodState state = GodsSavedData.get(player.server).player(player.getUUID());
+            helper.assertTrue(state.cooldowns().isEmpty() == required, "a suppressed offer started a cooldown");
+            GodsSavedData.get(player.server).forget(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    private static InteractionResult click(GameTestHelper helper, FakePlayer player, BlockPos pos)
+    {
+        return player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static FakePlayer operator(GameTestHelper helper)
+    {
+        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "operator"))
+        {
+            @Override
+            protected int getPermissionLevel()
+            {
+                return 2;
+            }
+        };
+    }
+
     private static GodsService service(AtomicLong now, GodScreens screens) throws IOException
+    {
+        return service(now, screens, true);
+    }
+
+    private static GodsService service(AtomicLong now, GodScreens screens, boolean altarRequired) throws IOException
     {
         Path dir = Files.createTempDirectory("helianthus-gods-gametest");
         try
         {
             write(dir, "houses.json", "[{\"id\":\"h\",\"name\":\"H\",\"team\":\"h\"}]");
+            write(dir, "settings.json", "{\"require_altar_for_gods\": " + altarRequired + "}");
+            write(dir, "gods/tester/events/login.json", "{\"id\":\"login\",\"on\":\"login\",\"text\":\"Hi\",\"display\":\"chat\",\"chance\":1.0,\"cooldownSeconds\":60,\"offer\":true}");
             write(dir, "gods/tester/god.json", "{\"id\":\"tester\",\"name\":\"Tester\",\"color\":\"gold\",\"house\":\"h\","
                     + "\"homeHouse\":{\"gain\":1,\"cost\":1},\"offHouse\":{\"gain\":1,\"cost\":1},\"offerExpirySeconds\":30,"
                     + "\"acceptLabel\":\"[Accept {deal}]\",\"declineLabel\":\"[Decline]\"}");

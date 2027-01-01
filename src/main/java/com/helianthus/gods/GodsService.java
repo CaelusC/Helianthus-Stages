@@ -19,12 +19,14 @@ import com.helianthus.gods.rule.WeightedPicker;
 import com.helianthus.gods.state.ActiveDeal;
 import com.helianthus.gods.state.GodsSavedData;
 import com.helianthus.gods.state.PlayerGodState;
+import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerPlayer;
+import org.slf4j.Logger;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -40,6 +42,8 @@ import java.util.random.RandomGenerator;
 // Connects the rules to live players. Runs on the server thread only.
 public final class GodsService
 {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private record Candidate(God god, EventDef event)
     {
     }
@@ -161,7 +165,14 @@ public final class GodsService
             for (EventDef event : god.events())
                 if (event.on().equals(trigger) && DealRules.matches(event.when(), god, house, state, hasStage(player))
                         && !state.onCooldown(eventKey(god, event), now) && random.nextDouble() < event.chance())
-                    candidates.add(new Candidate(god, event));
+                {
+                    // Dropped with its text, which would announce an offer that never comes
+                    if (event.offer() && config().settings().requireAltarForGods())
+                        LOGGER.info("[helianthus/gods] event=suppressed player={} uuid={} god={} at={} detail=altar_required",
+                                player.getGameProfile().getName(), player.getUUID(), god.id(), trigger);
+                    else
+                        candidates.add(new Candidate(god, event));
+                }
         WeightedPicker.pick(candidates, candidate -> 1, random).ifPresent(chosen -> {
             God god = chosen.god();
             EventDef event = chosen.event();
@@ -349,7 +360,7 @@ public final class GodsService
         return stage -> stages.test(player, stage);
     }
 
-    String houseId(ServerPlayer player)
+    private String houseId(ServerPlayer player)
     {
         return house(player).map(HouseDef::id).orElse(null);
     }
@@ -381,7 +392,7 @@ public final class GodsService
         return data(player).player(player.getUUID());
     }
 
-    static ChatFormatting color(God god)
+    private static ChatFormatting color(God god)
     {
         return ChatFormatting.getByName(god.def().color());
     }

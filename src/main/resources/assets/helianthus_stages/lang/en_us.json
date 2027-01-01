@@ -1,5 +1,9 @@
 {
   "block.helianthus_stages.helianthus_altar": "Helianthus Altar",
+  "block.helianthus_stages.godly_altar": "Godly Altar",
+  "gui.helianthus_stages.god_bind.title": "Who owns this altar?",
+  "gui.helianthus_stages.god_bind.hint": "Only /god unbind can undo this",
+  "gui.helianthus_stages.god_bind.none": "No gods are loaded",
   "subtitles.helianthus_stages.altar.start": "Altar awakens",
   "subtitles.helianthus_stages.altar.tick": "Altar hums",
   "subtitles.helianthus_stages.altar.unlock": "Altar completes",
