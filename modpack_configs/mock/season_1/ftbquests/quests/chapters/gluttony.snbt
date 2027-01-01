@@ -1,0 +1,94 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "gluttony"
+	group: "4E13F00000000002"
+	icon: "minecraft:cooked_beef"
+	id: "4E13050000000000"
+	order_index: 4
+	quests: [
+		{
+			description: ["Marks Gluttony ready for the Starter tier. Only Gluttony players can claim it."]
+			id: "4E13050100000000"
+			rewards: [
+				{ id: "4E13050100002001", type: "command", command: "/helianthus gate ready \"gluttony\" starter", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050100001001", type: "item", item: "minecraft:bread", count: 32L }
+			]
+			title: "Gluttony: Starter Offering"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13050100000000"]
+			description: ["Marks Gluttony ready for the Novice tier. Only Gluttony players can claim it."]
+			id: "4E13050200000000"
+			rewards: [
+				{ id: "4E13050200002001", type: "command", command: "/helianthus gate ready \"gluttony\" novice_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050200001001", type: "item", item: "minecraft:cake", count: 1L }
+			]
+			title: "Gluttony: Novice Offering"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13050200000000"]
+			description: ["Marks Gluttony ready for the Mid tier. Only Gluttony players can claim it."]
+			id: "4E13050300000000"
+			rewards: [
+				{ id: "4E13050300002001", type: "command", command: "/helianthus gate ready \"gluttony\" mid_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050300001001", type: "item", item: "minecraft:golden_apple", count: 4L }
+			]
+			title: "Gluttony: Mid Offering"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13050300000000"]
+			description: ["Marks Gluttony ready for the Late tier. Only Gluttony players can claim it."]
+			id: "4E13050400000000"
+			rewards: [
+				{ id: "4E13050400002001", type: "command", command: "/helianthus gate ready \"gluttony\" late_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050400001001", type: "item", item: "minecraft:brewing_stand", count: 1L }
+			]
+			title: "Gluttony: Late Offering"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13050400000000"]
+			description: ["Marks Gluttony ready for the Endgame tier. Only Gluttony players can claim it."]
+			id: "4E13050500000000"
+			rewards: [
+				{ id: "4E13050500002001", type: "command", command: "/helianthus gate ready \"gluttony\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050500001001", type: "item", item: "minecraft:totem_of_undying", count: 1L }
+			]
+			title: "Gluttony: Endgame Offering"
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			description: ["Claim it from the wrong party, reset the reward id, then claim it as Gluttony. Nothing else depends on it."]
+			id: "4E13050600000000"
+			rewards: [
+				{ id: "4E13050600002001", type: "command", command: "/helianthus gate ready \"gluttony\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050600001001", type: "checkmark", title: "Claim the drill" }
+			]
+			title: "[TEST] Gluttony: Reset Drill"
+			x: 0.0d
+			y: 2.0d
+		}
+	]
+	title: "Gluttony"
+}

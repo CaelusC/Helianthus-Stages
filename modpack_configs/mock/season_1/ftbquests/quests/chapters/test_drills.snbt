@@ -1,0 +1,77 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "test_drills"
+	group: "4E13F00000000003"
+	icon: "minecraft:barrier"
+	id: "4E13070000000000"
+	order_index: 6
+	quests: [
+		{
+			description: ["Looks like a Greed quest but names Vanity. A Greed player is refused with WRONG_HOUSE."]
+			id: "4E13070100000000"
+			rewards: [
+				{ id: "4E13070100002001", type: "command", command: "/helianthus gate ready \"vanity\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13070100001001", type: "checkmark", title: "Spring the trap" }
+			]
+			title: "[TEST] Greed: Cross-House Trap"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			description: ["Elevated, but still refused with NO_PERMISSION for a player who is not an operator."]
+			id: "4E13070200000000"
+			rewards: [
+				{ id: "4E13070200002001", type: "command", command: "/helianthus gate unready \"greed\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13070200001001", type: "checkmark", title: "Try to unready" }
+			]
+			title: "[TEST] Greed: Unready"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			description: ["Authoring mistake: every house can claim this item."]
+			id: "4E13070300000000"
+			rewards: [
+				{ id: "4E13070300002001", type: "item", item: "minecraft:bread", count: 1 }
+			]
+			tasks: [
+				{ id: "4E13070300001001", type: "checkmark", title: "Take the bread" }
+			]
+			title: "[TEST] Gluttony: Item Reward"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			description: ["Authoring mistake: every house can claim this seal. The seal itself is not used by any stage."]
+			id: "4E13070400000000"
+			rewards: [
+				{ id: "4E13070400002001", type: "command", command: "/astages server add quest_test_seal", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13070400001001", type: "checkmark", title: "Open the test seal" }
+			]
+			title: "[TEST] Vanity: Raw Seal"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			description: ["Uses the party of the player. Refused with NO_PARTY or UNMAPPED for players without a house."]
+			id: "4E13070500000000"
+			rewards: [
+				{ id: "4E13070500002001", type: "command", command: "/helianthus gate ready \"{team_id}\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13070500001001", type: "checkmark", title: "Claim it" }
+			]
+			title: "[TEST] Ready By Party Id"
+			x: 0.0d
+			y: 2.0d
+		}
+	]
+	title: "Test Drills"
+}

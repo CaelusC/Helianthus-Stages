@@ -1,0 +1,17 @@
+{
+  "radius": 8.0,
+  "quorumPerHouse": 1,
+  "commitTimeoutSeconds": 30,
+  "ceremonySeconds": 10,
+  "abortCooldownSeconds": 10,
+  "requireSameDimension": true,
+  "allowedGameModes": [
+    "survival",
+    "adventure"
+  ],
+  "tickIntervalTicks": 20,
+  "ceremonyParticle": "minecraft:enchant",
+  "activeParticle": "minecraft:portal",
+  "completionSound": "helianthus_stages:altar.unlock",
+  "ceremonyTickSound": "helianthus_stages:altar.tick"
+}

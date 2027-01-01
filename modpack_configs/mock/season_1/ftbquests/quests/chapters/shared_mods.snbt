@@ -1,0 +1,39 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "shared_mods"
+	group: "4E13F00000000001"
+	icon: "minecraft:crafting_table"
+	id: "4E13020000000000"
+	order_index: 1
+	quests: [
+		{
+			description: ["Uses an FTB Quests item, which the allowlist does not lock."]
+			id: "4E13020100000000"
+			rewards: [
+				{ id: "4E13020100002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E13020100001001", type: "item", item: "ftbquests:book", count: 1L }
+			]
+			title: "The Quest Book"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13020100000000"]
+			description: ["Uses the Helianthus altar item. Take it from the creative inventory for this check."]
+			id: "4E13020200000000"
+			rewards: [
+				{ id: "4E13020200002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E13020200001001", type: "item", item: "helianthus_stages:helianthus_altar", count: 1L }
+			]
+			title: "The Altar"
+			x: 2.0d
+			y: 0.0d
+		}
+	]
+	title: "Shared Mods"
+}

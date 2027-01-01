@@ -1,0 +1,5 @@
+[
+  {"name": "Greed", "team": "greed", "color": "yellow", "quorum": 2},
+  {"name": "Gluttony", "team": "gluttony", "color": "green", "quorum": 2},
+  {"name": "Vanity", "team": "vanity", "color": "light_purple", "quorum": 1}
+]

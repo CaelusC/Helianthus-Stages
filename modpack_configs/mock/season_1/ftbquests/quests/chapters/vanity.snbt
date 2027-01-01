@@ -1,0 +1,94 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "vanity"
+	group: "4E13F00000000002"
+	icon: "minecraft:pink_dye"
+	id: "4E13060000000000"
+	order_index: 5
+	quests: [
+		{
+			description: ["Marks Vanity ready for the Starter tier. Only Vanity players can claim it."]
+			id: "4E13060100000000"
+			rewards: [
+				{ id: "4E13060100002001", type: "command", command: "/helianthus gate ready \"vanity\" starter", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060100001001", type: "item", item: "minecraft:white_wool", count: 16L }
+			]
+			title: "Vanity: Starter Offering"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13060100000000"]
+			description: ["Marks Vanity ready for the Novice tier. Only Vanity players can claim it."]
+			id: "4E13060200000000"
+			rewards: [
+				{ id: "4E13060200002001", type: "command", command: "/helianthus gate ready \"vanity\" novice_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060200001001", type: "item", item: "minecraft:painting", count: 4L }
+			]
+			title: "Vanity: Novice Offering"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13060200000000"]
+			description: ["Marks Vanity ready for the Mid tier. Only Vanity players can claim it."]
+			id: "4E13060300000000"
+			rewards: [
+				{ id: "4E13060300002001", type: "command", command: "/helianthus gate ready \"vanity\" mid_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060300001001", type: "item", item: "minecraft:glowstone", count: 16L }
+			]
+			title: "Vanity: Mid Offering"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13060300000000"]
+			description: ["Marks Vanity ready for the Late tier. Only Vanity players can claim it."]
+			id: "4E13060400000000"
+			rewards: [
+				{ id: "4E13060400002001", type: "command", command: "/helianthus gate ready \"vanity\" late_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060400001001", type: "item", item: "minecraft:enchanting_table", count: 1L }
+			]
+			title: "Vanity: Late Offering"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13060400000000"]
+			description: ["Marks Vanity ready for the Endgame tier. Only Vanity players can claim it."]
+			id: "4E13060500000000"
+			rewards: [
+				{ id: "4E13060500002001", type: "command", command: "/helianthus gate ready \"vanity\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060500001001", type: "item", item: "minecraft:netherite_helmet", count: 1L }
+			]
+			title: "Vanity: Endgame Offering"
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			description: ["Claim it from the wrong party, reset the reward id, then claim it as Vanity. Nothing else depends on it."]
+			id: "4E13060600000000"
+			rewards: [
+				{ id: "4E13060600002001", type: "command", command: "/helianthus gate ready \"vanity\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060600001001", type: "checkmark", title: "Claim the drill" }
+			]
+			title: "[TEST] Vanity: Reset Drill"
+			x: 0.0d
+			y: 2.0d
+		}
+	]
+	title: "Vanity"
+}

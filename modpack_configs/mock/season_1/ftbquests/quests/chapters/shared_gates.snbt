@@ -1,0 +1,91 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "shared_gates"
+	group: "4E13F00000000001"
+	icon: "minecraft:nether_star"
+	id: "4E13030000000000"
+	order_index: 2
+	quests: [
+		{
+			description: ["Skips the ceremony. Works without a party. Undo with /helianthus gate lock starter."]
+			id: "4E13030100000000"
+			rewards: [
+				{ id: "4E13030100002001", type: "command", command: "/helianthus gate unlock starter", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030100001001", type: "checkmark", title: "Unlock it now" }
+			]
+			title: "[TEST] Direct Unlock: Starter"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13030100000000"]
+			description: ["Skips the ceremony. Works without a party. Undo with /helianthus gate lock novice_tier. Refused until the seal is open."]
+			id: "4E13030200000000"
+			rewards: [
+				{ id: "4E13030200002001", type: "command", command: "/helianthus gate unlock novice_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030200001001", type: "checkmark", title: "Unlock it now" }
+			]
+			title: "[TEST] Direct Unlock: Novice"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			description: ["Opens the seal without the trial. Undo with /astages server remove quest_novice_trial."]
+			id: "4E13030300000000"
+			rewards: [
+				{ id: "4E13030300002001", type: "command", command: "/astages server add quest_novice_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030300001001", type: "checkmark", title: "Open the seal" }
+			]
+			title: "[TEST] Open Seal: Novice"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			description: ["Opens the seal without the trial. Undo with /astages server remove quest_mid_trial."]
+			id: "4E13030400000000"
+			rewards: [
+				{ id: "4E13030400002001", type: "command", command: "/astages server add quest_mid_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030400001001", type: "checkmark", title: "Open the seal" }
+			]
+			title: "[TEST] Open Seal: Mid"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			description: ["Opens the seal without the trial. Undo with /astages server remove quest_late_trial."]
+			id: "4E13030500000000"
+			rewards: [
+				{ id: "4E13030500002001", type: "command", command: "/astages server add quest_late_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030500001001", type: "checkmark", title: "Open the seal" }
+			]
+			title: "[TEST] Open Seal: Late"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			description: ["Opens the seal without the trial. Undo with /astages server remove quest_endgame_trial."]
+			id: "4E13030600000000"
+			rewards: [
+				{ id: "4E13030600002001", type: "command", command: "/astages server add quest_endgame_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13030600001001", type: "checkmark", title: "Open the seal" }
+			]
+			title: "[TEST] Open Seal: Endgame"
+			x: 6.0d
+			y: 2.0d
+		}
+	]
+	title: "Shared Gates"
+}

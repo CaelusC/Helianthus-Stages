@@ -1,0 +1,23 @@
+{
+  "greed": {
+    "stage": "monopoly_greed",
+    "items": [
+      "minecraft:gold_block",
+      "minecraft:bell"
+    ]
+  },
+  "gluttony": {
+    "stage": "monopoly_gluttony",
+    "items": [
+      "minecraft:pumpkin_pie",
+      "minecraft:honey_bottle"
+    ]
+  },
+  "vanity": {
+    "stage": "monopoly_vanity",
+    "items": [
+      "minecraft:armor_stand",
+      "minecraft:flower_pot"
+    ]
+  }
+}

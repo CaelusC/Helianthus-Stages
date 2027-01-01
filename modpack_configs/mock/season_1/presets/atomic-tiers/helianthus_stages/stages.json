@@ -1,0 +1,112 @@
+[
+  {
+    "id": "starter",
+    "order": 0,
+    "displayName": "Starter",
+    "astagesStage": "starter",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "The first tools of iron",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Starter tier unlocked.\",\"color\":\"white\"}"
+    ]
+  },
+  {
+    "id": "novice_tier",
+    "order": 1,
+    "displayName": "Novice",
+    "astagesStage": "novice_tier",
+    "requiresStage": "starter",
+    "requiresQuest": "quest_novice_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Diamonds and the Nether open",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Novice tier unlocked.\",\"color\":\"green\"}"
+    ]
+  },
+  {
+    "id": "novice_rites",
+    "order": 1,
+    "displayName": "Novice Rites",
+    "astagesStage": "novice_rites",
+    "requiresStage": "starter",
+    "requiresQuest": "quest_novice_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Unlocked in the same ceremony",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "mid_tier",
+    "order": 2,
+    "displayName": "Mid",
+    "astagesStage": "mid_tier",
+    "requiresStage": "novice_tier",
+    "requiresQuest": "quest_mid_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Enchanting and machines awaken",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Mid tier unlocked.\",\"color\":\"aqua\"}"
+    ]
+  },
+  {
+    "id": "late_tier",
+    "order": 3,
+    "displayName": "Late",
+    "astagesStage": "late_tier",
+    "requiresStage": "mid_tier",
+    "requiresQuest": "quest_late_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Netherite and the End open",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 0.8",
+      "tellraw @a {\"text\":\"Late tier unlocked.\",\"color\":\"gold\"}"
+    ]
+  },
+  {
+    "id": "late_rites",
+    "order": 3,
+    "displayName": "Late Rites",
+    "astagesStage": "late_rites",
+    "requiresStage": "mid_tier",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Unlocked in the same ceremony",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": []
+  },
+  {
+    "id": "endgame_tier",
+    "order": 4,
+    "displayName": "Endgame",
+    "astagesStage": "endgame_tier",
+    "requiresStage": "late_tier",
+    "requiresQuest": "quest_endgame_trial",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Take to the skies",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:entity.ender_dragon.growl master @s ~ ~ ~ 1 1",
+      "tellraw @a {\"text\":\"Endgame tier unlocked.\",\"color\":\"light_purple\"}"
+    ]
+  }
+]

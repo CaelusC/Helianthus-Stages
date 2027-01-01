@@ -1,0 +1,112 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "shared_progression"
+	group: "4E13F00000000001"
+	icon: "minecraft:grass_block"
+	id: "4E13010000000000"
+	order_index: 0
+	quests: [
+		{
+			description: ["Wood and stone work from the first minute. Everyone can claim this, also without a party."]
+			id: "4E13010100000000"
+			rewards: [
+				{ id: "4E13010100002001", type: "item", item: "minecraft:bread", count: 16 }
+			]
+			tasks: [
+				{ id: "4E13010100001001", type: "item", item: "minecraft:oak_log", count: 16L }
+				{ id: "4E13010100001002", type: "item", item: "minecraft:cobblestone", count: 32L }
+			]
+			title: "Settle In"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13010100000000"]
+			description: ["Opens the seal on the Novice tier for the whole server."]
+			id: "4E13010200000000"
+			rewards: [
+				{ id: "4E13010200002001", type: "command", command: "/astages server add quest_novice_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13010200001001", type: "item", item: "minecraft:iron_ingot", count: 32L }
+				{ id: "4E13010200001002", type: "item", item: "minecraft:shield", count: 1L }
+			]
+			title: "Novice Trial"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13010200000000"]
+			description: ["Opens the seal on the Mid tier for the whole server."]
+			id: "4E13010300000000"
+			rewards: [
+				{ id: "4E13010300002001", type: "command", command: "/astages server add quest_mid_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13010300001001", type: "item", item: "minecraft:diamond", count: 8L }
+				{ id: "4E13010300001002", type: "item", item: "minecraft:blaze_powder", count: 4L }
+			]
+			title: "Mid Trial"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13010300000000"]
+			description: ["Opens the seal on the Late tier for the whole server."]
+			id: "4E13010400000000"
+			rewards: [
+				{ id: "4E13010400002001", type: "command", command: "/astages server add quest_late_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13010400001001", type: "item", item: "minecraft:ender_pearl", count: 8L }
+				{ id: "4E13010400001002", type: "item", item: "minecraft:hopper", count: 2L }
+			]
+			title: "Late Trial"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13010400000000"]
+			description: ["Opens the seal on the Endgame tier for the whole server."]
+			id: "4E13010500000000"
+			rewards: [
+				{ id: "4E13010500002001", type: "command", command: "/astages server add quest_endgame_trial", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13010500001001", type: "item", item: "minecraft:netherite_scrap", count: 4L }
+				{ id: "4E13010500001002", type: "item", item: "minecraft:end_rod", count: 4L }
+			]
+			title: "Endgame Trial"
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			description: ["The portal refuses you until the Novice tier is unlocked. Enter the Nether to finish."]
+			id: "4E13010600000000"
+			rewards: [
+				{ id: "4E13010600002001", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "4E13010600001001", type: "dimension", dimension: "minecraft:the_nether" }
+			]
+			title: "Nether Gate"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			description: ["The End opens with the Late tier."]
+			id: "4E13010700000000"
+			rewards: [
+				{ id: "4E13010700002001", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ id: "4E13010700001001", type: "dimension", dimension: "minecraft:the_end" }
+			]
+			title: "End Gate"
+			x: 6.0d
+			y: 2.0d
+		}
+	]
+	title: "Shared Progression"
+}
