@@ -33,6 +33,20 @@ Each tier needs the one before it and a ceremony with all three houses. Houses f
 - Tags such as `minecraft:stairs` also open shapes of later blocks, for example nether brick stairs. They are unlocked early, but cannot be made before their dimension opens, so do not use them in early quests.
 - Caps on Apotheosis affixes are set in the Apotheosis config, not here.
 
+## Shared questbook
+
+`modpack_configs/season_1/config/ftbquests/quests/chapters/` has three chapters for everyone, with or without a house: `shared_foundations`, `shared_frontier` and `shared_commons`. To install, copy them to `config/ftbquests/quests/chapters/`.
+
+- **Ready means the next tier**: finishing the work of a tier readies a house for the one after it. The last novice quest of each house runs `gate ready "<house>" apprentice_tier`, the last apprentice quest `master_tier`, and so on. That reward belongs in the house chapters. Shared quests only explain it and run no commands.
+- **The first ceremony** (`novice_tier`) has no earlier house quests, so each house brings its quorum to the altar, or an operator marks it ready.
+- **Tier tags**: a shared quest that needs a tier carries it as a quest tag, for example `tags: ["novice_tier"]`. Without a tag it is Tier 0. `SeasonAllowlistTest` checks items, rewards, dimensions and dependencies against it.
+- **Mods without an allowlist entry**, such as Sophisticated Backpacks and Wares, use checkmarks instead of item tasks. AStages does not lock them; backpack upgrades follow the tiers through their iron, gold, diamond and netherite.
+
+Check on the first boot with the real pack:
+
+- `twilightforest:twilight_forest` is the only Twilight Forest id in the quests. Enter the forest and see that `Twilight Gate` completes. Run `/forge dimensions` if it does not.
+- `logs/kubejs/server.log` has no `unknown item` line, and the quest book shows no missing items or icons. The script only checks allowlist items, so look at the quests that use `notreepunching` and `map_atlases` too.
+
 ## What the tests cover
 
 `SeasonAllowlistTest` checks the stage chain, dimensions, duplicates, MasterCutter and monopolies. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
