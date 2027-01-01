@@ -18,6 +18,7 @@
 - **House questlines**: in the mock pack each house chapter starts with a gate quest for members and continues as one line. Operators grant membership with `/tag <player> add house_<h>_member`, see the modpack guide.
 - **Season 1 allowlist**: `modpack_configs/season_1/config/` has the live tiers `novice_tier` to `grandmaster_tier` with their mods and dimensions. `helianthus_gating.js` now also reads `mods` and `recipes` per stage. See `docs/season-1-allowlist.md`.
 - **Season 1 shared quests**: three chapters for all players, `shared_foundations`, `shared_frontier` and `shared_commons`, under `modpack_configs/season_1/config/ftbquests/`.
+- **Season 1 house quests**: the live chapters `greed`, `gluttony` and `vanity` run from Tier 0 to Grandmaster. The last quest of each tier marks the house ready for the next stage. Reward IDs and what to check on the first boot are in `docs/season-1-allowlist.md`.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
