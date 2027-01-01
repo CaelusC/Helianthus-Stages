@@ -2,6 +2,7 @@ package com.helianthus;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.gods.config.HouseDef;
 import com.helianthus.stages.ceremony.StageGate;
@@ -19,9 +20,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,6 +47,15 @@ class MockPackTest
     private static final Pattern READY = Pattern.compile("/helianthus gate ready (\"[^\"]*\"|\\S+) (\\S+)");
     private static final Pattern GATE = Pattern.compile("/helianthus gate (ready|unready|unlock) .*");
     private static final Pattern HOUSE_TITLE = Pattern.compile("(?:\\[TEST] )?([^:]+): .*");
+    private static final Pattern SEAL = Pattern.compile("/astages server add (\\S+)");
+    private static final Pattern UNLOCK = Pattern.compile("/helianthus gate unlock (\\S+)");
+    // Tags need a running game to resolve, so quest items that the allowlist only opens through a tag are named here
+    private static final Map<String, String> ITEM_TAGS = Map.of(
+            "minecraft:oak_log", "minecraft:logs",
+            "minecraft:white_wool", "minecraft:wool",
+            "minecraft:iron_ingot", "forge:ingots/iron",
+            "minecraft:gold_ingot", "forge:ingots/gold",
+            "minecraft:diamond", "forge:gems/diamond");
     private static final Pattern ID = Pattern.compile("[0-9A-F]{16}");
 
     @Test
@@ -72,9 +85,60 @@ class MockPackTest
         Files.writeString(greed, good.replace("\"greed\\\" starter", "\"greed\\\" strater"));
         assertEquals(List.of("Greed: Starter Offering: unknown stage 'strater'"), check(temp.resolve("quests")));
         Files.writeString(greed, good.replace("elevate_perms: true", "elevate_perms: false"));
-        assertEquals(6, check(temp.resolve("quests")).size());
+        assertEquals(5, check(temp.resolve("quests")).size());
         Files.writeString(greed, good.substring(0, good.length() / 2));
         assertEquals(List.of("greed.snbt: invalid SNBT"), check(temp.resolve("quests")));
+    }
+
+    @Test
+    void checkCatchesBrokenHouseChains(@TempDir Path temp) throws IOException
+    {
+        load(temp.resolve("config"), null);
+        Path quests = temp.resolve("quests");
+        copy(QUESTS, quests);
+        String gate = "4E13040700000000";
+        String starter = "4E13040100000000";
+        String novice = "4E13040200000000";
+
+        assertBroken(quests, "greed", "house_greed_member", "house_vanity_member", "greed: root 'House Greed' does not check house_greed_member");
+        assertBroken(quests, "greed", "dependencies: [\"" + gate + "\"]", "", "greed: needs one root, has [House Greed, Greed: Starter Offering]");
+        assertBroken(quests, "greed", "dependencies: [\"" + novice + "\"]", "dependencies: [\"" + starter + "\"]", "Greed: Mid Offering: forks the chain");
+        assertBroken(quests, "greed", "dependencies: [\"" + novice + "\"]", "dependencies: [\"" + starter + "\", \"" + novice + "\"]", "Greed: Mid Offering: needs one dependency, has 2");
+        assertBroken(quests, "greed", "dependencies: [\"" + gate + "\"]", "dependencies: [\"4E13040500000000\"]", "Greed: Starter Offering: not reachable from the root");
+        assertBroken(quests, "greed", "dependencies: [\"" + gate + "\"]", "dependencies: [\"4E13060700000000\"]", "Greed: Starter Offering: depends on a quest of 'vanity'");
+        assertBroken(quests, "shared_progression", "dependencies: [\"4E13010100000000\"]", "dependencies: [\"" + starter + "\"]", "Novice Trial: depends on a quest of 'greed'");
+        // The pack default is flexible, which fills tasks before the dependencies are done
+        assertBroken(quests, "greed", "progression_mode: \"linear\"", "", "greed: needs progression_mode linear");
+        assertBroken(quests, "greed", "dependencies: [\"" + gate + "\"]", "dependencies: [\"" + gate + "\"]\ndependency_requirement: \"one_started\"", "Greed: Starter Offering: weakens its dependency");
+    }
+
+    @Test
+    void checkCatchesItemsThatOpenTooLate(@TempDir Path temp) throws IOException
+    {
+        load(temp.resolve("config"), null);
+        Path quests = temp.resolve("quests");
+        copy(QUESTS, quests);
+
+        assertBroken(quests, "greed", "minecraft:cobblestone", "minecraft:iron_ingot", "Greed: Starter Offering: needs minecraft:iron_ingot, which opens with starter, before starter");
+        assertBroken(quests, "shared_progression", "minecraft:shield", "minecraft:hopper", "Novice Trial: needs minecraft:hopper, which opens with mid_tier, before novice_tier");
+        // Settle In opens nothing itself, but the Novice Trial waits for it
+        assertBroken(quests, "shared_progression", "minecraft:oak_log", "minecraft:blaze_powder", "Settle In: needs minecraft:blaze_powder, which opens with novice_tier, before novice_tier");
+        assertBroken(quests, "greed", "minecraft:cobblestone", "minecraft:bedrock", "Greed: Starter Offering: needs minecraft:bedrock, which no stage opens");
+        assertBroken(quests, "greed", "item: \"minecraft:cobblestone\"", "item: { id: \"itemfilters:tag\", Count: 1b, tag: { value: \"forge:ingots/iron\" } }",
+                "Greed: Starter Offering: needs #forge:ingots/iron, which opens with starter, before starter");
+    }
+
+    // Membership comes from an operator only, never from gods, shared quests or scripts
+    @Test
+    void onlyHouseGatesMentionMembership() throws IOException
+    {
+        List<Path> all = new ArrayList<>(files(PACK.resolve("config")));
+        all.addAll(files(PACK.resolve("kubejs")));
+        Set<String> found = new HashSet<>();
+        for (Path file : all)
+            if (Files.readString(file).matches("(?s).*house_\\w+_member.*"))
+                found.add(file.getFileName().toString());
+        assertEquals(Set.of("greed.snbt", "gluttony.snbt", "vanity.snbt"), found);
     }
 
     @Test
@@ -161,6 +225,18 @@ class MockPackTest
                 .forEach(item -> assertFalse(used.toString().contains(item.toString()), item + " is needed elsewhere")));
     }
 
+    // Breaks one chapter, expects the problem next to the labelled ones, and restores the chapter
+    private static void assertBroken(Path quests, String chapter, String from, String to, String problem) throws IOException
+    {
+        Path file = quests.resolve("chapters/" + chapter + ".snbt");
+        String good = Files.readString(file);
+        assertTrue(good.contains(from), from);
+        Files.writeString(file, good.replace(from, to));
+        List<String> problems = check(quests);
+        assertTrue(problems.contains(problem), problem + " is not in " + problems);
+        Files.writeString(file, good);
+    }
+
     // Everything wrong with the quests, as "<quest>: <problem>", against the loaded houses and stages
     private static List<String> check(Path quests) throws IOException
     {
@@ -170,6 +246,7 @@ class MockPackTest
         Set<String> ids = new HashSet<>();
         Set<String> questIds = new HashSet<>();
         List<String> dependencies = new ArrayList<>();
+        Map<String, CompoundTag> chapters = new HashMap<>();
         for (Path file : files(quests))
         {
             CompoundTag chapter = SNBT.read(file);
@@ -180,6 +257,7 @@ class MockPackTest
             }
             collectIds(chapter, file, ids, problems);
             String name = file.getFileName().toString().replace(".snbt", "");
+            chapters.put(name, chapter);
             for (Tag entry : chapter.getList("quests", Tag.TAG_COMPOUND))
             {
                 CompoundTag quest = (CompoundTag) entry;
@@ -194,7 +272,143 @@ class MockPackTest
             }
         }
         dependencies.stream().filter(id -> !questIds.contains(id)).forEach(id -> problems.add("unknown dependency " + id));
+        checkChains(chapters, houses, problems);
+        checkItems(chapters, problems);
         return problems;
+    }
+
+    // Each house chapter is one line that starts at its member gate, and nothing outside depends on it
+    private static void checkChains(Map<String, CompoundTag> chapters, Set<String> houses, List<String> problems)
+    {
+        Map<String, String> owners = new HashMap<>();
+        chapters.forEach((name, chapter) -> quests(chapter).forEach(quest -> owners.put(quest.getString("id"), name)));
+        chapters.forEach((name, chapter) -> quests(chapter).forEach(quest -> dependencies(quest).forEach(id -> {
+            String owner = owners.getOrDefault(id, name);
+            if (!owner.equals(name) && (houses.contains(name) || houses.contains(owner)))
+                problems.add(quest.getString("title") + ": depends on a quest of '" + owner + "'");
+        })));
+        for (String house : houses)
+        {
+            if (!chapters.containsKey(house))
+                continue;
+            CompoundTag chapter = chapters.get(house);
+            if (!chapter.getString("progression_mode").equals("linear"))
+                problems.add(house + ": needs progression_mode linear");
+            List<CompoundTag> roots = quests(chapter).stream().filter(quest -> dependencies(quest).isEmpty()).toList();
+            if (roots.size() != 1)
+                problems.add(house + ": needs one root, has " + roots.stream().map(quest -> quest.getString("title")).toList());
+            Set<String> reached = new HashSet<>();
+            for (CompoundTag root : roots)
+            {
+                reached.add(root.getString("id"));
+                ListTag tasks = root.getList("tasks", Tag.TAG_COMPOUND);
+                if (roots.size() == 1 && (tasks.size() != 1 || !tasks.getCompound(0).getString("type").equals("gamestage")
+                        || !tasks.getCompound(0).getString("stage").equals("house_" + house + "_member") || tasks.getCompound(0).getBoolean("optional_task")))
+                    problems.add(house + ": root '" + root.getString("title") + "' does not check house_" + house + "_member");
+            }
+            Set<String> parents = new HashSet<>();
+            for (CompoundTag quest : quests(chapter))
+            {
+                String title = quest.getString("title");
+                List<String> needed = dependencies(quest);
+                if (needed.size() > 1)
+                    problems.add(title + ": needs one dependency, has " + needed.size());
+                if (needed.size() == 1 && !parents.add(needed.get(0)))
+                    problems.add(title + ": forks the chain");
+                if (!Set.of("", "default", "linear").contains(quest.getString("progression_mode"))
+                        || !Set.of("", "all_completed").contains(quest.getString("dependency_requirement")))
+                    problems.add(title + ": weakens its dependency");
+            }
+            boolean grown = true;
+            while (grown)
+            {
+                grown = false;
+                for (CompoundTag quest : quests(chapter))
+                    if (reached.containsAll(dependencies(quest)))
+                        grown |= reached.add(quest.getString("id"));
+            }
+            quests(chapter).stream().filter(quest -> !reached.contains(quest.getString("id")))
+                    .forEach(quest -> problems.add(quest.getString("title") + ": not reachable from the root"));
+        }
+    }
+
+    // A quest may only ask for what opens before the first stage that it, or a quest behind it, helps to unlock
+    private static void checkItems(Map<String, CompoundTag> chapters, List<String> problems) throws IOException
+    {
+        JsonObject allowlist = JsonParser.parseString(Files.readString(PACK.resolve("kubejs/config/helianthus_allowlist.json"))).getAsJsonObject();
+        List<CompoundTag> all = chapters.values().stream().flatMap(chapter -> quests(chapter).stream()).toList();
+        Map<String, StageConfig> limits = new HashMap<>();
+        for (CompoundTag quest : all)
+            for (Tag reward : quest.getList("rewards", Tag.TAG_COMPOUND))
+                for (StageConfig stage : ConfigManager.getStages())
+                    if (unlocks(((CompoundTag) reward).getString("command"), stage))
+                        limits.merge(quest.getString("id"), stage, MockPackTest::earlier);
+        // Once per quest is enough for the longest chain
+        for (int i = 0; i < all.size(); i++)
+            for (CompoundTag quest : all)
+                if (limits.containsKey(quest.getString("id")))
+                    dependencies(quest).forEach(id -> limits.merge(id, limits.get(quest.getString("id")), MockPackTest::earlier));
+
+        for (CompoundTag quest : all)
+            for (Tag entry : quest.getList("tasks", Tag.TAG_COMPOUND))
+            {
+                CompoundTag task = (CompoundTag) entry;
+                String needed = task.contains("dimension") ? task.getString("dimension") : item(task);
+                if (needed.isEmpty() || !needed.startsWith("#") && allowlist.getAsJsonArray("denyMods").asList().stream().noneMatch(mod -> needed.startsWith(mod.getAsString() + ":")))
+                    continue;
+                String tier = task.contains("dimension")
+                        ? allowlist.getAsJsonObject("dimensions").has(needed) ? allowlist.getAsJsonObject("dimensions").get(needed).getAsString() : "exempt"
+                        : opensWith(allowlist, needed);
+                StageConfig limit = limits.get(quest.getString("id"));
+                if (tier == null)
+                    problems.add(quest.getString("title") + ": needs " + needed + ", which no stage opens");
+                else if (limit != null && ConfigManager.getStages().stream().anyMatch(stage -> stage.astagesStage().equals(tier) && stage.order() >= limit.order()))
+                    problems.add(quest.getString("title") + ": needs " + needed + ", which opens with " + tier + ", before " + limit.id());
+            }
+    }
+
+    private static boolean unlocks(String command, StageConfig stage)
+    {
+        Matcher ready = READY.matcher(command);
+        Matcher seal = SEAL.matcher(command);
+        Matcher unlock = UNLOCK.matcher(command);
+        return ready.matches() && ready.group(2).equals(stage.id())
+                || seal.matches() && seal.group(1).equals(stage.requiresQuest())
+                || unlock.matches() && unlock.group(1).equals(stage.id());
+    }
+
+    private static StageConfig earlier(StageConfig first, StageConfig second)
+    {
+        return first.order() <= second.order() ? first : second;
+    }
+
+    // The item id of a task, "#tag" for a tag filter, or "" for a task without an item
+    private static String item(CompoundTag task)
+    {
+        if (!task.contains("item", Tag.TAG_COMPOUND))
+            return task.getString("item");
+        CompoundTag item = task.getCompound("item");
+        return item.getString("id").equals("itemfilters:tag") ? "#" + item.getCompound("tag").getString("value") : item.getString("id");
+    }
+
+    // The first tier that lists the item or its tag, null if none does
+    private static String opensWith(JsonObject allowlist, String item)
+    {
+        String tag = item.startsWith("#") ? item.substring(1) : ITEM_TAGS.get(item);
+        Map<String, JsonObject> tiers = new LinkedHashMap<>(Map.of("exempt", allowlist.getAsJsonObject("exempt")));
+        allowlist.getAsJsonObject("stages").entrySet().forEach(stage -> tiers.put(stage.getKey(), stage.getValue().getAsJsonObject()));
+        return tiers.entrySet().stream().filter(tier -> tier.getValue().getAsJsonArray("items").contains(new JsonPrimitive(item))
+                || tag != null && tier.getValue().getAsJsonArray("tags").contains(new JsonPrimitive(tag))).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    private static List<CompoundTag> quests(CompoundTag chapter)
+    {
+        return chapter.getList("quests", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
+    }
+
+    private static List<String> dependencies(CompoundTag quest)
+    {
+        return quest.getList("dependencies", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
     }
 
     // house is null for a shared quest
