@@ -12,7 +12,7 @@ The quest files, layout and presets are checked by `./gradlew build`. The pack d
 4. Extract the zip into the instance folder, so its `minecraft` folder merges with the existing one. If yours is called `.minecraft`, copy the contents of `minecraft` into it.
 5. Start the game and create a new world with cheats.
 
-FTB Quests 2001.4.22 reads and saves `minecraft/config/ftbquests/quests/`. The pack also has the same files in `minecraft/ftbquests/quests/`, which the game does not read. Edit the copy in `config`, then run `/ftbquests reload`.
+FTB Quests 2001.4.22 reads and saves `minecraft/config/ftbquests/quests/`. Edit the quests there, then run `/ftbquests reload`.
 
 Check after the first start:
 
