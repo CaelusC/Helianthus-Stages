@@ -21,8 +21,9 @@ The [Season 1 mock pack](mock-pack.md) has a quest or config for the house, quor
 - [ ] **Godly Altar**: place one as an operator and pick a god on the screen. Right-clicking it then opens only that god, also after a restart. Without operator rights an unbound altar stays silent and `/god speak <god>` is refused. Right-clicking a Helianthus Altar does nothing.
 - [ ] **No login offers**: log in several times as a member of a god's house. No offer appears in the chat, and `latest.log` has `event=suppressed` lines.
 - [ ] **House tags**: join, switch and leave a house party. `/tag <player> list` follows each time, and `latest.log` has `House tag sync` lines.
-- [ ] **Chat deal**: right-click a bound Godly Altar, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
-- [ ] **God screen**: right-clicking a bound Godly Altar opens the screen. Its cost line is the one from chat, and nothing hints at a hidden cost. Accept and Decline work once, the countdown closes the offer, and the Active Pacts and Debts tabs update.
+- [ ] **Chat deal**: as an operator run `/god speak <god>` and click Accept in the chat. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline and another god.
+- [ ] **God screen**: right-clicking a bound Godly Altar opens the screen and writes nothing to the chat. Nothing hints at a hidden cost. Accept and Decline work once, a second visit on the same day has no offer, and the Pacts and Debts tabs update.
+- [ ] **Global request**: `/god global trigger` shows the chat message and the boss bar, also after a relog and a respawn. Handing in on the Request tab moves the bar, and the full tribute ends it. `/god global clear` removes it.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
 
 ## Getting the jar

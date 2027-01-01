@@ -26,6 +26,10 @@
 - **Season 1 pack fixes**: Vintage Improvements uses the id `vintage` of its Create 6 port, three items that do not exist are gone from the allowlist, and `helianthus_recipes.js` removes Quark's cobblestone tools.
 - **Season 1 quest book**: chapters now sit in the groups Your House, Main Progression and World & Utility. All titles and descriptions are rewritten as short stories, each house has new quests for its role, and there are four side chapters: `world_utility`, `towns_and_kin`, `the_hunt` and `hearth_and_craft`. They replace `shared_commons`, so delete that file when updating. Reward IDs of the house hand-ins are unchanged.
 - **Season 1 quest trees**: each tier of a house chapter now forks into branches that join again at the hand-in. Most checkmarks are now item, kill or dimension tasks, house quests give small rewards, and icons come from the mods they are about. Hand-in reward IDs are unchanged.
+- **Daily deals**: each god draws three deals a day, by default at midnight UTC, and a player gets one answer per god and day. A deal that a player accepted never comes back for them. This replaces `offerCooldownSeconds`, `offerExpirySeconds` and `cooldownSeconds`, which are ignored now.
+- **Silent Godly Altars**: opening an altar and answering there no longer writes to the chat, only errors do.
+- **Global requests**: a god can demand a tribute from the whole server, at most once every 7 days. There is a boss bar for 4 hours and a deadline of 12 hours. If it is missed everyone pays a penalty, offline players on their next login. Operators have `/god global trigger|status|clear`. Requests are in `gods/<id>/requests/`, and only Season 1 has some.
+- **Devil's bargains**: deals can use two new effects, `food` and `effect` (a status effect). The Season 1 gods now have 11 or 12 deals each, all with a drawback.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0

@@ -188,9 +188,70 @@ Both are unbreakable outside creative mode and have no recipe.
 {"require_altar_for_gods": true}
 ```
 
+The file has more settings, see [Daily deals](#daily-deals) and [Global requests](#global-requests). A missing one uses its default.
+
 With `true`, the default, `/god speak` only works for operators, and events with `offer: true`, such as login greetings, are dropped together with their text. Events without an offer, such as debt reminders, still show. With `false` both work for everyone. Run `/god reload` after a change.
 
-The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `unbound`, `open`, `denied`, `suppressed` and `mismatch`. The `detail` of a denial is `altar_required`, `not_an_altar`, `unbound`, `unknown_god`, `not_operator`, `too_far` or `not_bound`.
+The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `unbound`, `open`, `denied`, `suppressed`, `mismatch`, `rotation`, `duplicate_deal` and the `global_*` events. The `detail` of a denial is `altar_required`, `not_an_altar`, `unbound`, `unknown_god`, `not_operator`, `too_far` or `not_bound`.
+
+Opening an altar writes nothing to the chat, and neither does accepting or declining there. Only errors do. `/god speak` still shows the offer in the chat as well.
+
+### Daily deals
+
+Once per rotation each god draws a few deals, the same for everyone. A player gets the first one that fits them and can answer once per god until the next rotation. The offer stays open until then.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `deals_per_day` | `3` | Deals drawn per god |
+| `rotation_hours` | `24` | Length of a rotation, at least 24 |
+| `rotation_offset_minutes` | `0` | Moves the reset away from midnight UTC |
+
+- **Each deal only once**: an accepted deal never comes back for that player. This is stored in the world, so a god runs out of deals for a player at some point. Add new deals with new `id`s, and give each god several that lower debt.
+- The pool is drawn when the first player asks. New settings and new deals count from the next rotation.
+- `offerCooldownSeconds` and `offerExpirySeconds` in `god.json` and `cooldownSeconds` in deals are gone. Old files that still have them load fine.
+
+Effects in `gain`, `cost` and `hiddenCost`:
+
+| `type` | `amount` |
+|---|---|
+| `item` | Count, with the id in `item` |
+| `levels`, `debt` | Levels, debt |
+| `max_health` | Half hearts. Undone after `durationSeconds`, permanent with `0` |
+| `food` | Half drumsticks, together with saturation |
+| `effect` | Level of the status effect, with its id in `effect` and its time in `seconds`. Milk does not cure it, death does |
+
+Players of another house get the weighting of `god.json` on the amounts. For a status effect it changes the time, not the level.
+
+### Global requests
+
+Now and then a god demands a tribute from the whole server. Put the requests in `gods/<id>/requests/*.json`; without any, the feature is off.
+
+```json
+{
+  "id": "cold_kitchen", "name": "Cold Kitchen", "text": "You build nothing and my kitchen is cold.",
+  "reason": "stalled", "weight": 20,
+  "item": "minecraft:golden_carrot", "amount": 64,
+  "penalty": [{"type": "max_health", "amount": 2}], "penaltySeconds": 86400
+}
+```
+
+| `reason` | Can start when |
+|---|---|
+| `debt` | At least half of the online players owe this god |
+| `stalled` | No stage was unlocked for `global_request_stalled_days` |
+| `impatience` | Always |
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `global_request_chance_per_hour` | `0.02` | Chance per hour while someone is online. `0` turns the roll off |
+| `global_request_cooldown_days` | `7` | Days between two starts, at least 7 |
+| `global_request_deadline_hours` | `12` | Time to hand in the tribute |
+| `global_request_boss_bar_hours` | `4` | How long the boss bar shows |
+
+- Players hand in items on the Request tab of any god's screen. The chat announces the start, every quarter, and the end.
+- If the tribute is late, everyone who ever joined pays the `penalty`. Players who are offline or dead pay when they are back. `penaltySeconds` only limits the `max_health` part and counts from that moment.
+- The deadline is real time and keeps running while the server is off.
+- `/god global trigger [god]`, `status` and `clear` are for operators. `trigger` ignores the cooldown and the reasons, and starts the cooldown over. `clear` ends a request without a penalty.
 
 ### Conditions
 
@@ -207,7 +268,7 @@ A stage name with a typo is not reported. The deal is then never offered.
 
 ## Change houses and gods
 
-`modpack_configs/examples/season_1/` has the houses Greed, Gluttony and Vanity with The Collector, The Ravenous and The Rapturous. Nothing in the Java code depends on these names. Each god has honest deals and one with a hidden cost.
+`modpack_configs/examples/season_1/` has the houses Greed, Gluttony and Vanity with The Collector, The Ravenous and The Rapturous. Nothing in the Java code depends on these names. Every deal has a drawback beyond its price, and each god has at least one with a hidden cost.
 
 The houses set their own `quorum`, which overrides `quorumPerHouse` in `gate.json`. The deals trade diamonds, emeralds and golden apples, which the allowlist opens with `novice_tier`, so those deals have `"stage": "novice_tier"` in `when` and are not offered earlier.
 

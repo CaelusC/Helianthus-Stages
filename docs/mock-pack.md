@@ -108,8 +108,9 @@ The drills use `endgame_tier`, so they also work after the earlier tiers are unl
 
 ## Gods
 
-- Right-clicking a Godly Altar, or `/god speak <god>` as an operator, picks a deal at random. Decline and wait for the cooldown (see `god.json`) to get another one, or raise the `weight` of a deal and run `/god reload`.
-- **Secret costs**: each god has one deal that takes more than it says, for example Free Feast of The Ravenous. Neither the chat nor the screen may hint at it before you accept. Afterwards `/god status` shows the debt.
+- Right-clicking a Godly Altar, or `/god speak <god>` as an operator, gives one of the three deals of the day. After an answer the god has nothing more until midnight UTC. To see all deals, set `deals_per_day` to `20` before the first visit; the `rotation` line in the log lists the pool. An accepted deal never comes back for that player.
+- **Secret costs**: each god has a deal that takes more than it says, for example Free Feast of The Ravenous. The screen may not hint at it before you accept. Afterwards `/god status` shows the debt.
 - **Max health**: accept Extra Hearts of The Ravenous (16 golden carrots), die, then restart the server. The hearts stay until the hour is over.
+- **Global request**: run `/god global trigger the_ravenous`, open a Godly Altar and hand in items on the Request tab. `/god global clear` ends it without a penalty.
 - **Debt**: accept Free Feast, die and restart. `/god status` shows the same debt. Settle Debt is only offered while you owe something.
 - Some deals use items that open with `novice_tier`. Unlock it first, or you receive items you cannot use yet.
