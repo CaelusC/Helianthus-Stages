@@ -2,49 +2,52 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: "circle"
 	filename: "greed"
-	group: ""
+	group: "4E21F00000000001"
 	icon: "minecraft:gold_ingot"
 	id: "4E18010000000000"
-	order_index: 3
+	order_index: 0
 	progression_mode: "linear"
 	quests: [
 		{
-			description: ["This questline belongs to House Greed. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			description: [
+				"Greed digs deeper than is sensible, and then sells what it finds. You are the miners, smiths and engineers of this world: the tools, armor, rails and machines that carry the season come out of your workshops."
+				""
+				"You cannot do it alone. Gluttony's cooking keeps you alive at the bottom of the shaft, and Vanity's scouts walk ahead of you where a pickaxe is not enough. They need your steel just as badly, so charge fairly."
+				""
+				"Join the FTB Team of House Greed and this page opens by itself. Nobody has to add you by hand."
+			]
 			icon: "minecraft:gold_ingot"
 			id: "4E18010100000000"
 			tags: ["house_greed_gate"]
 			tasks: [
 				{ id: "4E18010100001001", type: "gamestage", stage: "house_greed_member", title: "Be a member of House Greed" }
 			]
-			title: "House Greed"
+			title: "Everything Has a Price"
 			x: -2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010100000000"]
 			description: [
-				"&6What to do:&r Find an abandoned mineshaft or a large cave and explore it with torches, food and a shield."
+				"Long before you there were other miners, and they left in a hurry. YUNG's mineshafts are wide, winding and full of carts that nobody came back for."
 				""
-				"&6Why it matters:&r YUNG's mods make caves and mineshafts bigger and richer. Their chests and open ore walls are the fastest start for a mining house."
-				""
-				"&6Co-op tip:&r Let one player light the way while the others mine. Mark the entrance in your atlas."
+				"Take torches, food and a shield, and follow one to the end. Put your torches on the same wall the whole way in and you will find the way out again. Let one of you hold the light while the others dig."
 			]
+			icon: "minecraft:torch"
 			id: "4E18010200000000"
 			tasks: [
 				{ id: "4E18010200001001", type: "checkmark", title: "We have explored a mineshaft" }
 			]
-			title: "Old Shafts"
+			title: "Somebody Dug Here First"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010200000000"]
 			description: [
-				"&6What to do:&r Craft a chest minecart and some rails to move ore out of your mine."
+				"A full inventory is a terrible reason to stop mining. Put a chest in a minecart, lay some track, and let the ore ride home while you keep swinging."
 				""
-				"&6Why it matters:&r Greed wins by moving more than it can carry. Mineshafts are full of rails that you can take home."
-				""
-				"&6Co-op tip:&r One player loads at the bottom and another empties the cart at the top."
+				"You hardly need to craft the rails. The old shafts are lined with them, and the previous owners have not complained so far."
 			]
 			icon: "minecraft:chest_minecart"
 			id: "4E18010300000000"
@@ -52,18 +55,33 @@
 				{ id: "4E18010300001001", type: "item", item: "minecraft:chest_minecart", count: 1L }
 				{ id: "4E18010300001002", type: "item", item: "minecraft:rail", count: 16L }
 			]
-			title: "Rails and Ore"
+			title: "Other People's Rails"
 			x: 2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010300000000"]
 			description: [
-				"&6What to do:&r Build a blast furnace and craft an iron pickaxe, then claim the reward. It reports Greed as ready for Novice."
+				"A smith in a leather cap does not inspire confidence. Make a full iron chestplate and a pair of boots, and wear them where customers can see them."
 				""
-				"&6Why it matters:&r Your first hand-in counts for the whole house. The ceremony that opens Create and Tinkers' Construct still needs the other houses."
+				"Then make a second set. Vanity's scouts leave before sunrise and Gluttony's farmers meet creepers in the wheat, and both will remember who sold them their first real armor."
+			]
+			icon: "minecraft:iron_chestplate"
+			id: "4E18011900000000"
+			tasks: [
+				{ id: "4E18011900001001", type: "item", item: "minecraft:iron_chestplate", count: 1L }
+				{ id: "4E18011900001002", type: "item", item: "minecraft:iron_boots", count: 1L }
+			]
+			title: "Dressed by the House"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18011900000000"]
+			description: [
+				"A blast furnace smelts ore at twice the speed, and it tells the neighbours that Greed is open for business. Build one and put a fresh iron pickaxe next to it."
 				""
-				"&6Co-op tip:&r Only members of the Greed party can claim the reward, so ask a house mate if you are not in it yet."
+				"Now claim the reward. It reports your whole house as ready for Novice, the tier of Create's first gears and the Tinkers' smeltery. The other two houses have to be ready as well, so go and ask how they are doing."
 			]
 			icon: "minecraft:blast_furnace"
 			id: "4E18010400000000"
@@ -74,18 +92,16 @@
 				{ id: "4E18010400001001", type: "item", item: "minecraft:blast_furnace", count: 1L }
 				{ id: "4E18010400001002", type: "item", item: "minecraft:iron_pickaxe", count: 1L }
 			]
-			title: "Opening Bid"
-			x: 4.0d
+			title: "The Opening Bid"
+			x: 6.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010400000000"]
 			description: [
-				"&6What to do:&r Mix andesite with iron or zinc nuggets into andesite alloy, and turn some of it into shafts."
+				"It is dull, it is grey, and you will never have enough of it. Andesite alloy is andesite mixed with iron or zinc nuggets, and nearly every early Create machine is built from it."
 				""
-				"&6Why it matters:&r Almost every early Create machine is made of andesite alloy. You will never have too much."
-				""
-				"&6Co-op tip:&r Keep one shared chest for alloy and refill it after every mining trip."
+				"Mix a good pile, then turn some into shafts, which carry rotation from one machine to the next. Keep a shared chest of alloy and top it up after every trip, or someone will run out halfway through a gearbox."
 			]
 			icon: "create:andesite_alloy"
 			id: "4E18010500000000"
@@ -94,18 +110,16 @@
 				{ id: "4E18010500001001", type: "item", item: "create:andesite_alloy", count: 32L }
 				{ id: "4E18010500001002", type: "item", item: "create:shaft", count: 8L }
 			]
-			title: "Andesite Alloy"
+			title: "Grey Gold"
 			x: 0.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010500000000"]
 			description: [
-				"&6What to do:&r Place a water wheel in flowing water and connect it to shafts and cogwheels."
+				"Put a water wheel in flowing water and it turns forever. It wants no fuel, no wages and no lunch break, which makes it the perfect employee."
 				""
-				"&6Why it matters:&r A water wheel gives free rotation that never stops. A large cogwheel driving a small one doubles the speed."
-				""
-				"&6Co-op tip:&r Build near a river with room to grow, because later machines will share this power."
+				"Lead the rotation away with shafts and cogwheels. A large cog driving a small one doubles the speed. Leave space on the bank, because everything you build next will want to share this river."
 			]
 			icon: "create:water_wheel"
 			id: "4E18010600000000"
@@ -114,18 +128,16 @@
 				{ id: "4E18010600001001", type: "item", item: "create:water_wheel", count: 1L }
 				{ id: "4E18010600001002", type: "item", item: "create:cogwheel", count: 4L }
 			]
-			title: "Water Power"
+			title: "The River Works for Us Now"
 			x: 2.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010600000000"]
 			description: [
-				"&6What to do:&r Power a millstone and grind wheat into flour."
+				"Connect a millstone to your wheel, drop in some wheat, and walk away. When you come back there is flour, and you did nothing at all. Remember this feeling, because the rest of Create is about getting more of it."
 				""
-				"&6Why it matters:&r This is your first machine that works while you are away. It also makes dyes and gravel."
-				""
-				"&6Co-op tip:&r Flour is worth a lot to Gluttony. Trade it for cooked meals before you go mining."
+				"Flour means little to a miner and a great deal to a baker. Carry a stack to Gluttony and come home with dinner."
 			]
 			icon: "create:millstone"
 			id: "4E18010700000000"
@@ -134,18 +146,16 @@
 				{ id: "4E18010700001001", type: "item", item: "create:millstone", count: 1L }
 				{ id: "4E18010700001002", type: "item", item: "create:wheat_flour", count: 16L }
 			]
-			title: "The Daily Grind"
+			title: "Flour Power"
 			x: 4.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010700000000"]
 			description: [
-				"&6What to do:&r Mix clay, sand and gravel into grout, then smelt it into seared bricks."
+				"Every great forge starts as a bucket of mud. Mix clay, sand and gravel into grout, and bake it in a furnace until it turns into seared brick."
 				""
-				"&6Why it matters:&r Seared bricks hold molten metal. Every part of the smeltery is made of them."
-				""
-				"&6Co-op tip:&r Ask others to drop off spare clay and gravel. A full smeltery takes several stacks."
+				"Seared brick can hold molten metal without complaint, so the whole smeltery is made of it. Bake far more than you think you need. Everybody who stopped early had to go back for more clay."
 			]
 			icon: "tconstruct:grout"
 			id: "4E18010800000000"
@@ -154,18 +164,16 @@
 				{ id: "4E18010800001001", type: "item", item: "tconstruct:grout", count: 16L }
 				{ id: "4E18010800001002", type: "item", item: "tconstruct:seared_brick", count: 16L }
 			]
-			title: "Grout and Seared Brick"
+			title: "Mud, Sand and Ambition"
 			x: 6.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010800000000"]
 			description: [
-				"&6What to do:&r Build a closed smeltery with a controller, a drain and a fuel tank with lava."
+				"Close the walls, set the controller in one side, add a tank of lava and a drain, and the room begins to glow. The smeltery gets more metal out of raw ore than any furnace, and it pours that metal into casts for tool parts."
 				""
-				"&6Why it matters:&r The smeltery melts ore into more metal than a furnace gives, and casts strong tool parts."
-				""
-				"&6Co-op tip:&r Cast tools for the other houses as well. Better equipped friends finish their quests sooner."
+				"Fence it off. House Greed does not pay for boots that were lost in the smeltery."
 			]
 			icon: "tconstruct:smeltery_controller"
 			id: "4E18010900000000"
@@ -174,18 +182,35 @@
 				{ id: "4E18010900001001", type: "item", item: "tconstruct:smeltery_controller", count: 1L }
 				{ id: "4E18010900001002", type: "item", item: "tconstruct:seared_drain", count: 1L }
 			]
-			title: "The Smeltery"
+			title: "The Heart of the Forge"
 			x: 8.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010900000000"]
 			description: [
-				"&6What to do:&r Collect four gold blocks for your treasury, then claim the reward. It reports Greed as ready for Apprentice."
+				"An iron pickaxe is something you own. A Tinkers' pickaxe is something you raise. Shape the parts at a part builder or cast them in the smeltery, put them together at the tinker station, and repair it there instead of throwing it away."
 				""
-				"&6Why it matters:&r Gold blocks are the trade of House Greed. Once all houses are ready or present, the next ceremony opens the Nether."
+				"Each material brings its own trait, so mix them and compare. Once you know what you like, ask the other houses what they like. This bench is where Greed earns its name."
+			]
+			icon: "tconstruct:tinker_station"
+			id: "4E18011A00000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18011A00001001", type: "item", item: "tconstruct:tinker_station", count: 1L }
+				{ id: "4E18011A00001002", type: "item", item: "tconstruct:part_builder", count: 1L }
+				{ id: "4E18011A00001003", type: "checkmark", title: "I have built my own Tinkers' tool" }
+			]
+			title: "Made to Measure"
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18011A00000000"]
+			description: [
+				"Gold blocks are the trade of House Greed. Nobody else may deal in them, and nobody else would stack them this neatly. Gather four for the vault."
 				""
-				"&6Co-op tip:&r Check with the other houses what they still need while you wait."
+				"With the reward you report Greed as ready for Apprentice. That ceremony opens the Nether and the rest of Create, and it still takes all three houses at the altar."
 			]
 			icon: "minecraft:gold_block"
 			id: "4E18010A00000000"
@@ -196,18 +221,16 @@
 			tasks: [
 				{ id: "4E18010A00001001", type: "item", item: "minecraft:gold_block", count: 4L }
 			]
-			title: "The Treasury"
-			x: 10.0d
+			title: "A Small, Tasteful Treasury"
+			x: 12.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18010A00000000"]
 			description: [
-				"&6What to do:&r Connect machines with belts and press ingots into sheets with a mechanical press."
+				"Carrying items between machines is a job for belts. Run one between two shafts, hang a mechanical press above it, and ingots go in at one end while sheets come out at the other."
 				""
-				"&6Why it matters:&r Belts carry items between machines, so a row of them becomes a production line."
-				""
-				"&6Co-op tip:&r Agree on one direction for all belts. It makes the factory easy to read for everyone."
+				"You have just built a production line. Everything after this is a longer belt."
 			]
 			icon: "create:belt_connector"
 			id: "4E18010B00000000"
@@ -216,20 +239,18 @@
 				{ id: "4E18010B00001001", type: "item", item: "create:belt_connector", count: 4L }
 				{ id: "4E18010B00001002", type: "item", item: "create:mechanical_press", count: 1L }
 			]
-			title: "Belts and Presses"
+			title: "Keep It Moving"
 			x: 0.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18010B00000000"]
 			description: [
-				"&6What to do:&r Catch a blaze in an empty blaze burner, place it under a basin, and mix copper and zinc into brass."
+				"Brass opens the clever half of Create: filters, deployers and arms that pick things up by themselves. To make it you need heat, and for heat you need a blaze. Catch one in an empty blaze burner and set it under a basin."
 				""
-				"&6Why it matters:&r Brass opens the smart half of Create, such as funnels with filters, deployers and mechanical arms."
-				""
-				"&6Co-op tip:&r Catch the blaze as a team in a Nether fortress. One player holds the shield and one holds the burner."
+				"Feed it, hang a mixer above the basin, and stir copper and zinc together. The blaze looks angry, but it does like to be kept busy."
 			]
-			icon: "create:mechanical_mixer"
+			icon: "create:blaze_burner"
 			id: "4E18010C00000000"
 			tags: ["apprentice_tier"]
 			tasks: [
@@ -237,18 +258,16 @@
 				{ id: "4E18010C00001002", type: "item", item: "create:blaze_burner", count: 1L }
 				{ id: "4E18010C00001003", type: "item", item: "create:brass_ingot", count: 32L }
 			]
-			title: "Mixing Brass"
+			title: "The Blaze on the Payroll"
 			x: 2.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18010C00000000"]
 			description: [
-				"&6What to do:&r Point encased fans through lava and water to smelt and wash whole stacks at once."
+				"Point a fan through lava and the air behind it smelts whole stacks at once. Point it through water and the air washes them instead. No fuel, no queue, no furnace wall."
 				""
-				"&6Why it matters:&r Fans need no fuel. This line handles what a full team mines in an evening."
-				""
-				"&6Co-op tip:&r Fence off the lava side so that visitors do not walk into it."
+				"Lay the goods on depots or run a belt through the breeze. This is how one evening of digging becomes one minute of processing."
 			]
 			icon: "create:encased_fan"
 			id: "4E18010D00000000"
@@ -257,18 +276,16 @@
 				{ id: "4E18010D00001001", type: "item", item: "create:encased_fan", count: 4L }
 				{ id: "4E18010D00001002", type: "item", item: "create:depot", count: 4L }
 			]
-			title: "Bulk Ore Processing"
+			title: "A Strong Wind over Lava"
 			x: 4.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18010D00000000"]
 			description: [
-				"&6What to do:&r Alloy rose gold and amethyst bronze in the smeltery, and melt cobalt ore from the Nether."
+				"Plain metal is for plain customers. In the smeltery, copper and gold become rose gold, and copper with molten amethyst becomes amethyst bronze. Each one gives a tool a character of its own."
 				""
-				"&6Why it matters:&r Each alloy gives tools a different strength. Cobalt makes tools very fast."
-				""
-				"&6Co-op tip:&r Cobalt hides deep in the Nether. Go with a partner and carry fire resistance."
+				"Cobalt is the real prize. It comes from the Nether and makes tools frighteningly fast. Take an escort from Vanity for that trip, and pay them in whatever you forge from it."
 			]
 			icon: "tconstruct:rose_gold_ingot"
 			id: "4E18010E00000000"
@@ -278,18 +295,52 @@
 				{ id: "4E18010E00001002", type: "item", item: "tconstruct:amethyst_bronze_ingot", count: 8L }
 				{ id: "4E18010E00001003", type: "item", item: "tconstruct:cobalt_ingot", count: 4L }
 			]
-			title: "Tinkers' Alloys"
+			title: "Secret Recipes"
 			x: 6.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18010E00000000"]
 			description: [
-				"&6What to do:&r Build a slicer and a sprinkler from Create: Slice & Dice, and show them to a cook."
+				"The tinkers' anvil is where the serious orders are filled: broad tools, heavy weapons and plate armor that can be repaired for the whole season."
 				""
-				"&6Why it matters:&r The slicer cuts ingredients like a cutting board and the sprinkler waters fields. Your power can run a whole kitchen."
+				"Your best customers live in the other houses. Ask a Vanity guardian what they fight with and a Gluttony farmer what they dig with, then build something better. Put your name on it, because good steel is the best advertising."
+			]
+			icon: "tconstruct:tinkers_anvil"
+			id: "4E18011B00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18011B00001001", type: "item", item: "tconstruct:tinkers_anvil", count: 1L }
+				{ id: "4E18011B00001002", type: "checkmark", title: "We delivered a tool or armor to another house" }
+			]
+			title: "Export Grade"
+			x: 8.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18011B00000000"]
+			description: [
+				"A drill on a shaft breaks whatever is in front of it. A saw does the same to trees. Mount them on something that moves and you can watch a tunnel dig itself while you eat."
 				""
-				"&6Co-op tip:&r Set them up at Gluttony's kitchen. You bring the machines and they pay you in meals."
+				"Start small, with a cobblestone generator or a tree farm, and keep your feet out of the way. Neither machine knows who owns it."
+			]
+			icon: "create:mechanical_drill"
+			id: "4E18011C00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18011C00001001", type: "item", item: "create:mechanical_drill", count: 2L }
+				{ id: "4E18011C00001002", type: "item", item: "create:mechanical_saw", count: 1L }
+			]
+			title: "The Mine That Mines Itself"
+			x: 10.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18011C00000000"]
+			description: [
+				"Somewhere in Gluttony a cook is cutting their four hundredth tomato by hand. Create: Slice \\& Dice was made for that person. The slicer does the work of a cutting board, and the sprinkler waters a field while nobody is there."
+				""
+				"Build one of each and show them in a real kitchen. Your rotation and their recipes are worth more together than apart."
 			]
 			icon: "sliceanddice:slicer"
 			id: "4E18010F00000000"
@@ -298,18 +349,16 @@
 				{ id: "4E18010F00001001", type: "item", item: "sliceanddice:slicer", count: 1L }
 				{ id: "4E18010F00001002", type: "item", item: "sliceanddice:sprinkler", count: 1L }
 			]
-			title: "Bridge: Slice and Dice"
-			x: 8.0d
+			title: "Bridge: Knives on a Schedule"
+			x: 12.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18010F00000000"]
 			description: [
-				"&6What to do:&r Craft a copper pot and cups from Miner's Delight, then claim the reward. It reports Greed as ready for Master."
+				"The other half of the bridge comes back down the shaft to you. Miner's Delight cooks in a copper pot and serves in copper cups: small, quick meals from things that grow in caves."
 				""
-				"&6Why it matters:&r Cups hold small, quick meals from cave ingredients, so you can eat well without leaving the mine."
-				""
-				"&6Co-op tip:&r Bring cave carrots to Gluttony and let them show you the best recipes."
+				"Make a set and let Gluttony teach you how to fill it. Then claim the reward, which reports Greed as ready for Master, where the heavy machines and the ships are waiting."
 			]
 			icon: "miners_delight:copper_pot"
 			id: "4E18011000000000"
@@ -321,18 +370,16 @@
 				{ id: "4E18011000001001", type: "item", item: "miners_delight:copper_pot", count: 1L }
 				{ id: "4E18011000001002", type: "item", item: "miners_delight:copper_cup", count: 4L }
 			]
-			title: "Bridge: A Miner's Lunch"
-			x: 10.0d
+			title: "Bridge: Lunch at Bedrock"
+			x: 14.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18011000000000"]
 			description: [
-				"&6What to do:&r Build two crushing wheels with mechanical crafters and let them turn towards each other."
+				"You assemble them with mechanical crafters, set them side by side, and turn them towards each other. What falls between them comes out as profit."
 				""
-				"&6Why it matters:&r Crushing wheels get more out of every ore than any machine before them."
-				""
-				"&6Co-op tip:&r They hurt anyone who falls in. Put a fence around them and warn visitors."
+				"Crushing wheels need a lot of stress capacity, so check your power before you start them. Check where your friends are standing, too."
 			]
 			icon: "create:crushing_wheel"
 			id: "4E18011100000000"
@@ -340,18 +387,16 @@
 			tasks: [
 				{ id: "4E18011100001001", type: "item", item: "create:crushing_wheel", count: 2L }
 			]
-			title: "Crushing Wheels"
+			title: "Two Wheels, No Mercy"
 			x: 0.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18011100000000"]
 			description: [
-				"&6What to do:&r Crush raw iron and raw gold, wash the result with a fan, and send it to storage."
+				"Crushed ore keeps giving. Wash it in front of a fan and you get extra nuggets, and now and then something you did not expect."
 				""
-				"&6Why it matters:&r Crushing and washing gives extra nuggets and side products. Over a season that is a fortune."
-				""
-				"&6Co-op tip:&r Offer to process ore for the other houses and keep a small share as payment."
+				"Put the whole journey on belts, from raw ore to a labelled chest. At the end of a season those extra nuggets are a fortune, and fortunes are what this house is for."
 			]
 			icon: "create:crushed_raw_iron"
 			id: "4E18011200000000"
@@ -360,38 +405,52 @@
 				{ id: "4E18011200001001", type: "item", item: "create:crushed_raw_iron", count: 64L }
 				{ id: "4E18011200001002", type: "item", item: "create:crushed_raw_gold", count: 32L }
 			]
-			title: "Doubling the Haul"
+			title: "Twice the Ore, Half the Digging"
 			x: 2.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18011200000000"]
 			description: [
-				"&6What to do:&r Build a curving press and a helve hammer from Create: Vintage Improvements."
+				"Some of the best ideas are a hundred years old. Create: Vintage Improvements brings back the curving press and the helve hammer, along with springs, rods and heavy plates."
 				""
-				"&6Why it matters:&r These machines make springs, rods and heavy plates for advanced parts, and can replace slow hand work."
-				""
-				"&6Co-op tip:&r Let each engineer look after one machine, so that someone always knows how it works."
+				"Give them a hall of their own. They are loud and a bit ridiculous, and they will save you hours of bending metal by hand."
 			]
-			icon: "vintage:curving_press"
+			icon: "vintage:helve_hammer"
 			id: "4E18011300000000"
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011300001001", type: "item", item: "vintage:curving_press", count: 1L }
 				{ id: "4E18011300001002", type: "item", item: "vintage:helve_hammer", count: 1L }
 			]
-			title: "Vintage Improvements"
+			title: "Old Machines, New Money"
 			x: 4.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18011300000000"]
 			description: [
-				"&6What to do:&r Build a small ship with a helm, an engine and an anchor from Eureka. Assemble it at the helm and take it for a trip."
+				"You started with somebody else's minecart rails. Now lay your own. Create's tracks carry real trains, with stations, schedules and as many wagons as you dare to pull."
 				""
-				"&6Why it matters:&r Valkyrien Skies turns your build into a real moving ship. Use balloons to fly or floaters to sail."
+				"Connect your workshop to Gluttony's kitchens first and Vanity's towers second. The house that owns the railway gets a say in everything that travels on it."
+			]
+			icon: "create:track"
+			id: "4E18011D00000000"
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18011D00001001", type: "item", item: "create:track", count: 64L }
+				{ id: "4E18011D00001002", type: "item", item: "create:track_station", count: 2L }
+			]
+			title: "The Three Houses Line"
+			x: 6.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18011D00000000"]
+			description: [
+				"Valkyrien Skies takes what you built and turns it into something that moves. Eureka adds the helm, the engine and the anchor. Balloons take you up, floaters keep you on the water."
 				""
-				"&6Co-op tip:&r Start small, because large ships are heavy for the server. Bring a crew and a spare engine."
+				"Assemble a small ship at the helm and take it around the bay before you build the big one. Drop the anchor when you get off. Ships have a way of leaving without their crew."
 			]
 			icon: "vs_eureka:engine"
 			id: "4E18011400000000"
@@ -401,18 +460,16 @@
 				{ id: "4E18011400001002", type: "item", item: "vs_eureka:anchor", count: 1L }
 				{ id: "4E18011400001003", type: "checkmark", title: "Our ship has made its first trip" }
 			]
-			title: "Lift Off"
-			x: 6.0d
+			title: "We Made It Float"
+			x: 8.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18011400000000"]
 			description: [
-				"&6What to do:&r Collect four netherite ingots, then claim the reward. It reports Greed as ready for Grandmaster."
+				"Netherite does not burn, does not float away in lava, and does not come cheap. Four ingots in your vault prove that Greed can take on anything the Nether has to offer."
 				""
-				"&6Why it matters:&r Netherite is the best proof of a working mining house. The next ceremony opens the End."
-				""
-				"&6Co-op tip:&r Share upgrades with the players who will fight at the front."
+				"When you claim the reward, the house is reported as ready for Grandmaster. Behind that ceremony lies the End. Ask Vanity which blades should get the first upgrades."
 			]
 			icon: "minecraft:netherite_ingot"
 			id: "4E18011500000000"
@@ -423,18 +480,16 @@
 			tasks: [
 				{ id: "4E18011500001001", type: "item", item: "minecraft:netherite_ingot", count: 4L }
 			]
-			title: "The Netherite Reserve"
-			x: 8.0d
+			title: "Black Ingots in the Vault"
+			x: 10.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18011500000000"]
 			description: [
-				"&6What to do:&r Automate precision mechanisms, and run the factory with steam engines and mechanical arms."
+				"Precision mechanisms take many small steps, and half of them go wrong by hand. So stop using your hands. Let mechanical arms and deployers do the fiddly work, and let steam engines push it all along."
 				""
-				"&6Why it matters:&r A factory that feeds itself leaves your house free for the last battles."
-				""
-				"&6Co-op tip:&r Write down what each line makes and where it ends, so that others can repair it."
+				"If you can leave for a raid and come home to a fuller chest, you have built it right."
 			]
 			icon: "create:precision_mechanism"
 			id: "4E18011600000000"
@@ -444,18 +499,16 @@
 				{ id: "4E18011600001002", type: "item", item: "create:mechanical_arm", count: 2L }
 				{ id: "4E18011600001003", type: "item", item: "create:steam_engine", count: 2L }
 			]
-			title: "The Endless Factory"
+			title: "The Factory Never Sleeps"
 			x: 0.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18011600000000"]
 			description: [
-				"&6What to do:&r Prepare shulker boxes with supplies and place ender chests at home and at your raid camp."
+				"The last fights of the season are decided by whoever still has arrows. Pack shulker boxes with spare armor, tools, and meals from Gluttony, and label them so that a panicking guardian can find the right one."
 				""
-				"&6Why it matters:&r Long fights are won by the team that does not run out of arrows, food and armor."
-				""
-				"&6Co-op tip:&r Ask Gluttony to fill one box with meals and Vanity to fill one with potions."
+				"An ender chest at home and another at camp turn your vault into a supply line."
 			]
 			icon: "minecraft:shulker_box"
 			id: "4E18011700000000"
@@ -464,18 +517,16 @@
 				{ id: "4E18011700001001", type: "item", item: "minecraft:shulker_box", count: 4L }
 				{ id: "4E18011700001002", type: "item", item: "minecraft:ender_chest", count: 2L }
 			]
-			title: "Raid Logistics"
+			title: "Wars Are Won by Packing"
 			x: 2.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18011700000000"]
 			description: [
-				"&6What to do:&r Light a beacon at your base and supply one raid with players from every house."
+				"Light a beacon over the workshop, so that everyone can see where their armor came from. Then do the most valuable thing this house can do: equip one raid with players from all three houses, down to the last bolt."
 				""
-				"&6Why it matters:&r This is the end of Greed's questline. What you have gathered now decides how far the whole server gets."
-				""
-				"&6Co-op tip:&r Let everyone who helped the house stand in the light of the beacon."
+				"You came here to get rich. Look at who is wearing your work, and count again."
 			]
 			icon: "minecraft:beacon"
 			id: "4E18011800000000"
@@ -484,11 +535,11 @@
 				{ id: "4E18011800001001", type: "item", item: "minecraft:beacon", count: 1L }
 				{ id: "4E18011800001002", type: "checkmark", title: "We have supplied a raid for all houses" }
 			]
-			title: "Crown of Greed"
+			title: "Worth Every Coin"
 			x: 4.0d
 			y: 8.0d
 		}
 	]
-	subtitle: ["Mining and automation, for members of House Greed"]
+	subtitle: ["Miners, Smiths \\& Engineers"]
 	title: "House of Greed"
 }

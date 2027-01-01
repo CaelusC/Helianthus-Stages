@@ -1,0 +1,254 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "the_hunt"
+	group: "4E21F00000000003"
+	icon: "minecraft:iron_sword"
+	id: "4E17050000000000"
+	order_index: 2
+	progression_mode: "flexible"
+	quests: [
+		{
+			description: [
+				"Savage \\& Ravage gives the pillagers new recruits and worse ideas. Griefers bring explosives, and other raiders bring tricks you have not seen before."
+				""
+				"Hunt down a patrol before it finds your village. Go for the one with the bombs first, and do not stand in front of anything you would like to keep."
+			]
+			icon: "minecraft:iron_axe"
+			id: "4E17050100000000"
+			rewards: [
+				{ id: "4E17050100002001", type: "item", item: "minecraft:arrow", count: 16 }
+			]
+			tasks: [
+				{ id: "4E17050100001001", type: "checkmark", title: "We defeated a raider patrol" }
+			]
+			title: "The Neighbours Have Torches"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17050100000000"]
+			description: [
+				"Sooner or later a raid comes to you. Put up walls and light the streets, give everyone a crossbow and a place to stand, and get the villagers indoors."
+				""
+				"Hold out until the last wave breaks. The village will treat you as heroes for a while, and the shops will show it."
+			]
+			icon: "minecraft:crossbow"
+			id: "4E17050200000000"
+			rewards: [
+				{ id: "4E17050200002001", type: "xp", xp: 100 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17050200001001", type: "item", item: "minecraft:crossbow", count: 1L }
+				{ id: "4E17050200001002", type: "item", item: "minecraft:arrow", count: 32L }
+				{ id: "4E17050200001003", type: "checkmark", title: "We won a raid" }
+			]
+			title: "Ring the Alarm"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17050100000000"]
+			description: [
+				"Deep in an old hall stands a suit of armor with an axe as tall as you are. It is the Ferrous Wroughtnaut of Mowzie's Mobs, and it is not empty."
+				""
+				"Your sword does nothing to its front. Wait for the big swing, and when the axe is stuck in the ground, run around and hit it from behind. Patience is the best weapon here."
+			]
+			icon: "minecraft:iron_helmet"
+			id: "4E17050300000000"
+			rewards: [
+				{ id: "4E17050300002001", type: "xp", xp: 100 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17050300001001", type: "checkmark", title: "We beat the Ferrous Wroughtnaut" }
+			]
+			title: "The Knight Who Would Not Move"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17050300000000"]
+			description: [
+				"In the coldest lands a Frostmaw sleeps around a glowing crystal. You may simply look at it and walk away. You will not do that, of course."
+				""
+				"Its breath freezes you where you stand, so spread out and keep moving. Clever hunters have noticed that it gets a lot weaker once somebody has run off with the crystal."
+			]
+			icon: "minecraft:packed_ice"
+			id: "4E17050400000000"
+			rewards: [
+				{ id: "4E17050400002001", type: "xp", xp: 100 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17050400001001", type: "checkmark", title: "We faced a Frostmaw" }
+			]
+			title: "Let Sleeping Giants Lie"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17050300000000"]
+			description: [
+				"Out in the savanna lives a masked tribe that worships the sun, and its chief Umvuthi can call down the light. You can fight them, or you can find out what the chief wants and trade for it."
+				""
+				"If you do fight, deal with the followers first and do not stand still in the open. Nobody wins a staring contest against the sun."
+			]
+			icon: "minecraft:sunflower"
+			id: "4E17050500000000"
+			rewards: [
+				{ id: "4E17050500002001", type: "xp", xp: 100 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17050500001001", type: "checkmark", title: "We met Umvuthi and lived" }
+			]
+			title: "Dancing with the Sun Chief"
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E17050400000000", "4E17050500000000"]
+			description: [
+				"In the snow stand towers that nobody admits to having built. The Night Lich lives in one of them, and it belongs to Bosses of Mass Destruction, a mod that means what its name says."
+				""
+				"It throws magic from far away and calls for help. Bring bows, spells from Vanity, and somebody whose only job is to keep the small ones busy."
+			]
+			icon: "minecraft:soul_lantern"
+			id: "4E17050600000000"
+			rewards: [
+				{ id: "4E17050600002001", type: "xp", xp: 125 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17050600001001", type: "checkmark", title: "We defeated the Night Lich" }
+			]
+			title: "Cold Tower, Colder Host"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17050600000000"]
+			description: [
+				"Far down, where the stone is almost black, there is a cave that is suddenly green. The Void Blossom grows in the middle of it, and it does not like gardeners."
+				""
+				"Watch the ground, because its spikes come from below. It also mends itself with the help of its flowers, so clear those away and do not let the fight drag on."
+			]
+			icon: "minecraft:spore_blossom"
+			id: "4E17050700000000"
+			rewards: [
+				{ id: "4E17050700002001", type: "xp", xp: 125 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17050700001001", type: "checkmark", title: "We cut down the Void Blossom" }
+			]
+			title: "Do Not Pick the Flowers"
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E17050600000000"]
+			description: [
+				"In the Nether there is a giant gauntlet lying in an arena. You will want to touch it. Everybody does. It closes, it flies and it punches."
+				""
+				"Hit it while the hand is open and keep well away when it winds up. Potions of fire resistance are not optional. Gluttony's Nether dishes are not either, if you ask Gluttony."
+			]
+			icon: "minecraft:blaze_powder"
+			id: "4E17050800000000"
+			rewards: [
+				{ id: "4E17050800002001", type: "xp", xp: 125 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17050800001001", type: "checkmark", title: "We beat the Nether Gauntlet" }
+			]
+			title: "A Firm Handshake"
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E17050700000000", "4E17050800000000"]
+			description: [
+				"On an island in the End stands the Obsidilith, a pillar that fights back. It does not move, and it does not have to. Everything around it will move instead."
+				""
+				"Learn the colours of its attacks, because each one asks for a different answer. Then decide as a group when to run in and when to run away."
+			]
+			icon: "minecraft:crying_obsidian"
+			id: "4E17050900000000"
+			rewards: [
+				{ id: "4E17050900002001", type: "xp", xp: 150 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17050900001001", type: "checkmark", title: "We toppled the Obsidilith" }
+			]
+			title: "The Stone That Hates You"
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17050900000000"]
+			description: [
+				"Cataclysm begins where other mods stop. The Netherite Monstrosity waits in its forge deep in the Nether, slow, heavy and made of the metal you have been saving for months."
+				""
+				"Do not stand in front of it and do not stay in one place. Greed will ask for the scraps. Let them carry those home themselves."
+			]
+			icon: "minecraft:netherite_scrap"
+			id: "4E17050A00000000"
+			rewards: [
+				{ id: "4E17050A00002001", type: "xp", xp: 200 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17050A00001001", type: "checkmark", title: "We brought down the Netherite Monstrosity" }
+			]
+			title: "The Thing in the Lava Forge"
+			x: 10.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E17050900000000"]
+			description: [
+				"Ignis fights in a burning arena with a shield and a sword as long as a street. When the flames turn blue, the fight has only just become serious."
+				""
+				"Use short attacks, good timing and more healing than you think is sensible. If your whole group is still standing at the end, you may write a song about it."
+			]
+			icon: "minecraft:fire_charge"
+			id: "4E17050B00000000"
+			rewards: [
+				{ id: "4E17050B00002001", type: "xp", xp: 200 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17050B00001001", type: "checkmark", title: "We put out Ignis" }
+			]
+			title: "Playing with Fire"
+			x: 10.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E17050A00000000", "4E17050B00000000"]
+			description: [
+				"In a ruined citadel in the End, the Ender Guardian still keeps watch over something that everyone else forgot. It is strong, it is fast, and it uses the room against you."
+				""
+				"Bring the best of all three houses. When it falls, hang its trophy where everybody can see it, and tell the story a little better each time."
+			]
+			icon: "minecraft:ender_pearl"
+			id: "4E17050C00000000"
+			rewards: [
+				{ id: "4E17050C00002001", type: "xp", xp: 250 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17050C00001001", type: "checkmark", title: "We defeated the Ender Guardian" }
+			]
+			title: "Last Name on the List"
+			x: 12.0d
+			y: 2.0d
+		}
+	]
+	subtitle: ["Monsters worth telling stories about"]
+	title: "The Hunt"
+}

@@ -1,0 +1,186 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "world_utility"
+	group: "4E21F00000000003"
+	icon: "minecraft:saddle"
+	id: "4E17030000000000"
+	order_index: 0
+	progression_mode: "flexible"
+	quests: [
+		{
+			description: [
+				"Leather, string and a wooden chest make a backpack from Sophisticated Backpacks. Wear it, or put it down and open it like a chest. It keeps everything inside when you pick it up again."
+				""
+				"Pack one for travelling and leave it by the door: food, torches, a spare pickaxe, a bed. Your future self will be very grateful."
+			]
+			icon: "minecraft:leather"
+			id: "4E17030100000000"
+			rewards: [
+				{ id: "4E17030100002001", type: "item", item: "minecraft:string", count: 4 }
+			]
+			tasks: [
+				{ id: "4E17030100001001", type: "checkmark", title: "I have a backpack" }
+			]
+			title: "Your Whole Life in One Bag"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17030100000000"]
+			description: [
+				"However large your backpack is, it is always full. Iron and gold make it bigger from the first day. Diamonds open with Novice, and netherite waits for Master."
+				""
+				"Gather eight diamonds for the next size. If you have none, a miner from Greed will know where to find some, and will know what they cost."
+			]
+			icon: "minecraft:diamond"
+			id: "4E17030200000000"
+			rewards: [
+				{ id: "4E17030200002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17030200001001", type: "item", item: "minecraft:diamond", count: 8L }
+			]
+			title: "We Are Going to Need a Bigger Bag"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17030100000000"]
+			description: [
+				"A backpack has slots for upgrades, and they are where the magic is. One picks things up for you, another sorts by filter, and others let you craft or feed yourself on the road."
+				""
+				"Start with the plain upgrade base and pick what suits your work. A miner and a cook will end up with very different bags."
+			]
+			icon: "minecraft:hopper"
+			id: "4E17030700000000"
+			rewards: [
+				{ id: "4E17030700002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17030700001001", type: "checkmark", title: "My backpack has its first upgrade" }
+			]
+			title: "Pockets inside the Pockets"
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4E17030100000000"]
+			description: [
+				"You do not have to carry four stacks of rotten flesh home. TrashSlot adds a small slot next to your inventory, and what you put there is thrown away."
+				""
+				"The last thing you dropped in stays there until the next one replaces it. So if that was your good pickaxe, stop, breathe, and take it back out."
+			]
+			icon: "minecraft:cactus"
+			id: "4E17030800000000"
+			rewards: [
+				{ id: "4E17030800002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17030800001001", type: "checkmark", title: "I have cleaned out my inventory" }
+			]
+			title: "Gone, but Not Quite Forgotten"
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			description: [
+				"Saddles turn up in old chests and on fishing hooks. Horses turn up in meadows and take some persuading. Once you have both, the world is suddenly half as large."
+				""
+				"Horseman makes riding smoother. Put a lead in the extra slot of your horse, and you can hitch it to a fence with one click while you are still sitting on it."
+			]
+			icon: "minecraft:saddle"
+			id: "4E17030300000000"
+			rewards: [
+				{ id: "4E17030300002001", type: "item", item: "minecraft:lead", count: 1 }
+			]
+			tasks: [
+				{ id: "4E17030300001001", type: "item", item: "minecraft:saddle", count: 1L }
+			]
+			title: "A Horse of Your Own"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17030300000000"]
+			description: [
+				"A path that everybody uses turns into a road as soon as somebody cares about it. Cut through the worst hills, bridge the rivers, and hang lanterns where it gets dark."
+				""
+				"Begin between your house and the altar, because you will all walk it many times. Hitching posts and a bench on the way are not necessary. Build them anyway."
+			]
+			icon: "minecraft:lantern"
+			id: "4E17030900000000"
+			rewards: [
+				{ id: "4E17030900002001", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ id: "4E17030900001001", type: "item", item: "minecraft:lantern", count: 16L }
+				{ id: "4E17030900001002", type: "checkmark", title: "We built a road that others use" }
+			]
+			title: "All Roads Lead to the Altar"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17030900000000"]
+			description: [
+				"One atlas is useful. Five atlases that know the same things are a small empire. Set up a cartography table in a public place and share copies of your maps."
+				""
+				"Mark the villages, the ruins and the spots where somebody already died. Scouts will tell you that this is their job, and they will be glad of the help."
+			]
+			icon: "minecraft:cartography_table"
+			id: "4E17030A00000000"
+			rewards: [
+				{ id: "4E17030A00002001", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ id: "4E17030A00001001", type: "item", item: "minecraft:cartography_table", count: 1L }
+				{ id: "4E17030A00001002", type: "item", item: "minecraft:paper", count: 16L }
+				{ id: "4E17030A00001003", type: "checkmark", title: "We share our maps with another group" }
+			]
+			title: "The Cartographers' Society"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			description: [
+				"Right-click a ripe crop. The harvest lands at your feet and the plant starts again from the beginning. You do not break anything, and you do not replant anything."
+				""
+				"RightClickHarvest works on fields of any size, so a whole farm takes as long as a walk through it. Bring home some carrots, and then walk through it again."
+			]
+			icon: "minecraft:wheat_seeds"
+			id: "4E17030400000000"
+			rewards: [
+				{ id: "4E17030400002001", type: "item", item: "minecraft:bone_meal", count: 8 }
+			]
+			tasks: [
+				{ id: "4E17030400001001", type: "item", item: "minecraft:carrot", count: 8L }
+			]
+			title: "Farming for the Impatient"
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			description: [
+				"A stonecutter used to be for stone. MasterCutter did not read that part of the manual. It cuts wood as well, and it can turn many finished blocks back into what they were made of."
+				""
+				"It wastes less than a crafting table and it has no recipes to remember. Put one wherever you build, and go through the whole list once."
+			]
+			icon: "minecraft:stonecutter"
+			id: "4E17030500000000"
+			rewards: [
+				{ id: "4E17030500002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17030500001001", type: "item", item: "minecraft:stonecutter", count: 1L }
+			]
+			title: "Measure Once, Cut Everything"
+			x: 4.0d
+			y: 4.0d
+		}
+	]
+	subtitle: ["Travel further, carry more, tidy up"]
+	title: "Packs, Saddles \\& Roads"
+}

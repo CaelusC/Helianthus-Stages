@@ -2,32 +2,36 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: "circle"
 	filename: "vanity"
-	group: ""
+	group: "4E21F00000000001"
 	icon: "minecraft:pink_dye"
 	id: "4E18030000000000"
-	order_index: 5
+	order_index: 2
 	progression_mode: "linear"
 	quests: [
 		{
-			description: ["This questline belongs to House Vanity. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			description: [
+				"Vanity goes first. You are the magicians who bend the rules, the scouts who draw the map, and the guardians who stand between the others and whatever lives out there. And you look wonderful doing it."
+				""
+				"Be honest about the rest, though. Your armor comes from Greed's forges and your hearts come from Gluttony's kitchens. In return you take them safely to places where they would never get alone."
+				""
+				"Join the FTB Team of House Vanity and this page opens by itself. Nobody has to add you by hand."
+			]
 			icon: "minecraft:pink_dye"
 			id: "4E18030100000000"
 			tags: ["house_vanity_gate"]
 			tasks: [
 				{ id: "4E18030100001001", type: "gamestage", stage: "house_vanity_member", title: "Be a member of House Vanity" }
 			]
-			title: "House Vanity"
+			title: "Look at Us"
 			x: -2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030100000000"]
 			description: [
-				"&6What to do:&r Build a small study with bookshelves and a lectern."
+				"All magic starts with somebody who stayed up too late with a book. Build a small study with a few shelves and a lectern, somewhere quiet."
 				""
-				"&6Why it matters:&r Vanity begins with books. The shelves are also the start of your enchanting room."
-				""
-				"&6Co-op tip:&r Ask Gluttony for spare leather and sugar cane. They have animals and fields anyway."
+				"The shelves are an investment. One day they will stand around an enchanting table, and you will be glad of every one."
 			]
 			icon: "minecraft:bookshelf"
 			id: "4E18030200000000"
@@ -35,18 +39,16 @@
 				{ id: "4E18030200001001", type: "item", item: "minecraft:bookshelf", count: 3L }
 				{ id: "4E18030200001002", type: "item", item: "minecraft:lectern", count: 1L }
 			]
-			title: "The Scholar's Corner"
+			title: "Reading by Candlelight"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030200000000"]
 			description: [
-				"&6What to do:&r Craft a shield, an iron sword and an iron chestplate."
+				"You have no spells yet, so your best magic is a shield, raised just before the blow lands. Add a sword and an iron chestplate, and you can call yourself a guardian with a straight face."
 				""
-				"&6Why it matters:&r Magic needs time to grow. Until then, a raised shield is your best spell."
-				""
-				"&6Co-op tip:&r Practise with a friend and learn when to block and when to step back."
+				"If the smiths of Greed offer to make them for you, accept. They enjoy it, and you have a world to explore."
 			]
 			icon: "minecraft:shield"
 			id: "4E18030300000000"
@@ -55,18 +57,34 @@
 				{ id: "4E18030300001002", type: "item", item: "minecraft:iron_sword", count: 1L }
 				{ id: "4E18030300001003", type: "item", item: "minecraft:iron_chestplate", count: 1L }
 			]
-			title: "Dressed for Battle"
+			title: "Well Dressed for Trouble"
 			x: 2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030300000000"]
 			description: [
-				"&6What to do:&r Decorate your hall with paintings, a pot and lanterns, then claim the reward. It reports Vanity as ready for Novice."
+				"Past the last torch nobody knows anything. That is your job. Take a compass and a bow, walk until the land changes, and come back with news."
 				""
-				"&6Why it matters:&r The ceremony needs all three houses. After it you can open your first spellbook."
+				"Look for villages, ruins, strange towers and safe places to sleep, and mark them in your atlas. The miners want caves and the cooks want wild crops. Whoever knows the way is always welcome."
+			]
+			icon: "minecraft:compass"
+			id: "4E18031A00000000"
+			tasks: [
+				{ id: "4E18031A00001001", type: "item", item: "minecraft:compass", count: 1L }
+				{ id: "4E18031A00001002", type: "item", item: "minecraft:bow", count: 1L }
+				{ id: "4E18031A00001003", type: "checkmark", title: "I have shared a discovery with another house" }
+			]
+			title: "Someone Has to Go First"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18031A00000000"]
+			description: [
+				"Other houses build storerooms. You build an entrance. Hang some paintings, put a decorated pot where people will notice it, and light everything well."
 				""
-				"&6Co-op tip:&r Only members of the Vanity party can claim the reward, so ask a house mate if you are not in it yet."
+				"Claim the reward to report Vanity as ready for Novice, the tier of your first spellbook. The ceremony needs all three houses, so this is a good moment to invite them in and be admired."
 			]
 			icon: "minecraft:painting"
 			id: "4E18030400000000"
@@ -78,18 +96,16 @@
 				{ id: "4E18030400001002", type: "item", item: "minecraft:decorated_pot", count: 1L }
 				{ id: "4E18030400001003", type: "item", item: "minecraft:lantern", count: 4L }
 			]
-			title: "Opening Act"
-			x: 4.0d
+			title: "A Hall Worth Entering"
+			x: 6.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030400000000"]
 			description: [
-				"&6What to do:&r Craft a novice spellbook from Ars Nouveau and put your first spell together."
+				"Your first spellbook from Ars Nouveau is small, and it already lets you write your own spells. Choose a form, such as a projectile or a touch, and add an effect, such as harm or light."
 				""
-				"&6Why it matters:&r A spell has a form, such as a projectile, and an effect, such as damage or light. You decide how they combine."
-				""
-				"&6Co-op tip:&r Show each other your spells. Small changes often make a big difference."
+				"Try it on a tree first. Then try it on a zombie. Trying it on a housemate is how most duels begin."
 			]
 			icon: "ars_nouveau:novice_spell_book"
 			id: "4E18030500000000"
@@ -97,18 +113,16 @@
 			tasks: [
 				{ id: "4E18030500001001", type: "item", item: "ars_nouveau:novice_spell_book", count: 1L }
 			]
-			title: "The First Spellbook"
+			title: "Chapter One: Do Not Point at Friends"
 			x: 0.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030500000000"]
 			description: [
-				"&6What to do:&r Place an agronomic sourcelink near growing crops, with source jars next to it."
+				"Every spell machine drinks Source, and Source comes from living things. An agronomic sourcelink beside growing plants collects it and fills the jars you put next to it."
 				""
-				"&6Why it matters:&r Source is the energy behind every machine and ritual. Growing plants produce it for free."
-				""
-				"&6Co-op tip:&r Place the sourcelink at Gluttony's fields. Their harvest then powers your magic."
+				"Gluttony has the biggest fields in the world. Ask nicely, and you may be allowed to put a sourcelink at the edge of one. Their wheat grows either way."
 			]
 			icon: "ars_nouveau:source_jar"
 			id: "4E18030600000000"
@@ -117,18 +131,16 @@
 				{ id: "4E18030600001001", type: "item", item: "ars_nouveau:source_jar", count: 2L }
 				{ id: "4E18030600001002", type: "item", item: "ars_nouveau:agronomic_sourcelink", count: 1L }
 			]
-			title: "Source"
+			title: "Magic Grows on Trees"
 			x: 2.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030600000000"]
 			description: [
-				"&6What to do:&r Build an imbuement chamber and turn amethyst or lapis into source gems."
+				"Lay amethyst or lapis in an imbuement chamber, let the Source soak in, and it wakes up as a source gem. Almost everything in Ars Nouveau asks for these, so let the chamber run day and night."
 				""
-				"&6Why it matters:&r Source gems are part of almost every recipe in Ars Nouveau."
-				""
-				"&6Co-op tip:&r Greed finds amethyst and lapis while mining. Trade them a few light spells for it."
+				"Greed digs up more lapis than it knows what to do with. Offer them an escort to a deep cave and you will both do well out of it."
 			]
 			icon: "ars_nouveau:imbuement_chamber"
 			id: "4E18030700000000"
@@ -137,18 +149,16 @@
 				{ id: "4E18030700001001", type: "item", item: "ars_nouveau:imbuement_chamber", count: 1L }
 				{ id: "4E18030700001002", type: "item", item: "ars_nouveau:source_gem", count: 16L }
 			]
-			title: "Imbuement"
+			title: "Gems with an Opinion"
 			x: 4.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030700000000"]
 			description: [
-				"&6What to do:&r Build a scribe's table and learn a new glyph with it."
+				"At the scribe's table you learn new glyphs, and each one is another word for your spells. They cost materials and experience, so decide what kind of magician you want to be."
 				""
-				"&6Why it matters:&r Each glyph adds a new building block to your spells. Glyphs cost experience, so choose with care."
-				""
-				"&6Co-op tip:&r Let every mage learn different glyphs first. Together you can solve more problems."
+				"Scouts like to jump and glide, guardians like to shield and heal. Plan it together, so that your house covers everything and nobody learns the same trick twice."
 			]
 			icon: "ars_nouveau:scribes_table"
 			id: "4E18030800000000"
@@ -156,18 +166,33 @@
 			tasks: [
 				{ id: "4E18030800001001", type: "item", item: "ars_nouveau:scribes_table", count: 1L }
 			]
-			title: "Ink and Glyphs"
+			title: "Handwriting Matters"
 			x: 6.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030800000000"]
 			description: [
-				"&6What to do:&r Build a room with fifteen bookshelves and leave space for an enchanting table and an anvil."
+				"Experience is the currency of magic, and monsters are full of it. Build a dark room, let water push whatever appears there down a long drop, and wait at the bottom with a sword."
 				""
-				"&6Why it matters:&r Both open with Apprentice. The table then gives your gear its magic, and Easy Anvils makes repairs and names cheaper."
+				"You get string, bones, gunpowder and a steady stream of levels. Keep the door shut and the room well away from Gluttony's cows."
+			]
+			icon: "minecraft:rotten_flesh"
+			id: "4E18031B00000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18031B00001001", type: "checkmark", title: "Our mob farm is running" }
+			]
+			title: "A Trap for Things That Bite"
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18031B00000000"]
+			description: [
+				"An enchanting table wants to be surrounded by knowledge, and fifteen shelves is where ordinary knowledge ends. Build the room now and leave a space in the middle. The table and the anvil open with Apprentice."
 				""
-				"&6Co-op tip:&r Save lapis and experience now, so that the whole house can enchant on the first evening."
+				"It takes a lot of leather. If you know someone who keeps cows, and you do, now is the time to compliment their cooking."
 			]
 			icon: "minecraft:bookshelf"
 			id: "4E18030900000000"
@@ -176,18 +201,16 @@
 				{ id: "4E18030900001001", type: "item", item: "minecraft:bookshelf", count: 15L }
 				{ id: "4E18030900001002", type: "checkmark", title: "Our enchanting room is ready" }
 			]
-			title: "Preparing to Enchant"
-			x: 8.0d
+			title: "Fifteen Shelves of Patience"
+			x: 10.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030900000000"]
 			description: [
-				"&6What to do:&r Set up armor stands and flower pots in your hall, then claim the reward. It reports Vanity as ready for Apprentice."
+				"Armor stands and flower pots are the trade of House Vanity. If another house wants to show off its treasures, it has to come to you first, and that is exactly how it should be."
 				""
-				"&6Why it matters:&r Displays are the trade of House Vanity. Once all houses are ready or present, the next ceremony opens the Nether."
-				""
-				"&6Co-op tip:&r Offer to furnish the halls of the other houses. Beauty is a service too."
+				"Arrange your hall and claim the reward. Vanity is then reported as ready for Apprentice, and after the ceremony somebody has to be the first through the Nether portal. It will be you."
 			]
 			icon: "minecraft:armor_stand"
 			id: "4E18030A00000000"
@@ -199,18 +222,16 @@
 				{ id: "4E18030A00001001", type: "item", item: "minecraft:armor_stand", count: 2L }
 				{ id: "4E18030A00001002", type: "item", item: "minecraft:flower_pot", count: 4L }
 			]
-			title: "On Display"
-			x: 10.0d
+			title: "Please Do Touch the Exhibits"
+			x: 12.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["4E18030A00000000"]
 			description: [
-				"&6What to do:&r Upgrade to the apprentice spellbook and learn a glyph of the second tier."
+				"The apprentice book holds more mana and accepts glyphs that the first one refused. Your spells stop being tricks and start being solutions."
 				""
-				"&6Why it matters:&r The new book has more mana and allows stronger glyphs."
-				""
-				"&6Co-op tip:&r Plan one spell for fighting and one for travel, then compare them with your house."
+				"Write one spell for fighting, one for travelling and one for getting out of trouble. The last one matters most when other people are following you."
 			]
 			icon: "ars_nouveau:apprentice_spell_book"
 			id: "4E18030B00000000"
@@ -218,18 +239,16 @@
 			tasks: [
 				{ id: "4E18030B00001001", type: "item", item: "ars_nouveau:apprentice_spell_book", count: 1L }
 			]
-			title: "Apprentice Glyphs"
+			title: "Bigger Book, Bigger Problems"
 			x: 0.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18030B00000000"]
 			description: [
-				"&6What to do:&r Place the enchanting table between your bookshelves and put an anvil next to it."
+				"The table finally goes where you left room for it, and the anvil stands beside it. Apotheosis has rewritten the rules of enchanting, and the old limits are only where it begins."
 				""
-				"&6Why it matters:&r Apotheosis raises the limits of enchanting. Better shelves later allow much higher levels."
-				""
-				"&6Co-op tip:&r Enchant a pickaxe for Greed and ask for diamonds in return."
+				"Enchant your own gear first. Then put up a sign, because every miner in Greed is about to remember that you are friends."
 			]
 			icon: "minecraft:enchanting_table"
 			id: "4E18030C00000000"
@@ -238,54 +257,87 @@
 				{ id: "4E18030C00001001", type: "item", item: "minecraft:enchanting_table", count: 1L }
 				{ id: "4E18030C00001002", type: "item", item: "minecraft:anvil", count: 1L }
 			]
-			title: "The Enchanting Room"
+			title: "The Empty Space in the Middle"
 			x: 2.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18030C00000000"]
 			description: [
-				"&6What to do:&r Search chests in ruins for a relic, and study it at a researching table."
+				"Put an arcane core on the floor, the enchanting apparatus on top, and pedestals in a ring around it. Lay the ingredients on the pedestals, the item in the middle, and step back while the room begins to hum."
 				""
-				"&6Why it matters:&r Relics gain levels when you use their powers, so an early one grows with you."
-				""
-				"&6Co-op tip:&r Give each relic to the player whose style fits it. Do not keep them all in one chest."
+				"This is how magical armor, charms and the better tools of Ars Nouveau are made. Keep a few full source jars close by, because it is always thirsty."
 			]
+			icon: "ars_nouveau:enchanting_apparatus"
+			id: "4E18031C00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18031C00001001", type: "item", item: "ars_nouveau:arcane_core", count: 1L }
+				{ id: "4E18031C00001002", type: "item", item: "ars_nouveau:enchanting_apparatus", count: 1L }
+				{ id: "4E18031C00001003", type: "item", item: "ars_nouveau:arcane_pedestal", count: 8L }
+			]
+			title: "Eight Pedestals and a Hum"
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18031C00000000"]
+			description: [
+				"Relics are old, strange and much more interesting than a normal ring. They wait in the chests of ruins, and a researching table helps you to understand what they can do."
+				""
+				"A relic gains levels when you use its power, so an early one grows up with you. If a miner finds one and thinks that it is junk, try to keep a straight face."
+			]
+			icon: "minecraft:chest"
 			id: "4E18030D00000000"
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18030D00001001", type: "checkmark", title: "We have found our first relic" }
 			]
-			title: "First Relics"
-			x: 4.0d
+			title: "Finders, Keepers, Wearers"
+			x: 6.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18030D00000000"]
 			description: [
-				"&6What to do:&r Find a boss from Mowzie's Mobs, such as the Ferrous Wroughtnaut, and beat it."
+				"Greed needs cobalt from the Nether. Gluttony needs whatever grows there. Neither of them should go alone, so sell them the one thing that only you have: a safe way there and back."
 				""
-				"&6Why it matters:&r Each of these bosses has one clear weakness. Learning to read them prepares you for the later ones."
-				""
-				"&6Co-op tip:&r Watch its attacks for a minute before you strike. One player can hold its attention."
+				"Walk ahead, clear the path and bring warp scrolls. A scroll remembers a place, and a charged one is the quickest way home when things go wrong. Agree on the price before you leave, and take it in armor and dinner."
 			]
+			icon: "ars_nouveau:warp_scroll"
+			id: "4E18031D00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18031D00001001", type: "item", item: "ars_nouveau:warp_scroll", count: 2L }
+				{ id: "4E18031D00001002", type: "checkmark", title: "We escorted another house and everyone came home" }
+			]
+			title: "Your Bodyguard Has Arrived"
+			x: 8.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18031D00000000"]
+			description: [
+				"That big suit of armor in the underground hall is not a decoration. Mowzie's Mobs fills the world with creatures that have a style of their own. The Ferrous Wroughtnaut, for example, can only be hurt from behind, and only after its axe has come down."
+				""
+				"Watch first, then strike. Every boss teaches you to read the next one. Eat three good meals from Gluttony before you wake anything up."
+			]
+			icon: "minecraft:iron_axe"
 			id: "4E18030E00000000"
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18030E00001001", type: "checkmark", title: "We have beaten a boss from Mowzie's Mobs" }
 			]
-			title: "Mowzie's Challenge"
-			x: 6.0d
+			title: "It Is Only Sleeping"
+			x: 10.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18030E00000000"]
 			description: [
-				"&6What to do:&r Craft two hellshelves for your enchanting room and set up a brewing stand, then claim the reward. It reports Vanity as ready for Master."
+				"Fifteen plain shelves were the limit. Hellshelves, made by Apotheosis with a little help from the Nether, go well past it. They feel warm when you touch them."
 				""
-				"&6Why it matters:&r Hellshelves come from Apotheosis and raise your enchanting power beyond fifteen normal bookshelves. Potions prepare you for the bosses ahead."
-				""
-				"&6Co-op tip:&r Ask the other houses for blaze rods and nether wart. In return, enchant their tools."
+				"Add a brewing stand for the fights ahead and claim the reward, which reports Vanity as ready for Master. Gem dust and the finer tables of Apotheosis are waiting on the other side."
 			]
 			icon: "apotheosis:hellshelf"
 			id: "4E18030F00000000"
@@ -297,18 +349,16 @@
 				{ id: "4E18030F00001001", type: "item", item: "apotheosis:hellshelf", count: 2L }
 				{ id: "4E18030F00001002", type: "item", item: "minecraft:brewing_stand", count: 1L }
 			]
-			title: "Shelves of the Nether"
-			x: 8.0d
+			title: "Shelves with a Temper"
+			x: 12.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["4E18030F00000000"]
 			description: [
-				"&6What to do:&r Build a gem cutting table and crush spare gems into dust."
+				"Monsters drop gems now, and gems belong in the sockets of your gear. Crush the ones you do not want into dust. At the cutting table, two equal gems and some of that dust become a better one."
 				""
-				"&6Why it matters:&r Gems go into the sockets of your gear. Two equal gems and some dust make a better one."
-				""
-				"&6Co-op tip:&r Trade gems inside the house until everyone has a pair that fits."
+				"Sort them by who needs them. A gem that means nothing to a magician may be just what Greed's best miner has been looking for."
 			]
 			icon: "apotheosis:gem_cutting_table"
 			id: "4E18031000000000"
@@ -317,18 +367,16 @@
 				{ id: "4E18031000001001", type: "item", item: "apotheosis:gem_cutting_table", count: 1L }
 				{ id: "4E18031000001002", type: "item", item: "apotheosis:gem_dust", count: 16L }
 			]
-			title: "Cut and Polished"
+			title: "All That Glitters Goes in a Socket"
 			x: 0.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18031000000000"]
 			description: [
-				"&6What to do:&r Build the full reforging table and use epic materials to reforge a weapon or a piece of armor."
+				"Affixes turn a sword into a sword with a long name and a longer list of powers. At the reforging table you spend rare materials and take your chances, and the table does not care about your feelings."
 				""
-				"&6Why it matters:&r Affixes are strong extra powers. This server limits how high they go, so several good pieces are better than one perfect piece."
-				""
-				"&6Co-op tip:&r Reforge for the front line first. Their survival helps everybody."
+				"This server sets a limit on how strong they get. Several good pieces beat one perfect piece, so dress the whole team and not only yourself. Yes, that is hard for this house."
 			]
 			icon: "apotheosis:reforging_table"
 			id: "4E18031100000000"
@@ -337,59 +385,53 @@
 				{ id: "4E18031100001001", type: "item", item: "apotheosis:reforging_table", count: 1L }
 				{ id: "4E18031100001002", type: "item", item: "apotheosis:epic_material", count: 4L }
 			]
-			title: "Affixes"
+			title: "Of the Something, Something"
 			x: 2.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18031100000000"]
 			description: [
-				"&6What to do:&r Set up a ritual brazier, and an enchanting apparatus with eight pedestals around it."
+				"So far your magic has changed things you could touch. A ritual changes the place itself. Put a tablet in the brazier, feed it Source, and it can call animals, move the sun or bring down the rain."
 				""
-				"&6Why it matters:&r The apparatus makes magic armor and gear, and the brazier runs rituals that change the land around you."
-				""
-				"&6Co-op tip:&r Agree on a safe place first. Some rituals affect everyone who stands near."
+				"Tell the neighbours before you try the weather. Farmers have strong opinions about it."
 			]
 			icon: "ars_nouveau:ritual_brazier"
 			id: "4E18031200000000"
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18031200001001", type: "item", item: "ars_nouveau:ritual_brazier", count: 1L }
-				{ id: "4E18031200001002", type: "item", item: "ars_nouveau:enchanting_apparatus", count: 1L }
-				{ id: "4E18031200001003", type: "item", item: "ars_nouveau:arcane_pedestal", count: 8L }
+				{ id: "4E18031200001002", type: "checkmark", title: "We have completed our first ritual" }
 			]
-			title: "Master Rituals"
+			title: "Dancing around the Brazier"
 			x: 4.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18031200000000"]
 			description: [
-				"&6What to do:&r Practise combos and dodges, then fight a fair duel against another player."
+				"Better Combat gives each weapon its own swing and reach, and Apothic Combat builds on top of that. Hitting hard is no longer enough. You have to hit at the right moment."
 				""
-				"&6Why it matters:&r Better Combat gives every weapon its own swing and reach, and Apothic Combat adds to it. Timing now matters more than damage."
-				""
-				"&6Co-op tip:&r Agree on the rules and keep your items safe. The loser chooses the next arena."
+				"Find a worthy opponent, agree on the rules and bow to each other. Lose a few times on purpose, if that is what you want to call it."
 			]
+			icon: "minecraft:iron_sword"
 			id: "4E18031300000000"
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18031300001001", type: "checkmark", title: "I have won a fair duel against another player" }
 			]
-			title: "The Duelist"
+			title: "Pistols at Dawn, without Pistols"
 			x: 6.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18031300000000"]
 			description: [
-				"&6What to do:&r Upgrade a diamond sword to netherite, then claim the reward. It reports Vanity as ready for Grandmaster."
+				"A netherite sword can carry your best enchantments, your finest gems and an affix or two. The metal is Greed's pride, so ask for it properly. The edge is yours."
 				""
-				"&6Why it matters:&r A sword like this can carry your best enchantments, affixes and gems. The next ceremony opens the End."
-				""
-				"&6Co-op tip:&r Greed has the netherite and you have the magic. Make a deal that suits both."
+				"Show it around, then claim the reward. It reports Vanity as ready for Grandmaster, and the next ceremony opens the End. You know who goes first."
 			]
-			icon: "minecraft:smithing_table"
+			icon: "minecraft:netherite_sword"
 			id: "4E18031400000000"
 			rewards: [
 				{ id: "4E18031400002001", type: "command", title: "Report Vanity as ready", command: "/helianthus gate ready \"vanity\" grandmaster_tier", elevate_perms: true, team_reward: true }
@@ -399,18 +441,16 @@
 				{ id: "4E18031400001001", type: "item", item: "minecraft:smithing_table", count: 1L }
 				{ id: "4E18031400001002", type: "item", item: "minecraft:netherite_sword", count: 1L }
 			]
-			title: "The Finest Blade"
+			title: "The Prettiest Way to Win"
 			x: 8.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["4E18031400000000"]
 			description: [
-				"&6What to do:&r Craft the archmage spellbook and learn a glyph of the third tier."
+				"This is the last book. Every glyph opens for it, and the mana behind it is deep enough to fight a war. You have come a long way from scorching trees."
 				""
-				"&6Why it matters:&r The last book opens every glyph and gives you the largest mana pool."
-				""
-				"&6Co-op tip:&r Teach the younger mages. A house with five good casters is stronger than one with a single archmage."
+				"Learn a glyph of the third tier and build a spell around it that makes the other houses stop and stare."
 			]
 			icon: "ars_nouveau:archmage_spell_book"
 			id: "4E18031500000000"
@@ -418,18 +458,16 @@
 			tasks: [
 				{ id: "4E18031500001001", type: "item", item: "ars_nouveau:archmage_spell_book", count: 1L }
 			]
-			title: "The Archmage"
+			title: "There Is No Chapter Four"
 			x: 0.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18031500000000"]
 			description: [
-				"&6What to do:&r Prepare the tablets for the rituals of flight and gravity."
+				"With the ritual of flight your base becomes a place where walking is optional. With the ritual of gravity, the sky closes for everybody you have not invited."
 				""
-				"&6Why it matters:&r Flight around your base saves hours of building, and gravity keeps flying enemies on the ground."
-				""
-				"&6Co-op tip:&r Offer a flight ritual to the builders of the other houses."
+				"Use the first for building and the second for defence. Mix them up once, and you will never do it again."
 			]
 			icon: "ars_nouveau:ritual_flight"
 			id: "4E18031600000000"
@@ -438,54 +476,50 @@
 				{ id: "4E18031600001001", type: "item", item: "ars_nouveau:ritual_flight", count: 1L }
 				{ id: "4E18031600001002", type: "item", item: "ars_nouveau:ritual_gravity", count: 1L }
 			]
-			title: "Endgame Rituals"
+			title: "Gravity Is a Suggestion"
 			x: 2.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18031600000000"]
 			description: [
-				"&6What to do:&r Fill every relic slot that you can and raise the levels of your relics."
+				"You have worn relics for a long time now, and they know you. Fill every slot you can with pieces that help each other, and raise their levels until they shine."
 				""
-				"&6Why it matters:&r Relics that work together are stronger than the best single one. Now is the time to choose your set."
-				""
-				"&6Co-op tip:&r Swap relics with your house until each player has a clear role."
+				"A set that fits together beats the single strongest relic. Any stylist could have told you that."
 			]
+			icon: "minecraft:nether_star"
 			id: "4E18031700000000"
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18031700001001", type: "checkmark", title: "I wear a full set of relics at a high level" }
 			]
-			title: "The Full Collection"
+			title: "Dressed to Kill Everything"
 			x: 4.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18031700000000"]
 			description: [
-				"&6What to do:&r Find a boss from Cataclysm with a strong team and beat it."
+				"Cataclysm keeps its monsters in burning arenas, drowned temples and broken citadels. These are the hardest fights of the season, and the other houses are watching you."
 				""
-				"&6Why it matters:&r These are the hardest fights of the season, and their drops are the best gear."
-				""
-				"&6Co-op tip:&r Bring meals from Gluttony and supplies from Greed. Nobody wins this alone."
+				"Take Greed's best plate and Gluttony's best meals, give everyone a role and go in together. Running away is allowed. It counts as scouting."
 			]
+			icon: "minecraft:wither_skeleton_skull"
 			id: "4E18031800000000"
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18031800001001", type: "checkmark", title: "We have beaten a boss from Cataclysm" }
 			]
-			title: "Cataclysm"
+			title: "The Big Ones"
 			x: 6.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["4E18031800000000"]
 			description: [
-				"&6What to do:&r Gather end crystals and infused breath, then plan the last dragon fight with all three houses."
+				"In True Ending the dragon no longer flies in circles and waits to be shot. It has new attacks, new phases and a very bad temper. So you prepare: crystals, infused breath, and a plan that everybody has heard."
 				""
-				"&6Why it matters:&r True Ending makes the dragon far more dangerous. This is the end of Vanity's questline and the last stage of the season."
-				""
-				"&6Co-op tip:&r Decide who heals, who breaks the crystals and who lands the final blow. Then make it look good."
+				"Call the three houses together. Greed brings the steel, Gluttony brings the feast, and Vanity walks through the door first. It always has."
 			]
 			icon: "minecraft:end_crystal"
 			id: "4E18031900000000"
@@ -495,11 +529,11 @@
 				{ id: "4E18031900001002", type: "item", item: "apotheosis:infused_breath", count: 3L }
 				{ id: "4E18031900001003", type: "checkmark", title: "We are ready for the last dragon" }
 			]
-			title: "The True Ending"
+			title: "After You, Dragon"
 			x: 8.0d
 			y: 8.0d
 		}
 	]
-	subtitle: ["Magic, combat and relics, for members of House Vanity"]
+	subtitle: ["Magicians, Scouts \\& Guardians"]
 	title: "House of Vanity"
 }
