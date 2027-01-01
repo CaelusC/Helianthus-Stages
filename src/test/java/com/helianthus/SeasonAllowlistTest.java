@@ -59,6 +59,16 @@ class SeasonAllowlistTest
             Map.entry("minecraft:gold_ingot", "forge:ingots/gold"),
             Map.entry("minecraft:netherite_ingot", "forge:ingots/netherite"));
 
+    // The groups of the quest book from top to bottom, with their chapters in order. The first one holds the houses
+    private static final Map<String, List<String>> GROUPS = new LinkedHashMap<>();
+
+    static
+    {
+        GROUPS.put("Your House", List.of("greed", "gluttony", "vanity"));
+        GROUPS.put("Main Progression", List.of("shared_foundations", "shared_frontier"));
+        GROUPS.put("World \\& Utility", List.of("world_utility", "towns_and_kin", "the_hunt", "hearth_and_craft"));
+    }
+
     private JsonObject allowlist;
     private final Map<String, JsonObject> tiers = new LinkedHashMap<>();
 
@@ -148,13 +158,13 @@ class SeasonAllowlistTest
     @Test
     void nothingRefersToWhatThePackLacks() throws IOException
     {
-        for (String file : List.of("helianthus_allowlist.json", "ftbquests/quests/data.snbt"))
+        for (String file : List.of("helianthus_allowlist.json", "ftbquests/quests/data.snbt", "ftbquests/quests/chapter_groups.snbt"))
             assertFalse(Files.readString(SEASON.resolve(file)).matches("(?s).*(vintageimprovements|soul_devourer|stellar_catalyst|infused_endshelf).*"), file);
         assertTrue(strings(tiers.get("master_tier"), "mods").contains("vintage"));
         try (Stream<Path> files = Files.list(CHAPTERS))
         {
             for (Path file : files.toList())
-                assertFalse(Files.readString(file).matches("(?s).*(vintageimprovements|Serene Seasons|Easy Magic).*"), file.toString());
+                assertFalse(Files.readString(file).matches("(?s).*(vintageimprovements|soul_devourer|stellar_catalyst|infused_endshelf|Serene Seasons|Easy Magic).*"), file.toString());
         }
         assertEquals("Helianthus Season 1", SNBT.read(SEASON.resolve("ftbquests/quests/data.snbt")).getString("title"));
     }
@@ -181,6 +191,56 @@ class SeasonAllowlistTest
                 assertTrue(tier >= 0, deal.id() + " names an unknown stage");
                 Stream.of(deal.gain(), deal.cost(), deal.hiddenCost()).flatMap(List::stream).filter(effect -> effect.item() != null)
                         .forEach(effect -> assertTrue(opensWith(effect.item()) <= tier, god.id() + "/" + deal.id() + ": " + effect.item()));
+            }
+    }
+
+    @Test
+    void chaptersSitInTheirGroupsInOrder() throws IOException
+    {
+        CompoundTag file = SNBT.read(SEASON.resolve("ftbquests/quests/chapter_groups.snbt"));
+        assertNotNull(file);
+        List<CompoundTag> groups = file.getList("chapter_groups", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
+        assertEquals(List.copyOf(GROUPS.keySet()), groups.stream().map(group -> group.getString("title")).toList());
+        assertEquals(groups.size(), groups.stream().map(group -> group.getString("id")).distinct().count());
+        Set<String> expected = new HashSet<>();
+        for (CompoundTag group : groups)
+        {
+            List<String> names = GROUPS.get(group.getString("title"));
+            expected.addAll(names);
+            for (int i = 0; i < names.size(); i++)
+            {
+                CompoundTag chapter = SNBT.read(CHAPTERS.resolve(names.get(i) + ".snbt"));
+                assertNotNull(chapter, names.get(i));
+                assertEquals(group.getString("id"), chapter.getString("group"), names.get(i));
+                assertEquals(i, chapter.getInt("order_index"), names.get(i));
+            }
+        }
+        try (Stream<Path> files = Files.list(CHAPTERS))
+        {
+            assertEquals(expected, Set.copyOf(files.map(path -> path.getFileName().toString().replace(".snbt", "")).toList()));
+        }
+    }
+
+    // FTB Quests shows an error instead of the text when an & is neither escaped nor a color code
+    @Test
+    void everyQuestTellsItsOwnStory() throws IOException
+    {
+        Set<String> titles = new HashSet<>();
+        for (List<String> names : GROUPS.values())
+            for (String name : names)
+            {
+                CompoundTag chapter = SNBT.read(CHAPTERS.resolve(name + ".snbt"));
+                assertNotNull(chapter, name);
+                for (CompoundTag quest : quests(chapter))
+                {
+                    String title = quest.getString("title");
+                    assertTrue(!title.isBlank() && titles.add(title), name + ": '" + title + "' is missing or used twice");
+                    List<String> lines = quest.getList("description", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
+                    assertTrue(lines.stream().filter(line -> !line.isBlank()).count() >= 2, title + " needs at least two paragraphs");
+                    String text = title + " " + String.join(" ", lines);
+                    assertFalse(text.matches(".*(What to do:|Why it matters:|Co-op tip:|/god speak|/tag ).*"), title);
+                    assertFalse(text.replace("\\&", "").contains("&"), title + " has an unescaped &");
+                }
             }
     }
 
@@ -217,11 +277,8 @@ class SeasonAllowlistTest
     }
 
     @Test
-    void sharedQuestsExplainThemselvesAndLeaveHousesAlone() throws IOException
+    void sharedQuestsLeaveHousesAlone() throws IOException
     {
-        for (CompoundTag quest : sharedQuests().values())
-            for (String part : List.of("What to do:", "Why it matters:", "Co-op tip:"))
-                assertTrue(quest.getList("description", Tag.TAG_STRING).stream().anyMatch(line -> line.getAsString().contains(part)), quest.getString("title") + ": " + part);
         for (Path file : chapters())
         {
             String text = Files.readString(file);
@@ -278,8 +335,6 @@ class SeasonAllowlistTest
                 int tier = tier(quest);
                 assertEquals(quests.get(i - 1).getString("id"), quest.getList("dependencies", Tag.TAG_STRING).getString(0), title);
                 assertTrue(i == 1 ? tier == 0 : tier - tier(quests.get(i - 1)) == 0 || tier - tier(quests.get(i - 1)) == 1, title + " skips a tier");
-                for (String part : List.of("What to do:", "Why it matters:", "Co-op tip:"))
-                    assertTrue(quest.getList("description", Tag.TAG_STRING).stream().anyMatch(line -> line.getAsString().contains(part)), title + ": " + part);
                 assertTrue(!quest.getList("tasks", Tag.TAG_COMPOUND).isEmpty(), title);
                 for (Tag entry : quest.getList("tasks", Tag.TAG_COMPOUND))
                 {
@@ -315,18 +370,14 @@ class SeasonAllowlistTest
         return chapter.getList("quests", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
     }
 
-    private static List<Path> chapters() throws IOException
+    // Every chapter that is open to players without a house
+    private static List<Path> chapters()
     {
-        try (Stream<Path> files = Files.list(CHAPTERS))
-        {
-            return files.filter(file -> file.getFileName().toString().startsWith("shared_")).sorted().toList();
-        }
+        return GROUPS.values().stream().skip(1).flatMap(List::stream).map(name -> CHAPTERS.resolve(name + ".snbt")).toList();
     }
 
     private static Map<String, CompoundTag> sharedQuests() throws IOException
     {
-        assertEquals(List.of("shared_commons.snbt", "shared_foundations.snbt", "shared_frontier.snbt"),
-                chapters().stream().map(file -> file.getFileName().toString()).toList());
         Map<String, CompoundTag> quests = new LinkedHashMap<>();
         Set<String> ids = new HashSet<>();
         for (Path file : chapters())
