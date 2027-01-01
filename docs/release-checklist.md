@@ -18,8 +18,10 @@ The [Season 1 mock pack](mock-pack.md) has a quest or config for the house, quor
 - [ ] **Sample quests**: with `modpack_configs/ftbquests` copied, the five chapters show. A trial's reward opens the seal and Report Ready marks the house ready.
 - [ ] **Gate reload**: put a typo in `stages.json` and run `/helianthus gate reload`. It names the error and the old stages stay active. Fix it and reload again.
 - [ ] **God reload**: the same with a file in `helianthus_gods` and `/god reload`.
-- [ ] **Chat deal**: `/god speak <god>`, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
-- [ ] **God screen**: `/god speak <god>` opens the screen. Its cost line is the one from chat, and nothing hints at a hidden cost. Accept and Decline work once, the countdown closes the offer, and the Active Pacts and Debts tabs update.
+- [ ] **Altar only**: without operator rights `/god speak <god>` is refused and names the altar. Right-clicking an altar opens the god of your house and lists the others. `latest.log` has a `[helianthus/gods]` line for both.
+- [ ] **House tags**: join, switch and leave a house party. `/tag <player> list` follows each time, and `latest.log` has `House tag sync` lines.
+- [ ] **Chat deal**: right-click an altar, click Accept. Items, levels and debt change as offered. The buttons do nothing a second time. Repeat with Decline.
+- [ ] **God screen**: right-clicking an altar opens the screen. Its cost line is the one from chat, and nothing hints at a hidden cost. Accept and Decline work once, the countdown closes the offer, and the Active Pacts and Debts tabs update.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
 
 ## Getting the jar

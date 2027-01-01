@@ -57,12 +57,12 @@ Then run `/helianthus gate reload` and `/god reload`. Each switch starts from `s
 | Seal HUD | After `starter`, stand at the altar. Then claim `[TEST] Open Seal: Novice` | Sealed, then the ceremony starts |
 | Quorum | `party`, stand at the altar as one house. Then mark the others ready from the console | `Quorum Pending`, then it runs |
 | Atomic tier | `atomic-tiers`, open the seal and run the Novice ceremony | `/helianthus gate status` shows `novice_tier` and `novice_rites` unlocked together |
-| House gate | In the party `vanity`, open the Vanity chapter without the tag and hold 16 white wool. Then run `/tag <player> add house_vanity_member` | House Vanity stays open and Starter Offering does not count the wool. With the tag, the gate finishes within a second and the quests open one after the other |
+| House gate | In the party `vanity`, run `/tag <player> remove house_vanity_member`, open the Vanity chapter and hold 16 white wool. Then run `/helianthus gate reload`, which sets the tag again | House Vanity stays open and Starter Offering does not count the wool. With the tag, the gate finishes within a second and the quests open one after the other |
 | Ready claim | In the party `greed` and with the tag `house_greed_member`, claim Greed: Starter Offering before `starter` is unlocked | `/helianthus gate status` shows Greed as ready |
 | Wrong house | In the party `greed`, claim `[TEST] Greed: Cross-House Trap` | `WRONG_HOUSE` in the log, Vanity is not ready |
 | No house | Without a party, claim `[TEST] Vanity: Reset Drill` | `NO_PARTY` or `UNMAPPED` in the log |
 | No house, shared | Without a party, claim Settle In and `[TEST] Direct Unlock: Starter` | Both work |
-| No house, gods | Without a party, run `/god speak the_collector` | An offer |
+| No house, gods | Without a party, place an altar, right-click it and pick The Collector in the chat | An offer. `/god speak the_collector` is refused without operator rights |
 | Pinned party | Create the party, run `/helianthus gate whoami <player>`, pass its ID to `pinned-uuid`, reload, claim the drill | Works, also after renaming the party |
 | Spoofed party | Second player creates another party `vanity` and claims the Vanity drill | `solo`: `AMBIGUOUS_COLLISION`. Pinned: `UNMAPPED` |
 | Unready | Mark Greed ready for `endgame_tier`. A Greed player who is not an operator claims `[TEST] Greed: Unready` | `NO_PERMISSION`, Greed stays ready |
@@ -75,7 +75,7 @@ Then run `/helianthus gate reload` and `/god reload`. Each switch starts from `s
 
 Greed, Gluttony and Vanity each start with a gate quest that waits for the tag `house_<h>_member`, and continue as one line of quests. The reset drills are in Test Drills, so they also work without the tag.
 
-Grant the tag with `/tag`, not with `/astages`. When to grant and revoke it is in the [modpack guide](https://github.com/CaelusC/Helianthus-Stages/blob/main/docs/modpack-guide.md#house-questlines).
+The mod sets the tag from the FTB party. Setting it by hand works with `/tag`, not with `/astages`. See the [modpack guide](https://github.com/CaelusC/Helianthus-Stages/blob/main/docs/modpack-guide.md#house-questlines).
 
 The repository check fails when a house chapter has no gate, several roots, a fork or a cycle, when a quest depends on a quest of another house, and when a quest needs an item before its stage opens it. If it does not know an item that only a tag opens, add the item to `ITEM_TAGS` in `MockPackTest`.
 
@@ -108,7 +108,7 @@ The drills use `endgame_tier`, so they also work after the earlier tiers are unl
 
 ## Gods
 
-- `/god speak <god>` picks a deal at random. Decline and wait for the cooldown (see `god.json`) to get another one, or raise the `weight` of a deal and run `/god reload`.
+- Right-clicking an altar, or `/god speak <god>` as an operator, picks a deal at random. Decline and wait for the cooldown (see `god.json`) to get another one, or raise the `weight` of a deal and run `/god reload`.
 - **Secret costs**: each god has one deal that takes more than it says, for example Free Feast of The Ravenous. Neither the chat nor the screen may hint at it before you accept. Afterwards `/god status` shows the debt.
 - **Max health**: accept Extra Hearts of The Ravenous (16 golden carrots), die, then restart the server. The hearts stay until the hour is over.
 - **Debt**: accept Free Feast, die and restart. `/god status` shows the same debt. Settle Debt is only offered while you owe something.

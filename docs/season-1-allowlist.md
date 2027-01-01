@@ -2,7 +2,7 @@
 
 The live tiers are in `modpack_configs/season_1/config/`. The five-stage templates and the mock pack (`starter` to `endgame_tier`) are separate and unchanged.
 
-To install: copy `helianthus_allowlist.json` to `kubejs/config/`, `helianthus_gating.js` to `kubejs/server_scripts/`, and `helianthus_stages/stages.json` to `config/helianthus_stages/`. Do not put this `stages.json` over a world that runs the template stages.
+To install: copy `helianthus_allowlist.json` to `kubejs/config/`, `helianthus_gating.js` to `kubejs/server_scripts/`, `season_1/kubejs/server_scripts/helianthus_recipes.js` to the same place, and `helianthus_stages/stages.json` to `config/helianthus_stages/`. Do not put this `stages.json` over a world that runs the template stages.
 
 ## Tiers
 
@@ -18,11 +18,12 @@ Each tier needs the one before it and a ceremony with all three houses. Houses f
 
 ## Why it is set up this way
 
-- **No Tree Punching**: flint, sticks, gravel, clay, plant fiber and the whole mod are Tier 0, so the first knife, axe and fire never wait for a stage. Its diamond tools wait for `apprentice_tier` and its netherite tools for `master_tier`, like the vanilla ones.
+- **No Tree Punching**: flint, sticks, gravel, clay, plant fiber and the whole mod are Tier 0, so the first knife, axe and fire never wait for a stage. `helianthus_recipes.js` removes the cobblestone tool recipes that Quark adds, which would skip this step. Its diamond tools wait for `apprentice_tier` and its netherite tools for `master_tier`, like the vanilla ones.
 - **Iron, shield and redstone dust** are Tier 0. The compass for a map needs redstone, and activator rails need the redstone torch.
 - **MasterCutter** adds only recipes for the vanilla stonecutter, no block. `recipes: ["master_cutter"]` locks them until `novice_tier`, and the stonecutter itself opens there too. Stairs, slabs and walls can still be crafted at Tier 0.
 - **Villager Workers** has no items except spawn eggs, so AStages cannot lock the hiring itself. Hiring costs `RecruitCurrency` from the Recruits mod, by default emeralds, and those open with `novice_tier`. Keep that setting, and keep emeralds out of Tier 0 rewards.
 - **Ars Nouveau glyphs** are not listed one by one. The apprentice and archmage spell books carry the tier.
+- **Vintage Improvements** is the Create 6 port, with the mod id `vintage`. The original, `vintageimprovements`, is for older versions of Create.
 - **End Remastered eyes** open with the End. Do not ask for them in a master quest.
 - **Incendium, YUNG's Nether Fortresses, Moog's End Structures and True Ending** have no entry. Their dimension gates them.
 - **House monopolies** (gold block, bell, pumpkin pie, honey bottle, armor stand, flower pot) open with `novice_tier` and never in Tier 0. Which house may use them is decided by `helianthus_monopolies.json`.
@@ -35,7 +36,7 @@ Each tier needs the one before it and a ceremony with all three houses. Houses f
 
 ## Shared questbook
 
-`modpack_configs/season_1/config/ftbquests/quests/chapters/` has three chapters for everyone, with or without a house: `shared_foundations`, `shared_frontier` and `shared_commons`. To install, copy them to `config/ftbquests/quests/chapters/`.
+`modpack_configs/season_1/config/ftbquests/quests/chapters/` has three chapters for everyone, with or without a house: `shared_foundations`, `shared_frontier` and `shared_commons`. To install, copy them to `config/ftbquests/quests/chapters/`, and `data.snbt` with the title to the folder above.
 
 - **Ready means the next tier**: finishing the work of a tier readies a house for the one after it. The last novice quest of each house runs `gate ready "<house>" apprentice_tier`, the last apprentice quest `master_tier`, and so on. That reward belongs in the house chapters. Shared quests only explain it and run no commands.
 - **The first ceremony** (`novice_tier`) is readied by the three Tier 0 quests at the start of each house chapter. A house can also bring its quorum to the altar.
@@ -51,7 +52,7 @@ Check on the first boot with the real pack:
 
 `greed`, `gluttony` and `vanity` in the same folder are the live house chapters. Install them the same way. Do not mix them with the mock pack, which has chapters with the same names.
 
-Each one starts with a gate quest for `house_<house>_member` and continues as one line from Tier 0 to `grandmaster_tier`. See the [modpack guide](modpack-guide.md) for granting the tag. The only rewards are the hand-ins, because items would go to whoever claims them. There is none after the Grandmaster quests, as no stage follows.
+Each one starts with a gate quest for `house_<house>_member` and continues as one line from Tier 0 to `grandmaster_tier`. See the [modpack guide](modpack-guide.md) for how the tag is set. The only rewards are the hand-ins, because items would go to whoever claims them. There is none after the Grandmaster quests, as no stage follows.
 
 | House | Quest | Readies | Reward ID |
 | --- | --- | --- | --- |
@@ -72,7 +73,7 @@ Each reward runs `/helianthus gate ready "<house>" <stage>` with elevated permis
 
 Check on the first boot with the real pack:
 
-- **Checkmarks instead of items**: Twilight's Flavors & Delight and L_Ender's Delight (ids not compared, as neither was found on Modrinth), YUNG's mods, SOL: Valheim, Crate Delight, Easy Magic, Easy Anvils, Mowzie's Mobs, Better Combat, Apothic Combat, True Ending and the Relics and Cataclysm bosses or loot. Replace them with item tasks once the ids are known.
+- **Checkmarks instead of items**: Twilight's Flavors & Delight and L_Ender's Delight (ids not compared, as neither was found on Modrinth), YUNG's mods, SOL: Valheim, Crate Delight, Easy Anvils, Mowzie's Mobs, Better Combat, Apothic Combat, True Ending and the Relics and Cataclysm bosses or loot. Replace them with item tasks once the ids are known.
 - **Item ids** of the other mods exist in their newest 1.20.1 Forge jars on Modrinth. Older versions in the pack may differ, so look for missing icons in the three chapters.
 - **Recipes**: KubeJS or datapacks can change them. Check that every item can be made in its own tier. Most Apotheosis tables need gem dust, so they wait for `master_tier`.
 - **Affix caps** are set in the Apotheosis config. The quest `Affixes` only says that there is a limit.
@@ -81,4 +82,4 @@ Check on the first boot with the real pack:
 
 `SeasonAllowlistTest` checks the stage chain, dimensions, duplicates, MasterCutter and monopolies. For the house chapters it checks the gate, the single line, the tier of every item and the hand-ins. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
 
-Item ids of other mods are not in the test registry. They were compared with the 1.20.1 Forge jars from Modrinth. Twilight Forest is not on Modrinth, so its mod id and dimension id were not compared. The script logs `unknown item` for an id that does not exist; check `logs/kubejs/server.log` after installing or updating mods.
+Item ids of other mods are not in the test registry. They were compared with the 1.20.1 Forge jars from Modrinth, except `vintage`, which is not there. Twilight Forest is not on Modrinth, so its mod id and dimension id were not compared. The script logs `unknown item` for an id that does not exist; check `logs/kubejs/server.log` after installing or updating mods.

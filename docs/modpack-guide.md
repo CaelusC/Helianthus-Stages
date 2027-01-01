@@ -63,7 +63,7 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - FTB Quests does not know that a command was refused and still counts the reward as claimed. See [Recover a denied reward](#recover-a-denied-reward).
 - Only `gate ready` checks the house. Items, `/astages server add` and `gate unlock` go to whoever claims them, so keep them on shared quests. Let house quests progress through `/helianthus gate ready "<house>" <stage>` only.
 - `/helianthus gate unready` does not work as a quest reward. It needs the console, a command block or a real operator of that house; elevated permissions are not enough.
-- Players without a party can still claim those shared rewards, use `/god speak` and take deals.
+- Players without a party can still claim those shared rewards, speak to gods at an altar and take deals.
 - `ready` does not unlock anything. It counts the house as ready, so the altar does not need its players. At least one player still has to stand at the altar to run the ceremony.
 - Completing the ceremony and `gate unlock` both add the AStages stage, show the title, send the broadcast and run `onUnlockCommands`.
 - `requiresQuest` is not an FTB Quests id. It is the name of an AStages server stage (or another stage in `stages.json`) that has to exist first. AStages prints "not recognized" for a stage no restriction uses, but still adds it.
@@ -92,7 +92,7 @@ A chapter that belongs to one house starts with a gate quest, so other players c
 - Every other quest has exactly one dependency: the quest before it.
 - Set `progression_mode: "linear"` on the chapter. With `flexible`, FTB Quests counts items for quests that are still locked.
 - No quest outside the chapter may depend on a quest in it, and the chapter may not depend on another house.
-- Never grant the tag from gods, deals, shared quests or scripts. Players without a house do not need it for shared quests or `/god speak`.
+- Never grant the tag from gods, deals, shared quests or scripts. Players without a house do not need it for shared quests or the gods.
 
 The gate only controls the quest book. `/helianthus gate ready "<house>" <stage>` still checks the party, also when an operator finishes a quest by hand.
 
@@ -100,19 +100,22 @@ The gate only controls the quest book. `/helianthus gate ready "<house>" <stage>
 
 FTB Quests reads the vanilla player tags here, not AStages stages, so `/astages add` does not open the gate. With a mod that replaces this, such as FTB XMod Compat, test the gate first. `/tag` needs the player to be online.
 
-When a player joins a house:
+With FTB Teams installed the mod sets the tag itself, from the same mapping and pins as the altar. It checks a player at login and when they join, leave, switch or are kicked, and everyone online after a party is renamed or deleted and after `/helianthus reload` or `/helianthus gate reload`. An offline player is corrected at the next login.
 
-1. Let them join the FTB party of the house.
-2. Run `/helianthus gate whoami <player>` and check the house and the party ID.
-3. Run `/tag <player> add house_vanity_member`.
+Every check writes `House tag sync` to the log, with a `reason`:
 
-Do not grant the tag before they join. Quest progress belongs to the party, and a player's own progress is merged into a party they join.
+| `reason` | Meaning |
+| --- | --- |
+| `added`, `removed` | The tag was changed. Tags of other houses are always removed |
+| `unchanged` | The player already has the right tag |
+| `unmapped_team` | The player is in no party, or in one that is no house |
+| `collision_skipped` | Several parties have the name of an unpinned house. Nobody new gets its tag, and members keep theirs. [Pin the house](#pin-the-house-parties) |
+| `missing_player` | The player was offline |
+| `sync_error` | Something failed, for example `houses.json` has errors. The tags stay as they are |
 
-When a player leaves, is kicked or switches:
+Operators can still use `/tag <player> add house_vanity_member`, for example during a collision. The next check removes a tag that does not fit the party, so fix the party as well. Without FTB Teams the mod never touches the tags.
 
-1. Run `/tag <player> remove house_vanity_member` before they join another party. One player with the tag opens the gate for the whole party.
-2. Check with `/tag <player> list`.
-3. If the wrong party already finished the gate, remove the tag and then run `/ftbquests change_progress <player> reset <gate quest id>`. This resets the gate for the whole party of that player. Later quests that were already finished need the same.
+One player with the tag opens the gate for the whole party, and a player's own progress is merged into a party they join. If the wrong party already finished the gate, run `/ftbquests change_progress <player> reset <gate quest id>` once the tag is gone. This resets the gate for the whole party of that player. Later quests that were already finished need the same.
 
 The old house keeps its progress.
 
@@ -156,17 +159,48 @@ Restart the server after editing the script or the list. `logs/kubejs/server.log
 
 The mod grants stages to the whole server, not to one player. `/astages server info` lists them.
 
+## Gods at the altar
+
+Players speak to a god by right-clicking a Helianthus Altar. `config/helianthus_gods/settings.json` decides whether the command works too:
+
+```json
+{"require_altar_for_gods": true}
+```
+
+With `true`, the default, `/god speak` only works for operators and tells everyone else to find an altar. With `false` both ways work. Run `/god reload` after a change. Gods can still greet players and make an offer on their own, through events with `offer`.
+
+- An altar without a binding opens the god of the player's house and lists the others in the chat. The links only work close to that altar.
+- `/god bind <god> [pos]` gives an altar, or any other block, to one god. `/god bind any [pos]` makes a block open to all gods. Without a position it takes the block you look at. `/god unbind [pos]` undoes it.
+- A binding belongs to the block it was made for. It ends when an altar is removed, and sleeps while another block stands there.
+- `/god bind` and `/helianthus gate bind` are independent: the second one picks the stage of a ceremony.
+- Sneak with an item in hand to place blocks against a shrine.
+
+The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `open` and `denied`. The `detail` of a denial is `altar_required`, `not_at_altar`, `not_a_shrine`, `no_gods` or `unknown_god`.
+
+### Conditions
+
+Deals, lines and events take an optional `when`. All fields that are set have to match.
+
+| Field | Matches when |
+| --- | --- |
+| `house` | The player is in the house of the god (`home`) or not (`off`) |
+| `minDebt`, `maxDebt` | The debt to this god is at least or at most this |
+| `flag`, `notFlag` | The player has, or does not have, this flag |
+| `stage`, `notStage` | The server has, or does not have, this stage: an `id` from `stages.json` or an AStages server stage |
+
+A stage name with a typo is not reported. The deal is then never offered.
+
 ## Change houses and gods
 
 `modpack_configs/examples/season_1/` has the houses Greed, Gluttony and Vanity with The Collector, The Ravenous and The Rapturous. Nothing in the Java code depends on these names. Each god has honest deals and one with a hidden cost.
 
-The houses set their own `quorum`, which overrides `quorumPerHouse` in `gate.json`. The deals trade diamonds, emeralds and golden apples, which the allowlist opens with `novice_tier`; add the gods after that unlock, or players receive items they cannot use yet.
+The houses set their own `quorum`, which overrides `quorumPerHouse` in `gate.json`. The deals trade diamonds, emeralds and golden apples, which the allowlist opens with `novice_tier`, so those deals have `"stage": "novice_tier"` in `when` and are not offered earlier.
 
 Keep a `pitch` to about 80 characters. The god screen does not scroll, and longer text runs into the buttons.
 
 1. Stop the server and back up `config/helianthus_stages/` and `config/helianthus_gods/`.
 2. Delete `config/helianthus_gods/gods/`, otherwise the old gods stay active next to the new ones.
-3. Copy the two folders of the season into `config/`.
+3. Copy the two folders of the season into `config/`. `helianthus_gods/settings.json` is part of it.
 4. Name the FTB parties after the `team` values.
 5. Start the server, or run `/helianthus gate reload` and `/god reload` if it is running.
 
