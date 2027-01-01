@@ -62,7 +62,7 @@ Then run `/helianthus gate reload` and `/god reload`. Each switch starts from `s
 | Wrong house | In the party `greed`, claim `[TEST] Greed: Cross-House Trap` | `WRONG_HOUSE` in the log, Vanity is not ready |
 | No house | Without a party, claim `[TEST] Vanity: Reset Drill` | `NO_PARTY` or `UNMAPPED` in the log |
 | No house, shared | Without a party, claim Settle In and `[TEST] Direct Unlock: Starter` | Both work |
-| No house, gods | Without a party, place an altar, right-click it and pick The Collector in the chat | An offer. `/god speak the_collector` is refused without operator rights |
+| No house, gods | Without a party, place a Godly Altar as an operator, pick The Collector, then right-click it without operator rights | An offer. `/god speak the_collector` is refused without operator rights |
 | Pinned party | Create the party, run `/helianthus gate whoami <player>`, pass its ID to `pinned-uuid`, reload, claim the drill | Works, also after renaming the party |
 | Spoofed party | Second player creates another party `vanity` and claims the Vanity drill | `solo`: `AMBIGUOUS_COLLISION`. Pinned: `UNMAPPED` |
 | Unready | Mark Greed ready for `endgame_tier`. A Greed player who is not an operator claims `[TEST] Greed: Unready` | `NO_PERMISSION`, Greed stays ready |
@@ -108,7 +108,7 @@ The drills use `endgame_tier`, so they also work after the earlier tiers are unl
 
 ## Gods
 
-- Right-clicking an altar, or `/god speak <god>` as an operator, picks a deal at random. Decline and wait for the cooldown (see `god.json`) to get another one, or raise the `weight` of a deal and run `/god reload`.
+- Right-clicking a Godly Altar, or `/god speak <god>` as an operator, picks a deal at random. Decline and wait for the cooldown (see `god.json`) to get another one, or raise the `weight` of a deal and run `/god reload`.
 - **Secret costs**: each god has one deal that takes more than it says, for example Free Feast of The Ravenous. Neither the chat nor the screen may hint at it before you accept. Afterwards `/god status` shows the debt.
 - **Max health**: accept Extra Hearts of The Ravenous (16 golden carrots), die, then restart the server. The hearts stay until the hour is over.
 - **Debt**: accept Free Feast, die and restart. `/god status` shows the same debt. Settle Debt is only offered while you owe something.

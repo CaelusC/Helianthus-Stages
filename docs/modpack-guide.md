@@ -63,7 +63,7 @@ Add a **Command** reward and turn on its elevated permissions option. Without it
 - FTB Quests does not know that a command was refused and still counts the reward as claimed. See [Recover a denied reward](#recover-a-denied-reward).
 - Only `gate ready` checks the house. Items, `/astages server add` and `gate unlock` go to whoever claims them, so keep them on shared quests. Let house quests progress through `/helianthus gate ready "<house>" <stage>` only.
 - `/helianthus gate unready` does not work as a quest reward. It needs the console, a command block or a real operator of that house; elevated permissions are not enough.
-- Players without a party can still claim those shared rewards, speak to gods at an altar and take deals.
+- Players without a party can still claim those shared rewards, speak to gods at a Godly Altar and take deals.
 - `ready` does not unlock anything. It counts the house as ready, so the altar does not need its players. At least one player still has to stand at the altar to run the ceremony.
 - Completing the ceremony and `gate unlock` both add the AStages stage, show the title, send the broadcast and run `onUnlockCommands`.
 - `requiresQuest` is not an FTB Quests id. It is the name of an AStages server stage (or another stage in `stages.json`) that has to exist first. AStages prints "not recognized" for a stage no restriction uses, but still adds it.
@@ -161,21 +161,36 @@ The mod grants stages to the whole server, not to one player. `/astages server i
 
 ## Gods at the altar
 
-Players speak to a god by right-clicking a Helianthus Altar. `config/helianthus_gods/settings.json` decides whether the command works too:
+There are two altars, and neither does the work of the other:
+
+| Block | Purpose |
+| --- | --- |
+| `helianthus_stages:helianthus_altar` | Stage ceremonies. Right-clicking it does nothing |
+| `helianthus_stages:godly_altar` | The deals of one god. Put one in each temple |
+
+Both are unbreakable outside creative mode and have no recipe.
+
+1. Place a Godly Altar as an operator. A screen asks which god it belongs to.
+2. If you closed the screen, right-click the altar to open it again, or run `/god bind <god> [pos]`. Without a position the command takes the altar you look at.
+3. From then on a right-click opens that god for every player. To change the god, run `/god unbind [pos]` first.
+
+- Players get no answer from an altar without a god. Only operators see the selection screen.
+- The god is stored in the block and in `data/helianthus_gods.dat`. If the two differ, the block wins, and a `mismatch` line is logged.
+- Removing an altar removes its binding.
+- Sneak with an item in hand to place blocks against a Godly Altar.
+- `/helianthus gate bind` is something else: it picks the stage of a ceremony.
+
+**Updating**: bindings on Helianthus Altars and other blocks no longer count, and `/god bind any` is gone. Place Godly Altars instead.
+
+`config/helianthus_gods/settings.json` decides whether gods can also be reached without an altar:
 
 ```json
 {"require_altar_for_gods": true}
 ```
 
-With `true`, the default, `/god speak` only works for operators and tells everyone else to find an altar. With `false` both ways work. Run `/god reload` after a change. Gods can still greet players and make an offer on their own, through events with `offer`.
+With `true`, the default, `/god speak` only works for operators, and events with `offer: true`, such as login greetings, are dropped together with their text. Events without an offer, such as debt reminders, still show. With `false` both work for everyone. Run `/god reload` after a change.
 
-- An altar without a binding opens the god of the player's house and lists the others in the chat. The links only work close to that altar.
-- `/god bind <god> [pos]` gives an altar, or any other block, to one god. `/god bind any [pos]` makes a block open to all gods. Without a position it takes the block you look at. `/god unbind [pos]` undoes it.
-- A binding belongs to the block it was made for. It ends when an altar is removed, and sleeps while another block stands there.
-- `/god bind` and `/helianthus gate bind` are independent: the second one picks the stage of a ceremony.
-- Sneak with an item in hand to place blocks against a shrine.
-
-The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `open` and `denied`. The `detail` of a denial is `altar_required`, `not_at_altar`, `not_a_shrine`, `no_gods` or `unknown_god`.
+The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `unbound`, `open`, `denied`, `suppressed` and `mismatch`. The `detail` of a denial is `altar_required`, `not_an_altar`, `unbound`, `unknown_god`, `not_operator`, `too_far` or `not_bound`.
 
 ### Conditions
 

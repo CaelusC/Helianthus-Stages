@@ -51,8 +51,9 @@ The last two groups are for everyone, with or without a house.
 - **Ready means the next tier**: finishing the work of a tier readies a house for the one after it. The last novice quest of each house runs `gate ready "<house>" apprentice_tier`, the last apprentice quest `master_tier`, and so on. That reward belongs in the house chapters. Shared quests only explain it and run no commands.
 - **The first ceremony** (`novice_tier`) is readied by the three Tier 0 quests at the start of each house chapter. A house can also bring its quorum to the altar.
 - **Tier tags**: a shared quest that needs a tier carries it as a quest tag, for example `tags: ["novice_tier"]`. Without a tag it is Tier 0. `SeasonAllowlistTest` checks items, rewards, dimensions and dependencies against it.
-- **Mods without an allowlist entry**, such as Sophisticated Backpacks, Wares, Chipped and Supplementaries, use checkmarks instead of item tasks. AStages does not lock them; backpack upgrades follow the tiers through their iron, gold, diamond and netherite.
+- **Mods without an allowlist entry**, such as Sophisticated Backpacks, Wares, Chipped and Supplementaries, are never locked, so their items count as Tier 0 in quests; backpack upgrades follow the tiers through their iron, gold, diamond and netherite.
 
+- **Mod names** only belong in a text when they help the player, as with MCA: Reborn. Describe the thing itself otherwise.
 - **Text**: descriptions are short prose without fixed headings, and every title is used once. Write `&` as `\\&` in the SNBT, because FTB Quests reads a plain `&` as a color code and shows an error.
 
 Check on the first boot with the real pack:
@@ -66,7 +67,13 @@ Check on the first boot with the real pack:
 
 The chapters also tell the houses apart: Greed mines, smiths and builds machines, Gluttony farms, brews and cooks, and Vanity casts spells, scouts and guards. Each text names what a house needs from the other two.
 
-Each one starts with a gate quest for `house_<house>_member` and continues as one line from Tier 0 to `grandmaster_tier`. See the [modpack guide](modpack-guide.md) for how the tag is set. The only rewards are the hand-ins, because items would go to whoever claims them. There is none after the Grandmaster quests, as no stage follows.
+Each one starts with a gate quest for `house_<house>_member` and continues as a tree from Tier 0 to `grandmaster_tier`. After each hand-in the tier forks into branches that can be done in any order, and the next hand-in needs all of them. See the [modpack guide](modpack-guide.md) for how the tag is set. Other quests give a few consumables or some experience, never gear or emeralds. There is no hand-in after the Grandmaster quests, as no stage follows.
+
+| House | Branches |
+| --- | --- |
+| greed | Mining, smithing and armor, machines, logistics and ships |
+| gluttony | Farmland, kitchen, brewing, variety and the food of other dimensions |
+| vanity | Spells, enchanting and affixes, relics and mob farms, scouting and bosses |
 
 | House | Quest | Readies | Reward ID |
 | --- | --- | --- | --- |
@@ -87,13 +94,15 @@ Each reward runs `/helianthus gate ready "<house>" <stage>` with elevated permis
 
 Check on the first boot with the real pack:
 
-- **Checkmarks instead of items**: Twilight's Flavors & Delight and L_Ender's Delight (ids not compared, as neither was found on Modrinth), YUNG's mods, SOL: Valheim, Crate Delight, Mowzie's Mobs, Better Combat, Apothic Combat, True Ending and the Relics and Cataclysm bosses or loot. Replace them with item tasks once the ids are known.
+- **Checkmarks** are only left where nothing can be counted, such as a duel, a rescue or a talk with a villager. House quests always have at least one item, kill or dimension task as well.
+- **Ids that were not compared** with a jar: the Twilight Forest items and `twilightforest:naga`, as the mod is not on Modrinth. Check that these quests show icons and count.
+- **Boss kills** count for the player who lands the last hit and their team. Kill tasks name one entity id, so a mod that replaces a boss with its own entity breaks them. Check `The True Ending` before the season ends.
 - **Item ids** of the other mods exist in their newest 1.20.1 Forge jars on Modrinth. Older versions in the pack may differ, so look for missing icons in the three chapters.
 - **Recipes**: KubeJS or datapacks can change them. Check that every item can be made in its own tier. Most Apotheosis tables need gem dust, so they wait for `master_tier`.
 - **Affix caps** are set in the Apotheosis config. The quest `Of the Something, Something` only says that there is a limit.
 
 ## What the tests cover
 
-`SeasonAllowlistTest` checks the chapter groups and their order, the texts, the stage chain, dimensions, duplicates, MasterCutter and monopolies. For the house chapters it checks the gate, the single line, the tier of every item and the hand-ins. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
+`SeasonAllowlistTest` checks the chapter groups and their order, the texts, the stage chain, dimensions, duplicates, MasterCutter and monopolies. For the house chapters it checks the gate, that every quest is reachable without cycles, the branches of each tier, the tier of every item and mob, small rewards and the 12 hand-in ids. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
 
 Item ids of other mods are not in the test registry. They were compared with the 1.20.1 Forge jars from Modrinth, except `vintage`, which is not there. Twilight Forest is not on Modrinth, so its mod id and dimension id were not compared. The script logs `unknown item` for an id that does not exist; check `logs/kubejs/server.log` after installing or updating mods.

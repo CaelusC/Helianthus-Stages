@@ -18,12 +18,14 @@
 - **House questlines**: in the mock pack each house chapter starts with a gate quest for members and continues as one line. Operators grant membership with `/tag <player> add house_<h>_member`, see the modpack guide.
 - **Season 1 allowlist**: `modpack_configs/season_1/config/` has the live tiers `novice_tier` to `grandmaster_tier` with their mods and dimensions. `helianthus_gating.js` now also reads `mods` and `recipes` per stage. See `docs/season-1-allowlist.md`.
 - **Season 1 shared quests**: chapters for all players, such as `shared_foundations` and `shared_frontier`, under `modpack_configs/season_1/config/ftbquests/`.
-- **Season 1 house quests**: the live chapters `greed`, `gluttony` and `vanity` run from Tier 0 to Grandmaster. The last quest of each tier marks the house ready for the next stage. Reward IDs and what to check on the first boot are in `docs/season-1-allowlist.md`.
-- **Gods at the altar**: right-clicking an altar opens a god. `/god speak` is now only for operators, unless `require_altar_for_gods` is `false` in `helianthus_gods/settings.json`. `/god bind <god|any> [pos]` dedicates an altar or any other block.
+- **Season 1 house quests**: the live chapters `greed`, `gluttony` and `vanity` run from Tier 0 to Grandmaster. A hand-in at the end of each tier marks the house ready for the next stage. Reward IDs and what to check on the first boot are in `docs/season-1-allowlist.md`.
+- **Godly Altar**: a new unbreakable block that belongs to one god. An operator picks the god when placing it, or with `/god bind <god> [pos]`, and `/god unbind` frees it. Right-clicking it opens that god's deals. The Helianthus Altar is now only for ceremonies.
+- **Gods only at their altar**: `/god speak` is only for operators, and login and respawn events no longer make offers, unless `require_altar_for_gods` is `false` in `helianthus_gods/settings.json`.
 - **Stages in god conditions**: `when` accepts `stage` and `notStage`. Diamond Loan, Iron Buyout and Free Apples of Season 1 wait for `novice_tier`, and the early Collector deals pay iron instead of emeralds.
 - **House tags**: `house_<h>_member` now follows the FTB party. Tags set by hand that do not fit the party are removed at the next check.
 - **Season 1 pack fixes**: Vintage Improvements uses the id `vintage` of its Create 6 port, three items that do not exist are gone from the allowlist, and `helianthus_recipes.js` removes Quark's cobblestone tools.
 - **Season 1 quest book**: chapters now sit in the groups Your House, Main Progression and World & Utility. All titles and descriptions are rewritten as short stories, each house has new quests for its role, and there are four side chapters: `world_utility`, `towns_and_kin`, `the_hunt` and `hearth_and_craft`. They replace `shared_commons`, so delete that file when updating. Reward IDs of the house hand-ins are unchanged.
+- **Season 1 quest trees**: each tier of a house chapter now forks into branches that join again at the hand-in. Most checkmarks are now item, kill or dimension tasks, house quests give small rewards, and icons come from the mods they are about. Hand-in reward IDs are unchanged.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
