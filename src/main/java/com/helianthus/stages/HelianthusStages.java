@@ -5,6 +5,8 @@ import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.GodsService;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.integration.AStagesBridge;
+import com.helianthus.stages.integration.FtbTeamsEvents;
+import com.helianthus.stages.integration.HouseTagSync;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.registry.HelianthusRegistry;
@@ -12,7 +14,9 @@ import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -30,6 +34,7 @@ public class HelianthusStages
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         modEventBus.addListener(this::addToCreativeTab);
+        modEventBus.addListener(this::setup);
 
         // Register the altar block, its item and block entity type
         HelianthusRegistry.register(modEventBus);
@@ -44,6 +49,13 @@ public class HelianthusStages
 
         // Register the network channel and its packets; answers to god offers go to the gods
         HelianthusNetwork.register(gods);
+    }
+
+    // FTB Teams has loaded by now
+    private void setup(FMLCommonSetupEvent event)
+    {
+        if (ModList.get().isLoaded(TeamsBridge.MOD_ID))
+            event.enqueueWork(() -> FtbTeamsEvents.register(HouseTagSync.shared()));
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event)

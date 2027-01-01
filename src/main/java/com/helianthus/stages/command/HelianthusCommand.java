@@ -8,6 +8,7 @@ import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
 import com.helianthus.stages.integration.AStagesBridge;
+import com.helianthus.stages.integration.HouseTagSync;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.state.HelianthusSavedData;
@@ -148,6 +149,7 @@ public final class HelianthusCommand
         {
             ConfigManager.load(FMLPaths.CONFIGDIR.get().resolve(ConfigManager.DIRECTORY));
             List<String> errors = ConfigManager.getLastErrors();
+            HouseTagSync.shared().syncAll(source.getServer(), "config_reload");
             for (String line : reloadLines(errors))
             {
                 if (errors.isEmpty())

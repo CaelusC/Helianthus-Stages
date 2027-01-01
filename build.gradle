@@ -155,6 +155,8 @@ dependencies {
     // Optional integrations; only touched from com.helianthus.stages.integration when the mod is loaded
     modCompileOnly "maven.modrinth:astages:${astages_version}"
     modCompileOnly "dev.ftb.mods:ftb-teams-forge:${ftb_teams_version}"
+    // FTB Teams posts its events through Architectury
+    modCompileOnly "maven.modrinth:architectury-api:${architectury_version}"
 
     // The parser FTB Quests reads its chapters with
     modTestImplementation("dev.ftb.mods:ftb-library-forge:${ftb_library_version}") { transitive = false }
@@ -183,7 +185,7 @@ def mockPackFolder = tasks.register('mockPackFolder', Sync) {
         from("$mock") { include 'use.sh', 'presets/**' }
         from('docs/mock-pack.md') { rename { 'README.md' } }
         into('base') {
-            from('modpack_configs/examples/season_1') { include 'helianthus_gods/houses.json' }
+            from('modpack_configs/examples/season_1') { include 'helianthus_gods/*.json' }
             from('modpack_configs') { include 'helianthus_stages/stages.json' }
             from "$mock/base"
         }

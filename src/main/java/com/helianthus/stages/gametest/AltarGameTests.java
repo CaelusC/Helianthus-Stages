@@ -10,6 +10,8 @@ import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.command.HelianthusCommand;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
+import com.helianthus.stages.integration.HouseTagSync;
+import com.helianthus.stages.integration.HouseTagSync.Reason;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.SyncCeremonyPacket;
 import com.helianthus.stages.registry.HelianthusRegistry;
@@ -104,6 +106,18 @@ public final class AltarGameTests
     public static void beforeCommands(ServerLevel level)
     {
         prepare(level, 1);
+    }
+
+    @BeforeBatch(batch = "tags")
+    public static void beforeTags(ServerLevel level)
+    {
+        prepare(level, 1);
+    }
+
+    @AfterBatch(batch = "tags")
+    public static void afterTags(ServerLevel level)
+    {
+        restore(level);
     }
 
     @BeforeBatch(batch = "atomic")
@@ -509,6 +523,52 @@ public final class AltarGameTests
 
         removePlayer(helper, player);
         helper.succeed();
+    }
+
+    // Join, clash of names, switch and leave, on a real player entity
+    @GameTest(template = EMPTY, batch = "tags", timeoutTicks = 40)
+    public static void houseTagsFollowTheParty(GameTestHelper helper)
+    {
+        AtomicReference<Party> party = new AtomicReference<>(new Party("a#11111111"));
+        List<Party> parties = new ArrayList<>(List.of(new Party("a#11111111"), new Party("b#22222222")));
+        HouseTagSync sync = new HouseTagSync(new TeamsBridge(new TeamsBridge.Backend()
+        {
+            @Override
+            public Optional<Party> party(ServerPlayer player)
+            {
+                if (party.get() != null && party.get().shortName().equals("broken"))
+                    throw new IllegalStateException("simulated FTB Teams failure");
+                return Optional.ofNullable(party.get());
+            }
+
+            @Override
+            public List<Party> parties()
+            {
+                return parties;
+            }
+        }, ConfigManager::getHouses));
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "member"));
+        player.addTag("unrelated");
+
+        expectTags(helper, sync, player, List.of(Reason.ADDED), "unrelated", "house_a_member");
+        expectTags(helper, sync, player, List.of(Reason.UNCHANGED), "unrelated", "house_a_member");
+        parties.add(new Party("A#33333333"));
+        expectTags(helper, sync, player, List.of(Reason.COLLISION_SKIPPED), "unrelated", "house_a_member");
+        party.set(new Party("b#22222222"));
+        expectTags(helper, sync, player, List.of(Reason.REMOVED, Reason.ADDED), "unrelated", "house_b_member");
+        party.set(new Party("broken"));
+        expectTags(helper, sync, player, List.of(Reason.SYNC_ERROR), "unrelated", "house_b_member");
+        party.set(null);
+        expectTags(helper, sync, player, List.of(Reason.REMOVED, Reason.UNMAPPED_TEAM), "unrelated");
+        helper.assertTrue(sync.sync(player.server, UUID.randomUUID(), "test").get(0).reason() == Reason.MISSING_PLAYER, "an offline player was not reported");
+        helper.succeed();
+    }
+
+    private static void expectTags(GameTestHelper helper, HouseTagSync sync, FakePlayer player, List<Reason> reasons, String... tags)
+    {
+        List<Reason> actual = sync.sync(player, "test").stream().map(HouseTagSync.Change::reason).toList();
+        helper.assertTrue(actual.equals(reasons), "expected " + reasons + " but got " + actual);
+        helper.assertTrue(player.getTags().equals(Set.of(tags)), "wrong tags: " + player.getTags());
     }
 
     private static void mine(FakePlayer player, ServerboundPlayerActionPacket.Action action, BlockPos pos)
