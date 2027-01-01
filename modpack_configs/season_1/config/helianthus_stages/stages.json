@@ -1,0 +1,61 @@
+[
+  {
+    "id": "novice_tier",
+    "order": 1,
+    "displayName": "Novice",
+    "astagesStage": "novice_tier",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "Workshops, kitchens and spellbooks open",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1"
+    ]
+  },
+  {
+    "id": "apprentice_tier",
+    "order": 2,
+    "displayName": "Apprentice",
+    "astagesStage": "apprentice_tier",
+    "requiresStage": "novice_tier",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "The Nether opens",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1"
+    ]
+  },
+  {
+    "id": "master_tier",
+    "order": 3,
+    "displayName": "Master",
+    "astagesStage": "master_tier",
+    "requiresStage": "apprentice_tier",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "The Twilight Forest opens",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1"
+    ]
+  },
+  {
+    "id": "grandmaster_tier",
+    "order": 4,
+    "displayName": "Grandmaster",
+    "astagesStage": "grandmaster_tier",
+    "requiresStage": "master_tier",
+    "messages": {
+      "unlockTitle": "{displayName} Tier",
+      "unlockSubtitle": "The End opens",
+      "broadcast": "The houses have reached the {displayName} tier."
+    },
+    "onUnlockCommands": [
+      "execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1"
+    ]
+  }
+]
