@@ -1,0 +1,502 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "gluttony"
+	group: ""
+	icon: "minecraft:cooked_beef"
+	id: "4E18020000000000"
+	order_index: 4
+	progression_mode: "linear"
+	quests: [
+		{
+			description: ["This questline belongs to House Gluttony. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			icon: "minecraft:cooked_beef"
+			id: "4E18020100000000"
+			tags: ["house_gluttony_gate"]
+			tasks: [
+				{ id: "4E18020100001001", type: "gamestage", stage: "house_gluttony_member", title: "Be a member of House Gluttony" }
+			]
+			title: "House Gluttony"
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18020100000000"]
+			description: [
+				"&6What to do:&r Look for wild cabbages, tomatoes and onions, and replant their seeds at home."
+				""
+				"&6Why it matters:&r These crops are in most of the recipes that follow. They grow wild, each in its own kind of land."
+				""
+				"&6Co-op tip:&r Split up to search different biomes, then share the seeds."
+			]
+			icon: "farmersdelight:cabbage"
+			id: "4E18020200000000"
+			tasks: [
+				{ id: "4E18020200001001", type: "item", item: "farmersdelight:cabbage", count: 4L }
+				{ id: "4E18020200001002", type: "item", item: "farmersdelight:tomato", count: 4L }
+				{ id: "4E18020200001003", type: "item", item: "farmersdelight:onion", count: 4L }
+			]
+			title: "Wild Harvest"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18020200000000"]
+			description: [
+				"&6What to do:&r Build a smoker, two barrels and a composter for your first kitchen."
+				""
+				"&6Why it matters:&r The smoker cooks food twice as fast, and the composter turns leftovers into bone meal for your fields."
+				""
+				"&6Co-op tip:&r Put the kitchen in the middle of camp. Hungry players will bring you ingredients."
+			]
+			icon: "minecraft:smoker"
+			id: "4E18020300000000"
+			tasks: [
+				{ id: "4E18020300001001", type: "item", item: "minecraft:smoker", count: 1L }
+				{ id: "4E18020300001002", type: "item", item: "minecraft:barrel", count: 2L }
+				{ id: "4E18020300001003", type: "item", item: "minecraft:composter", count: 1L }
+			]
+			title: "Stock the Larder"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18020300000000"]
+			description: [
+				"&6What to do:&r Prepare bread, beef and a stew, then claim the reward. It reports Gluttony as ready for Novice."
+				""
+				"&6Why it matters:&r With SOL: Valheim you have three food slots, and different foods give more health together. The ceremony opens the real kitchen."
+				""
+				"&6Co-op tip:&r Only members of the Gluttony party can claim the reward, so ask a house mate if you are not in it yet."
+			]
+			icon: "minecraft:bread"
+			id: "4E18020400000000"
+			rewards: [
+				{ id: "4E18020400002001", type: "command", title: "Report Gluttony as ready", command: "/helianthus gate ready \"gluttony\" novice_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E18020400001001", type: "item", item: "minecraft:bread", count: 8L }
+				{ id: "4E18020400001002", type: "item", item: "minecraft:cooked_beef", count: 8L }
+				{ id: "4E18020400001003", type: "item", item: "minecraft:mushroom_stew", count: 1L }
+			]
+			title: "Opening Course"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18020400000000"]
+			description: [
+				"&6What to do:&r Craft a cutting board and an iron knife, then place food on the board and cut it."
+				""
+				"&6Why it matters:&r Cutting gives you slices and minced meat that whole ingredients cannot replace. A knife also gets straw from grass."
+				""
+				"&6Co-op tip:&r One player cuts while another cooks. It keeps the kitchen moving."
+			]
+			icon: "farmersdelight:cutting_board"
+			id: "4E18020500000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020500001001", type: "item", item: "farmersdelight:cutting_board", count: 1L }
+				{ id: "4E18020500001002", type: "item", item: "farmersdelight:iron_knife", count: 1L }
+			]
+			title: "Knife and Board"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020500000000"]
+			description: [
+				"&6What to do:&r Place a cooking pot on a lit stove, and use a skillet for quick frying."
+				""
+				"&6Why it matters:&r The pot cooks full meals with up to six ingredients. They last much longer than simple food."
+				""
+				"&6Co-op tip:&r Keep a chest with bowls next to the stove so that anybody can serve themselves."
+			]
+			icon: "farmersdelight:stove"
+			id: "4E18020600000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020600001001", type: "item", item: "farmersdelight:stove", count: 1L }
+				{ id: "4E18020600001002", type: "item", item: "farmersdelight:cooking_pot", count: 1L }
+				{ id: "4E18020600001003", type: "item", item: "farmersdelight:skillet", count: 1L }
+			]
+			title: "The Cooking Pot"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020600000000"]
+			description: [
+				"&6What to do:&r Cook vegetable soup, beef stew and fried rice."
+				""
+				"&6Why it matters:&r Three different meals fill all three food slots and give you far more health than bread."
+				""
+				"&6Co-op tip:&r Send a set of three to Greed's miners. They can pay you in iron and coal."
+			]
+			icon: "farmersdelight:vegetable_soup"
+			id: "4E18020700000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020700001001", type: "item", item: "farmersdelight:vegetable_soup", count: 2L }
+				{ id: "4E18020700001002", type: "item", item: "farmersdelight:beef_stew", count: 2L }
+				{ id: "4E18020700001003", type: "item", item: "farmersdelight:fried_rice", count: 2L }
+			]
+			title: "Starter Meals"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020700000000"]
+			description: [
+				"&6What to do:&r Pack your harvest into crates and stack them in a cellar. Crate Delight adds crates for many other foods."
+				""
+				"&6Why it matters:&r A crate holds nine items in one slot, so a small cellar can feed a large house."
+				""
+				"&6Co-op tip:&r Label the rows, so that guests know what they may take."
+			]
+			icon: "farmersdelight:tomato_crate"
+			id: "4E18020800000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020800001001", type: "item", item: "farmersdelight:tomato_crate", count: 2L }
+				{ id: "4E18020800001002", type: "item", item: "farmersdelight:cabbage_crate", count: 2L }
+				{ id: "4E18020800001003", type: "checkmark", title: "We have a cellar for our crates" }
+			]
+			title: "Crates in the Cellar"
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020800000000"]
+			description: [
+				"&6What to do:&r Eat three different meals, one after the other, and watch your health bar grow."
+				""
+				"&6Why it matters:&r SOL: Valheim removes the hunger bar. Your health comes from what you have eaten, so an empty stomach means a weak fighter."
+				""
+				"&6Co-op tip:&r Remind your team to eat before a fight and not in the middle of it."
+			]
+			id: "4E18020900000000"
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020900001001", type: "checkmark", title: "I have filled all three food slots with different meals" }
+			]
+			title: "Three Full Slots"
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020900000000"]
+			description: [
+				"&6What to do:&r Bake pumpkin pies and bottle some honey, then claim the reward. It reports Gluttony as ready for Apprentice."
+				""
+				"&6Why it matters:&r Pies and honey are the trade of House Gluttony. Once all houses are ready or present, the next ceremony opens the Nether."
+				""
+				"&6Co-op tip:&r Place a campfire under the hive to keep the bees calm while you collect."
+			]
+			icon: "minecraft:pumpkin_pie"
+			id: "4E18020A00000000"
+			rewards: [
+				{ id: "4E18020A00002001", type: "command", title: "Report Gluttony as ready", command: "/helianthus gate ready \"gluttony\" apprentice_tier", elevate_perms: true, team_reward: true }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18020A00001001", type: "item", item: "minecraft:pumpkin_pie", count: 8L }
+				{ id: "4E18020A00001002", type: "item", item: "minecraft:honey_bottle", count: 4L }
+			]
+			title: "Sweet Tooth"
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E18020A00000000"]
+			description: [
+				"&6What to do:&r Cook steak and potatoes and mutton chops, and place a honey glazed ham as a feast."
+				""
+				"&6Why it matters:&r A feast is a block that several players can eat from. It is the easiest way to feed a group."
+				""
+				"&6Co-op tip:&r Place the ham at the altar before a ceremony. People stay longer where there is food."
+			]
+			icon: "farmersdelight:steak_and_potatoes"
+			id: "4E18020B00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18020B00001001", type: "item", item: "farmersdelight:steak_and_potatoes", count: 4L }
+				{ id: "4E18020B00001002", type: "item", item: "farmersdelight:roasted_mutton_chops", count: 4L }
+				{ id: "4E18020B00001003", type: "item", item: "farmersdelight:honey_glazed_ham_block", count: 1L }
+			]
+			title: "Full Meals"
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18020B00000000"]
+			description: [
+				"&6What to do:&r Build a keg and craft tankards from Brewin' and Chewin'."
+				""
+				"&6Why it matters:&r The keg ferments drinks over time. Some recipes need a cold or a warm place, so look at the temperature."
+				""
+				"&6Co-op tip:&r Keep the keg near the kitchen and check it between other jobs."
+			]
+			icon: "brewinandchewin:keg"
+			id: "4E18020C00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18020C00001001", type: "item", item: "brewinandchewin:keg", count: 1L }
+				{ id: "4E18020C00001002", type: "item", item: "brewinandchewin:tankard", count: 4L }
+			]
+			title: "The First Keg"
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18020C00000000"]
+			description: [
+				"&6What to do:&r Ferment wheat into beer and honey into mead."
+				""
+				"&6Why it matters:&r Drinks give useful effects, but also make you tipsy. Do not mine next to lava after the third one."
+				""
+				"&6Co-op tip:&r Invite the other houses for a tasting. It is a good moment to plan the next tier."
+			]
+			icon: "brewinandchewin:beer"
+			id: "4E18020D00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18020D00001001", type: "item", item: "brewinandchewin:beer", count: 4L }
+				{ id: "4E18020D00001002", type: "item", item: "brewinandchewin:mead", count: 4L }
+			]
+			title: "Beer and Mead"
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18020D00000000"]
+			description: [
+				"&6What to do:&r Find wild grapes, plant the seeds and let the vines grow along a lattice or a stem."
+				""
+				"&6Why it matters:&r Grapes are the base of every wine in Vinery. Different regions have different kinds."
+				""
+				"&6Co-op tip:&r Plant more than you need. Vines are slow at first but give fruit for the whole season."
+			]
+			icon: "vinery:red_grape"
+			id: "4E18020E00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18020E00001001", type: "item", item: "vinery:red_grape", count: 8L }
+				{ id: "4E18020E00001002", type: "item", item: "vinery:white_grape", count: 8L }
+			]
+			title: "The Vineyard"
+			x: 6.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18020E00000000"]
+			description: [
+				"&6What to do:&r Press apples, fill the fermentation barrel and make your first wine."
+				""
+				"&6Why it matters:&r Wine gets stronger with age, so bottles that you store now will help you much later."
+				""
+				"&6Co-op tip:&r Lay down a few bottles for the Grandmaster ceremony and do not tell anyone where."
+			]
+			icon: "vinery:fermentation_barrel"
+			id: "4E18020F00000000"
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18020F00001001", type: "item", item: "vinery:fermentation_barrel", count: 1L }
+				{ id: "4E18020F00001002", type: "item", item: "vinery:apple_press", count: 1L }
+				{ id: "4E18020F00001003", type: "item", item: "vinery:apple_wine", count: 2L }
+			]
+			title: "Press and Barrel"
+			x: 8.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18020F00000000"]
+			description: [
+				"&6What to do:&r Go fishing and cook three dishes from Ocean's Delight, then claim the reward. It reports Gluttony as ready for Master."
+				""
+				"&6Why it matters:&r Seafood adds a new group of meals, so you can change your menu before every trip."
+				""
+				"&6Co-op tip:&r Fish together at night with a light on the pier, and let one player watch for drowned."
+			]
+			icon: "oceansdelight:seagrass_salad"
+			id: "4E18021000000000"
+			rewards: [
+				{ id: "4E18021000002001", type: "command", title: "Report Gluttony as ready", command: "/helianthus gate ready \"gluttony\" master_tier", elevate_perms: true, team_reward: true }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18021000001001", type: "item", item: "oceansdelight:seagrass_salad", count: 2L }
+				{ id: "4E18021000001002", type: "item", item: "oceansdelight:stuffed_cod", count: 2L }
+				{ id: "4E18021000001003", type: "item", item: "oceansdelight:fugu_roll", count: 2L }
+			]
+			title: "Catch of the Day"
+			x: 10.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E18021000000000"]
+			description: [
+				"&6What to do:&r Hunt hoglins and ghasts and cook them with My Nether's Delight."
+				""
+				"&6Why it matters:&r The Nether has its own ingredients, and its meals help you to survive there."
+				""
+				"&6Co-op tip:&r Hoglins hit hard. Ask a fighter from Vanity to come along and pay with the first plate."
+			]
+			icon: "mynethersdelight:hoglin_loin"
+			id: "4E18021100000000"
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18021100001001", type: "item", item: "mynethersdelight:hoglin_loin", count: 4L }
+				{ id: "4E18021100001002", type: "item", item: "mynethersdelight:ghasta", count: 2L }
+				{ id: "4E18021100001003", type: "item", item: "mynethersdelight:hotdog", count: 4L }
+			]
+			title: "Nether Kitchen"
+			x: 0.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18021100000000"]
+			description: [
+				"&6What to do:&r Collect crimson and warped grapes and set up a crimson fermentation barrel."
+				""
+				"&6Why it matters:&r NetherVinery wines have stronger effects than those from the Overworld."
+				""
+				"&6Co-op tip:&r Build a small fenced vineyard near your portal so that nobody has to travel far."
+			]
+			icon: "nethervinery:crimson_fermentation_barrel"
+			id: "4E18021200000000"
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18021200001001", type: "item", item: "nethervinery:crimson_fermentation_barrel", count: 1L }
+				{ id: "4E18021200001002", type: "item", item: "nethervinery:crimson_grape", count: 8L }
+				{ id: "4E18021200001003", type: "item", item: "nethervinery:warped_grape", count: 8L }
+			]
+			title: "Wine from the Nether"
+			x: 2.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18021200000000"]
+			description: [
+				"&6What to do:&r Bring ingredients home from the Twilight Forest and cook a dish from Twilight's Flavors & Delight."
+				""
+				"&6Why it matters:&r Twilight animals and plants give meals that you cannot make anywhere else."
+				""
+				"&6Co-op tip:&r Join a boss trip as the cook. The team gets fed and you get the rare ingredients."
+			]
+			id: "4E18021300000000"
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18021300001001", type: "checkmark", title: "We have cooked a meal from the Twilight Forest" }
+			]
+			title: "Twilight's Flavor"
+			x: 4.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18021300000000"]
+			description: [
+				"&6What to do:&r Build a straw golem on your field and craft a straw hat for it."
+				""
+				"&6Why it matters:&r Straw golems harvest ripe crops and carry them to a chest, so you have more time to cook."
+				""
+				"&6Co-op tip:&r Protect the field with a fence and lights. Golems are brave but not strong."
+			]
+			icon: "strawgolem:straw_hat"
+			id: "4E18021400000000"
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18021400001001", type: "item", item: "strawgolem:straw_hat", count: 1L }
+				{ id: "4E18021400001002", type: "checkmark", title: "A straw golem works on our field" }
+			]
+			title: "Helping Hands of Straw"
+			x: 6.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18021400000000"]
+			description: [
+				"&6What to do:&r Cook spicy stews and nether burgers for a banquet, then claim the reward. It reports Gluttony as ready for Grandmaster."
+				""
+				"&6Why it matters:&r A house that can feed a raid from the Nether is ready for the End, which the next ceremony opens."
+				""
+				"&6Co-op tip:&r Invite all three houses. It is the best moment to divide the work for the End."
+			]
+			icon: "mynethersdelight:spicy_hoglin_stew"
+			id: "4E18021500000000"
+			rewards: [
+				{ id: "4E18021500002001", type: "command", title: "Report Gluttony as ready", command: "/helianthus gate ready \"gluttony\" grandmaster_tier", elevate_perms: true, team_reward: true }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18021500001001", type: "item", item: "mynethersdelight:spicy_hoglin_stew", count: 4L }
+				{ id: "4E18021500001002", type: "item", item: "mynethersdelight:nether_burger", count: 4L }
+			]
+			title: "The Infernal Banquet"
+			x: 8.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4E18021500000000"]
+			description: [
+				"&6What to do:&r Build an end stove, then bake a pie and make wine from chorus fruit."
+				""
+				"&6Why it matters:&r End's Delight turns the strange plants of the End into proper food."
+				""
+				"&6Co-op tip:&r Bring building blocks and slow falling. Most accidents happen while picking chorus."
+			]
+			icon: "ends_delight:end_stove"
+			id: "4E18021600000000"
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E18021600001001", type: "item", item: "ends_delight:end_stove", count: 1L }
+				{ id: "4E18021600001002", type: "item", item: "ends_delight:chorus_fruit_pie", count: 2L }
+				{ id: "4E18021600001003", type: "item", item: "ends_delight:chorus_fruit_wine", count: 2L }
+			]
+			title: "Chorus Cuisine"
+			x: 0.0d
+			y: 8.0d
+		}
+		{
+			dependencies: ["4E18021600000000"]
+			description: [
+				"&6What to do:&r Help to beat a boss from Cataclysm and cook what it drops with L_Ender's Delight."
+				""
+				"&6Why it matters:&r The strongest enemies give the strongest meals. One dish can decide the next fight."
+				""
+				"&6Co-op tip:&r Agree before the fight that the cook gets the meat."
+			]
+			id: "4E18021700000000"
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E18021700001001", type: "checkmark", title: "We have cooked a meal from a Cataclysm boss" }
+			]
+			title: "Food for Giants"
+			x: 2.0d
+			y: 8.0d
+		}
+		{
+			dependencies: ["4E18021700000000"]
+			description: [
+				"&6What to do:&r Serve dragon steak and a whole dragon leg to players of all three houses."
+				""
+				"&6Why it matters:&r This is the end of Gluttony's questline. Nobody on the server has to fight hungry any more."
+				""
+				"&6Co-op tip:&r Set the table at the altar where the season began."
+			]
+			icon: "ends_delight:roasted_dragon_steak"
+			id: "4E18021800000000"
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E18021800001001", type: "item", item: "ends_delight:roasted_dragon_steak", count: 4L }
+				{ id: "4E18021800001002", type: "item", item: "ends_delight:dragon_leg_with_sauce_block", count: 1L }
+				{ id: "4E18021800001003", type: "checkmark", title: "All three houses have eaten at our table" }
+			]
+			title: "The Dragon's Banquet"
+			x: 4.0d
+			y: 8.0d
+		}
+	]
+	subtitle: ["Food and farming, for members of House Gluttony"]
+	title: "House of Gluttony"
+}
