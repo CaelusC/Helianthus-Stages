@@ -145,8 +145,10 @@ AStages itself allows every item that no restriction names. `helianthus_gating.j
 - `stages` uses the `astagesStage` names, in the order they unlock. An item listed twice, also through a tag, opens with the earlier stage.
 - Whatever is not listed stays locked for good, because nothing grants `unlistedStage`. That covers command blocks, spawn eggs and spawners.
 - `dimensions` locks a dimension until a stage.
+- `mods` (optional, per stage) opens a whole mod with that stage and locks it before. A later stage can hold back single items of it by listing them, an earlier one can open single items.
+- `recipes` (optional, per stage) locks all recipes of a namespace until that stage, for mods that only add recipes.
 
-Only `minecraft` is in `denyMods`. Items of other mods stay open until you add the mod id there and list its items, so do this for every content mod.
+Only `minecraft` is in `denyMods`. Items of other mods stay open until you add the mod id there and list its items, so do this for every content mod, or name the mod under `mods` of a stage. The live Season 1 list does that, see [season-1-allowlist.md](season-1-allowlist.md).
 
 `helianthus_high_risk.json` is only read by the tests: `never` may not be listed at all, and `notEarly` (teleporters, storage with heavy NBT, items used for dupes) may not open in `exempt` or `starter`. Run `./gradlew test runGameTestServer` after editing the vanilla lists.
 
