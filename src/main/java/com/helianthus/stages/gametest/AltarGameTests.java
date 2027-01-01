@@ -425,6 +425,11 @@ public final class AltarGameTests
         helper.assertTrue(data.getStage("first").pledgedHouses().equals(Set.of("b")), "a denied unready changed the readiness");
         helper.assertTrue(dispatcher.execute("helianthus gate unready b first", console) == 1, "the console was refused");
 
+        // Shared rewards are not tied to a house
+        party.set(null);
+        helper.assertTrue(dispatcher.execute("helianthus gate unlock first", reward) == 1 && data.getStage("first").unlocked(),
+                "a player without a party was refused a shared unlock");
+
         removePlayer(helper, player);
         helper.succeed();
     }
