@@ -57,7 +57,8 @@ Then run `/helianthus gate reload` and `/god reload`. Each switch starts from `s
 | Seal HUD | After `starter`, stand at the altar. Then claim `[TEST] Open Seal: Novice` | Sealed, then the ceremony starts |
 | Quorum | `party`, stand at the altar as one house. Then mark the others ready from the console | `Quorum Pending`, then it runs |
 | Atomic tier | `atomic-tiers`, open the seal and run the Novice ceremony | `/helianthus gate status` shows `novice_tier` and `novice_rites` unlocked together |
-| Ready claim | In the party `greed`, claim Greed: Starter Offering before `starter` is unlocked | `/helianthus gate status` shows Greed as ready |
+| House gate | In the party `vanity`, open the Vanity chapter without the tag and hold 16 white wool. Then run `/tag <player> add house_vanity_member` | House Vanity stays open and Starter Offering does not count the wool. With the tag, the gate finishes within a second and the quests open one after the other |
+| Ready claim | In the party `greed` and with the tag `house_greed_member`, claim Greed: Starter Offering before `starter` is unlocked | `/helianthus gate status` shows Greed as ready |
 | Wrong house | In the party `greed`, claim `[TEST] Greed: Cross-House Trap` | `WRONG_HOUSE` in the log, Vanity is not ready |
 | No house | Without a party, claim `[TEST] Vanity: Reset Drill` | `NO_PARTY` or `UNMAPPED` in the log |
 | No house, shared | Without a party, claim Settle In and `[TEST] Direct Unlock: Starter` | Both work |
@@ -69,6 +70,18 @@ Then run `/helianthus gate reload` and `/god reload`. Each switch starts from `s
 | Monopoly | After `starter`, use a bell. Then `/astages add <player> monopoly_greed` | Restricted, then allowed |
 
 `[TEST] Gluttony: Item Reward` and `[TEST] Vanity: Raw Seal` are authoring mistakes: a house quest whose reward every house can claim. The game allows both. The repository check reports them, and the test expects exactly the mistakes in this pack.
+
+## House gates
+
+Greed, Gluttony and Vanity each start with a gate quest that waits for the tag `house_<h>_member`, and continue as one line of quests. The reset drills are in Test Drills, so they also work without the tag.
+
+Grant the tag with `/tag`, not with `/astages`. When to grant and revoke it is in the [modpack guide](https://github.com/CaelusC/Helianthus-Stages/blob/main/docs/modpack-guide.md#house-questlines).
+
+The repository check fails when a house chapter has no gate, several roots, a fork or a cycle, when a quest depends on a quest of another house, and when a quest needs an item before its stage opens it. If it does not know an item that only a tag opens, add the item to `ITEM_TAGS` in `MockPackTest`.
+
+Edit the SNBT only under `config/ftbquests/quests/`. In the repository that is `modpack_configs/mock/season_1/ftbquests/quests/`.
+
+## Monopolies
 
 The monopolies show how an item can be tied to a house with player stages. AStages does not know houses, so an operator has to grant the stage and take it away when a player leaves.
 

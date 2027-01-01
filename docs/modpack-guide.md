@@ -84,6 +84,47 @@ If the quest does not matter, skip the reset and run `/helianthus gate ready <ho
 
 The sample chapters in `modpack_configs/ftbquests/` have one chapter per stage: gather items, finish the trial that opens the seal, then report the house as ready. The first house to claim a trial opens the seal for everyone.
 
+## House questlines
+
+A chapter that belongs to one house starts with a gate quest, so other players cannot work through it. The [mock pack](mock-pack.md) has one for each house.
+
+- The gate has a single **Game Stage** task for `house_<h>_member`, where `<h>` is the `team` value, for example `house_vanity_member`. Its text says whose questline it is and nothing about the other houses.
+- Every other quest has exactly one dependency: the quest before it.
+- Set `progression_mode: "linear"` on the chapter. With `flexible`, FTB Quests counts items for quests that are still locked.
+- No quest outside the chapter may depend on a quest in it, and the chapter may not depend on another house.
+- Never grant the tag from gods, deals, shared quests or scripts. Players without a house do not need it for shared quests or `/god speak`.
+
+The gate only controls the quest book. `/helianthus gate ready "<house>" <stage>` still checks the party, also when an operator finishes a quest by hand.
+
+### Grant and revoke membership
+
+FTB Quests reads the vanilla player tags here, not AStages stages, so `/astages add` does not open the gate. With a mod that replaces this, such as FTB XMod Compat, test the gate first. `/tag` needs the player to be online.
+
+When a player joins a house:
+
+1. Let them join the FTB party of the house.
+2. Run `/helianthus gate whoami <player>` and check the house and the party ID.
+3. Run `/tag <player> add house_vanity_member`.
+
+Do not grant the tag before they join. Quest progress belongs to the party, and a player's own progress is merged into a party they join.
+
+When a player leaves, is kicked or switches:
+
+1. Run `/tag <player> remove house_vanity_member` before they join another party. One player with the tag opens the gate for the whole party.
+2. Check with `/tag <player> list`.
+3. If the wrong party already finished the gate, remove the tag and then run `/ftbquests change_progress <player> reset <gate quest id>`. This resets the gate for the whole party of that player. Later quests that were already finished need the same.
+
+The old house keeps its progress.
+
+### Rules for writing quests
+
+These also apply to quests written by an AI:
+
+- Edit SNBT only under `config/ftbquests/quests/`. Files in other folders are not loaded.
+- A quest that opens or readies a stage may only ask for items of earlier stages. The same goes for every quest before it. Iron and shields open with `starter`, so they can lead to `novice_tier` but not to `starter`.
+- Keep wood and stone tools, basic food, beds, chests and torches in `exempt`. Players need them before the first ceremony.
+- A stage may not wait for something that only it or a later stage opens.
+
 ## Stage tree
 
 | Stage | `order` | Sealed by | Opens |

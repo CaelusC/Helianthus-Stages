@@ -15,6 +15,7 @@
 - **God screen**: `/god speak <god>` now also opens a screen with the offer, active pacts and debts, and Accept and Decline buttons. The chat lines and commands still work. Hidden costs are never sent to the client.
 - **Sample progression**: the templates now have five stages from `starter` to `endgame_tier`, an allowlist that locks every vanilla item until its stage, FTB Quests chapters and more Season 1 deals. `apprentice_tier` and `master_tier` are gone from the templates, so do not copy the new `stages.json` over a running world.
 - **Season 1 mock pack**: `./gradlew mockPack` builds a zip for Prism with quests for all three houses, test quests for refused claims, and config presets for quorum, pinning and broken files. See `docs/mock-pack.md`.
+- **House questlines**: in the mock pack each house chapter starts with a gate quest for members and continues as one line. Operators grant membership with `/tag <player> add house_<h>_member`, see the modpack guide.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
