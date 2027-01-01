@@ -123,6 +123,11 @@ record GodsConfigValidator(Predicate<String> knownItem)
     {
         if (when.house() != null)
             requireOneOf(when.house(), Set.of(Condition.HOME, Condition.OFF), path + ".house");
+        if (when.stage() != null)
+            requireText(when.stage(), path + ".stage");
+        if (when.notStage() != null)
+            requireText(when.notStage(), path + ".notStage");
+        require(when.stage() == null || !when.stage().equals(when.notStage()), path + ".notStage", "must differ from stage");
     }
 
     private static void weighting(Weighting weighting, String path) throws InvalidConfigException

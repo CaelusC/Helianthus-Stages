@@ -27,5 +27,6 @@
   "gods/red_god/events/health_ended.json",
   "gods/red_god/god.json",
   "gods/red_god/lines/lines.json",
-  "houses.json"
+  "houses.json",
+  "settings.json"
 ]

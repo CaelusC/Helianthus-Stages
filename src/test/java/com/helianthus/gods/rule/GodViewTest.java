@@ -6,6 +6,7 @@ import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodDef;
 import com.helianthus.gods.config.GodsConfig;
+import com.helianthus.gods.config.GodsSettings;
 import com.helianthus.gods.config.Weighting;
 import com.helianthus.gods.state.ActiveDeal;
 import com.helianthus.gods.state.PlayerGodState;
@@ -34,7 +35,7 @@ class GodViewTest
             List.of(new Effect(Effect.LEVELS, 3, null)),
             List.of(new Effect(Effect.ITEM, 7777, "minecraft:nether_star"), new Effect(Effect.DEBT, 8888, null)), 60, 0, "secret_flag", null);
     private final God god = new God(new GodDef("tester", "Tester", "gold", "h", EVEN, EVEN, 0, 30, "Yes", "No"), List.of(), List.of(deal), List.of());
-    private final GodsConfig config = new GodsConfig(List.of(), List.of(god));
+    private final GodsConfig config = new GodsConfig(List.of(), List.of(god), new GodsSettings(true));
     private final ManualClock clock = new ManualClock(1000);
     private final OfferBook book = new OfferBook(clock);
     private final PlayerGodState state = new PlayerGodState();

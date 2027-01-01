@@ -11,9 +11,11 @@ import com.helianthus.gods.state.PlayerGodState;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -68,10 +70,11 @@ class DealRulesTest
     private final ManualClock clock = new ManualClock(1000);
     private final PlayerGodState state = new PlayerGodState();
     private final FakePurse purse = new FakePurse();
+    private final Set<String> stages = new HashSet<>();
 
     private final DealDef honest = deal("honest", List.of(health(4)), List.of(levels(5)), List.of(), 60, null);
     private final DealDef deceptive = deal("deceptive", List.of(item(3)), List.of(levels(2)), List.of(health(3), debt(7)), 0, null);
-    private final DealDef indebtedOnly = deal("settle", List.of(debt(5)), List.of(levels(1)), List.of(), 0, new Condition("home", 1, null, null, "banned"));
+    private final DealDef indebtedOnly = deal("settle", List.of(debt(5)), List.of(levels(1)), List.of(), 0, new Condition("home", 1, null, null, "banned", null, null));
     private final God god = new God(new GodDef("g", "G", "red", "h", new Weighting(1, 1), new Weighting(0.5, 2), 0, 60, "a", "d"),
             List.of(), List.of(honest, deceptive, indebtedOnly), List.of());
 
@@ -186,9 +189,23 @@ class DealRulesTest
         assertTrue(WeightedPicker.pick(List.<Integer>of(), weight -> weight, random).isEmpty());
     }
 
+    @Test
+    void stageConditionsFollowTheServerStages()
+    {
+        Condition after = new Condition(null, null, null, null, null, "first", null);
+        Condition until = new Condition(null, null, null, null, null, null, "first");
+        assertFalse(DealRules.matches(after, god, null, state, stages::contains));
+        assertTrue(DealRules.matches(until, god, null, state, stages::contains));
+        stages.add("first");
+        assertTrue(DealRules.matches(after, god, null, state, stages::contains));
+        assertFalse(DealRules.matches(until, god, null, state, stages::contains));
+        // Combines with the other fields
+        assertFalse(DealRules.matches(new Condition(null, 1, null, null, null, "first", null), god, null, state, stages::contains));
+    }
+
     private List<DealDef> available(String house)
     {
-        return DealRules.available(god, house, state, clock.nowEpochMs());
+        return DealRules.available(god, house, state, stages::contains, clock.nowEpochMs());
     }
 
     private static DealDef deal(String id, List<Effect> gain, List<Effect> cost, List<Effect> hidden, int duration, Condition when)

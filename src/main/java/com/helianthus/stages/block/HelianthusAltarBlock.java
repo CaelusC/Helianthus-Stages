@@ -1,10 +1,14 @@
 package com.helianthus.stages.block;
 
+import com.helianthus.gods.GodShrines;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -16,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -80,8 +85,17 @@ public class HelianthusAltarBlock extends BaseEntityBlock
             if (level.getBlockEntity(pos) instanceof HelianthusAltarBlockEntity altar)
                 altar.close(serverLevel);
             HelianthusSavedData.get(serverLevel).bind(HelianthusSavedData.altarKey(level.dimension().location(), pos), null);
+            GodShrines.unbind(serverLevel, pos, "removal");
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    // GodsModule opens the god on the server. This keeps the client from also using the item in hand
+    @Override
+    @SuppressWarnings("deprecation") // overriding is the supported way to react to a click
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+    {
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     // BaseEntityBlock defaults to INVISIBLE

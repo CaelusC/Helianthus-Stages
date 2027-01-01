@@ -8,11 +8,16 @@ import com.helianthus.gods.config.GodsConfigLoader;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -21,25 +26,30 @@ import org.slf4j.Logger;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
-// Entry point of the gods. The mod class passes in the team lookup, so nothing here depends on com.helianthus.stages.
+// Entry point of the gods. The mod class passes in the team and stage lookups and the altar block, so nothing here depends on com.helianthus.stages.
 public final class GodsModule
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EXPIRY_CHECK_TICKS = 20;
 
     private final GodsService service;
+    private final GodShrines shrines;
 
-    private GodsModule(GodsService service)
+    private GodsModule(GodsService service, GodShrines shrines)
     {
         this.service = service;
+        this.shrines = shrines;
     }
 
-    public static GodsService register(TeamBridge<ServerPlayer> teams, Clock clock, GodScreens screens)
+    public static GodsService register(TeamBridge<ServerPlayer> teams, BiPredicate<ServerPlayer, String> stages,
+                                       Predicate<BlockState> altar, Clock clock, GodScreens screens)
     {
         // RandomGenerator.getDefault() finds no implementation under Forge's module class loader
-        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), teams, clock, new Random(), screens);
-        MinecraftForge.EVENT_BUS.register(new GodsModule(service));
+        GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), teams, stages, clock, new Random(), screens);
+        MinecraftForge.EVENT_BUS.register(new GodsModule(service, new GodShrines(service, altar)));
         return service;
     }
 
@@ -59,6 +69,7 @@ public final class GodsModule
     public void onServerAboutToStart(ServerAboutToStartEvent event)
     {
         service.forgetOffers();
+        shrines.forgetVisits();
         List<String> errors = service.reload(configDirectory());
         if (errors.isEmpty())
             LOGGER.info("Loaded {} god(s)", service.config().gods().size());
@@ -69,7 +80,7 @@ public final class GodsModule
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event)
     {
-        GodCommand.register(event.getDispatcher(), service, GodsModule::configDirectory);
+        GodCommand.register(event.getDispatcher(), service, shrines, GodsModule::configDirectory);
     }
 
     @SubscribeEvent
@@ -86,7 +97,24 @@ public final class GodsModule
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event)
     {
         if (event.getEntity() instanceof ServerPlayer player)
+        {
             service.forgetScreen(player);
+            shrines.forgetVisit(player);
+        }
+    }
+
+    // First, so the claim protection of other mods does not close a shrine. Sneaking with an item still places blocks against it
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event)
+    {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !shrines.isShrine(player.serverLevel(), event.getPos()))
+            return;
+        if (player.isSecondaryUseActive() && !(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()))
+            return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getHand() == InteractionHand.MAIN_HAND)
+            shrines.open(player, event.getPos());
     }
 
     // Fired after death and after leaving the End. Vanilla does not copy attribute modifiers to the new player.

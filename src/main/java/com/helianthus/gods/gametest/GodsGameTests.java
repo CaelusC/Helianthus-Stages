@@ -2,18 +2,35 @@ package com.helianthus.gods.gametest;
 
 import com.helianthus.core.bridge.TeamBridge;
 import com.helianthus.gods.GodScreens;
+import com.helianthus.gods.GodShrines;
 import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.GodsService;
+import com.helianthus.gods.command.GodCommand;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.gods.state.GodsSavedData;
 import com.helianthus.gods.state.PlayerGodState;
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.registry.HelianthusRegistry;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -117,6 +134,74 @@ public final class GodsGameTests
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void playersNeedAnAltarAndOperatorsDoNot(GameTestHelper helper) throws IOException, CommandSyntaxException
+    {
+        List<GodView> views = new ArrayList<>();
+        GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> views.add(view));
+        GodShrines shrines = new GodShrines(service, state -> state.is(HelianthusRegistry.ALTAR_BLOCK.get()));
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        GodCommand.register(dispatcher, service, shrines, () -> null);
+        BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos stone = altar.east();
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        FakePlayer player = player(helper, UUID.randomUUID());
+        player.setPos(Vec3.atBottomCenterOf(altar.above()));
+        CommandSourceStack source = player.createCommandSourceStack().withPermission(0);
+
+        helper.assertTrue(dispatcher.execute("god speak tester", source) == 0 && views.isEmpty(), "a player opened a deal by command");
+        helper.assertTrue(dispatcher.execute("god approach tester", source) == 0 && views.isEmpty(), "a player picked a god without an altar");
+        helper.assertTrue(!shrines.open(player, stone) && views.isEmpty(), "an unbound block opened a deal");
+        helper.assertTrue(shrines.open(player, altar) && last(views).notice() == GodView.Notice.OFFERED, "the altar did not open the god");
+        helper.assertTrue(dispatcher.execute("god approach tester", source) == 1, "the menu of the altar does not work");
+        player.setPos(Vec3.atBottomCenterOf(altar.above(20)));
+        helper.assertTrue(dispatcher.execute("god approach tester", source) == 0, "the menu works from far away");
+        helper.assertTrue(dispatcher.execute("god speak tester", source.withPermission(2)) == 1, "an operator was refused");
+
+        String at = " " + stone.getX() + " " + stone.getY() + " " + stone.getZ();
+        helper.assertTrue(dispatcher.execute("god bind nobody" + at, source.withPermission(2)) == 0, "an unknown god was bound");
+        helper.assertTrue(dispatcher.execute("god bind tester" + at, source.withPermission(2)) == 1, "the block was not bound");
+        helper.assertTrue(shrines.open(player, stone), "the bound block did not open the god");
+        GlobalPos bound = GlobalPos.of(helper.getLevel().dimension(), stone);
+        helper.assertTrue(GodsSavedData.load(GodsSavedData.get(player.server).save(new CompoundTag())).shrine(bound).equals(new GodsSavedData.Shrine("tester", "minecraft:stone")),
+                "the binding was not saved");
+        helper.getLevel().setBlockAndUpdate(stone, Blocks.DIRT.defaultBlockState());
+        helper.assertTrue(!shrines.isShrine(helper.getLevel(), stone), "another block took over the binding");
+        helper.assertTrue(dispatcher.execute("god unbind" + at, source.withPermission(2)) == 1, "the block was not unbound");
+
+        // A removed altar takes its binding along
+        helper.assertTrue(dispatcher.execute("god bind tester " + altar.getX() + " " + altar.getY() + " " + altar.getZ(), source.withPermission(2)) == 1, "the altar was not bound");
+        helper.getLevel().removeBlock(altar, false);
+        helper.assertTrue(!GodShrines.unbind(helper.getLevel(), altar, "test"), "the altar left its binding behind");
+        GodsSavedData.get(player.server).forget(player.getUUID());
+        helper.succeed();
+    }
+
+    // Goes through the event and the module that is registered with the game, which runs the bundled gods
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void rightClickingAnAltarOpensTheMenu(GameTestHelper helper)
+    {
+        BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.ALTAR_BLOCK.get().defaultBlockState());
+        List<String> messages = new ArrayList<>();
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "visitor"))
+        {
+            @Override
+            public void sendSystemMessage(Component message)
+            {
+                messages.add(message.getString());
+            }
+        };
+        player.setPos(Vec3.atBottomCenterOf(altar.above()));
+        InteractionResult result = player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false));
+        helper.assertTrue(result.consumesAction(), "the click was not handled");
+        helper.assertTrue(messages.size() == 1 && messages.get(0).startsWith("Who do you want to speak to?"), "no menu: " + messages);
+        helper.getLevel().removeBlock(altar, false);
+        helper.succeed();
+    }
+
     private static GodsService service(AtomicLong now, GodScreens screens) throws IOException
     {
         Path dir = Files.createTempDirectory("helianthus-gods-gametest");
@@ -129,7 +214,7 @@ public final class GodsGameTests
             write(dir, "gods/tester/deals/trick.json", "{\"id\":\"trick\",\"name\":\"Trick\",\"pitch\":\"{player}?\",\"weight\":1,\"deceptive\":true,"
                     + "\"gain\":[{\"type\":\"item\",\"item\":\"minecraft:emerald\",\"amount\":70},{\"type\":\"max_health\",\"amount\":4}],"
                     + "\"cost\":[{\"type\":\"levels\",\"amount\":3}],\"hiddenCost\":[{\"type\":\"max_health\",\"amount\":2}],\"durationSeconds\":60}");
-            GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), new NoTeams(), now::get, new Random(1), screens);
+            GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem), new NoTeams(), (player, stage) -> false, now::get, new Random(1), screens);
             List<String> errors = service.reload(dir);
             if (!errors.isEmpty())
                 throw new IllegalStateException("Test config was rejected: " + errors);

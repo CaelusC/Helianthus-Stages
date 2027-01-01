@@ -10,6 +10,7 @@ import com.helianthus.gods.state.PlayerGodState;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public final class DealRules
 {
@@ -23,20 +24,23 @@ public final class DealRules
         return god.def().house().equals(house);
     }
 
-    public static boolean matches(Condition when, God god, String house, PlayerGodState state)
+    // hasStage tells whether the server has a stage
+    public static boolean matches(Condition when, God god, String house, PlayerGodState state, Predicate<String> hasStage)
     {
         int debt = state.debt(god.id());
         return (when.house() == null || when.house().equals(isHome(god, house) ? Condition.HOME : Condition.OFF))
                 && (when.minDebt() == null || debt >= when.minDebt())
                 && (when.maxDebt() == null || debt <= when.maxDebt())
                 && (when.flag() == null || state.flags().contains(when.flag()))
-                && (when.notFlag() == null || !state.flags().contains(when.notFlag()));
+                && (when.notFlag() == null || !state.flags().contains(when.notFlag()))
+                && (when.stage() == null || hasStage.test(when.stage()))
+                && (when.notStage() == null || !hasStage.test(when.notStage()));
     }
 
-    public static List<DealDef> available(God god, String house, PlayerGodState state, long nowEpochMs)
+    public static List<DealDef> available(God god, String house, PlayerGodState state, Predicate<String> hasStage, long nowEpochMs)
     {
         return god.deals().stream()
-                .filter(deal -> matches(deal.when(), god, house, state))
+                .filter(deal -> matches(deal.when(), god, house, state, hasStage))
                 .filter(deal -> !state.isActive(god.id(), deal.id()) && !state.onCooldown(cooldownKey(god.id(), deal.id()), nowEpochMs))
                 .toList();
     }

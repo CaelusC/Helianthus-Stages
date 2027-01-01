@@ -1,9 +1,14 @@
 package com.helianthus.gods.state;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -17,6 +22,12 @@ public final class GodsSavedData extends SavedData
     public static final String NAME = "helianthus_gods";
 
     private final Map<UUID, PlayerGodState> players = new HashMap<>();
+    private final Map<GlobalPos, Shrine> shrines = new HashMap<>();
+
+    // god is a god id or GodShrines.ANY, block the id of the block that was bound
+    public record Shrine(String god, String block)
+    {
+    }
 
     public static GodsSavedData get(MinecraftServer server)
     {
@@ -35,12 +46,40 @@ public final class GodsSavedData extends SavedData
             setDirty();
     }
 
+    // Null without a binding
+    public Shrine shrine(GlobalPos pos)
+    {
+        return shrines.get(pos);
+    }
+
+    public void bindShrine(GlobalPos pos, Shrine shrine)
+    {
+        shrines.put(GlobalPos.of(pos.dimension(), pos.pos().immutable()), shrine);
+        setDirty();
+    }
+
+    // Returns the removed binding, or null
+    public Shrine unbindShrine(GlobalPos pos)
+    {
+        Shrine removed = shrines.remove(pos);
+        if (removed != null)
+            setDirty();
+        return removed;
+    }
+
     public static GodsSavedData load(CompoundTag tag)
     {
         GodsSavedData data = new GodsSavedData();
         CompoundTag players = tag.getCompound("players");
         for (String id : players.getAllKeys())
             data.players.put(UUID.fromString(id), loadPlayer(players.getCompound(id)));
+        for (Tag entry : tag.getList("shrines", Tag.TAG_COMPOUND))
+        {
+            CompoundTag shrine = (CompoundTag) entry;
+            GlobalPos pos = GlobalPos.of(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(shrine.getString("dimension"))),
+                    BlockPos.of(shrine.getLong("pos")));
+            data.shrines.put(pos, new Shrine(shrine.getString("god"), shrine.getString("block")));
+        }
         return data;
     }
 
@@ -50,6 +89,16 @@ public final class GodsSavedData extends SavedData
         CompoundTag saved = new CompoundTag();
         players.forEach((id, state) -> saved.put(id.toString(), savePlayer(state)));
         tag.put("players", saved);
+        ListTag savedShrines = new ListTag();
+        shrines.forEach((pos, shrine) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("dimension", pos.dimension().location().toString());
+            entry.putLong("pos", pos.pos().asLong());
+            entry.putString("god", shrine.god());
+            entry.putString("block", shrine.block());
+            savedShrines.add(entry);
+        });
+        tag.put("shrines", savedShrines);
         return tag;
     }
 

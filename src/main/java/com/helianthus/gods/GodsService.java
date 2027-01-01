@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 // Connects the rules to live players. Runs on the server thread only.
@@ -44,6 +46,7 @@ public final class GodsService
 
     private final GodsConfigLoader loader;
     private final TeamBridge<ServerPlayer> teams;
+    private final BiPredicate<ServerPlayer, String> stages;
     private final Clock clock;
     private final RandomGenerator random;
     private final GodScreens screens;
@@ -51,10 +54,13 @@ public final class GodsService
     // The god each player last opened the screen for, which is the one to show when something changes
     private final Map<UUID, String> viewedGods = new HashMap<>();
 
-    public GodsService(GodsConfigLoader loader, TeamBridge<ServerPlayer> teams, Clock clock, RandomGenerator random, GodScreens screens)
+    // stages tells whether the player's server has a stage
+    public GodsService(GodsConfigLoader loader, TeamBridge<ServerPlayer> teams, BiPredicate<ServerPlayer, String> stages, Clock clock,
+                       RandomGenerator random, GodScreens screens)
     {
         this.loader = loader;
         this.teams = teams;
+        this.stages = stages;
         this.clock = clock;
         this.random = random;
         this.screens = screens;
@@ -153,7 +159,7 @@ public final class GodsService
         List<Candidate> candidates = new ArrayList<>();
         for (God god : gods)
             for (EventDef event : god.events())
-                if (event.on().equals(trigger) && DealRules.matches(event.when(), god, house, state)
+                if (event.on().equals(trigger) && DealRules.matches(event.when(), god, house, state, hasStage(player))
                         && !state.onCooldown(eventKey(god, event), now) && random.nextDouble() < event.chance())
                     candidates.add(new Candidate(god, event));
         WeightedPicker.pick(candidates, candidate -> 1, random).ifPresent(chosen -> {
@@ -241,7 +247,7 @@ public final class GodsService
         long now = clock.nowEpochMs();
         PlayerGodState state = state(player);
         String house = houseId(player);
-        var deal = WeightedPicker.pick(DealRules.available(god, house, state, now), option -> option.weight(), random);
+        var deal = WeightedPicker.pick(DealRules.available(god, house, state, hasStage(player), now), option -> option.weight(), random);
         if (deal.isEmpty())
         {
             say(player, god, LineDef.NO_OFFER, null);
@@ -300,7 +306,7 @@ public final class GodsService
         PlayerGodState state = state(player);
         String house = houseId(player);
         List<LineDef> lines = god.lines().stream()
-                .filter(line -> line.on().equals(trigger) && DealRules.matches(line.when(), god, house, state)).toList();
+                .filter(line -> line.on().equals(trigger) && DealRules.matches(line.when(), god, house, state, hasStage(player))).toList();
         WeightedPicker.pick(lines, LineDef::weight, random).ifPresent(line -> sendLine(player, god, format(player, god, line.text(), quote)));
     }
 
@@ -338,7 +344,12 @@ public final class GodsService
         return teams.getTeamShortName(player).flatMap(team -> TeamMatcher.find(config().houses(), HouseDef::team, team));
     }
 
-    private String houseId(ServerPlayer player)
+    private Predicate<String> hasStage(ServerPlayer player)
+    {
+        return stage -> stages.test(player, stage);
+    }
+
+    String houseId(ServerPlayer player)
     {
         return house(player).map(HouseDef::id).orElse(null);
     }
@@ -354,7 +365,7 @@ public final class GodsService
         return fail(player, "That offer is no longer open");
     }
 
-    private static boolean fail(ServerPlayer player, String message)
+    static boolean fail(ServerPlayer player, String message)
     {
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED));
         return false;
@@ -370,7 +381,7 @@ public final class GodsService
         return data(player).player(player.getUUID());
     }
 
-    private static ChatFormatting color(God god)
+    static ChatFormatting color(God god)
     {
         return ChatFormatting.getByName(god.def().color());
     }

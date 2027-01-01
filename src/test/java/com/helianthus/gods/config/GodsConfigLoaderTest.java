@@ -92,6 +92,31 @@ class GodsConfigLoaderTest
         assertEquals(before - 1, loader.get().gods().size());
     }
 
+    @Test
+    void stageConditionsAreValidated() throws IOException
+    {
+        String deal = deal("false", "[]", "levels");
+        String open = deal.substring(0, deal.length() - 1) + ", \"when\": ";
+        assertRejected(open + "{\"stage\": \" \"}}", "$.when.stage: is required");
+        assertRejected(open + "{\"stage\": \"a\", \"notStage\": \"a\"}}", "$.when.notStage: must differ from stage");
+    }
+
+    @Test
+    void altarIsRequiredUnlessTurnedOff() throws IOException
+    {
+        assertTrue(loader.get().settings().requireAltarForGods());
+        Files.writeString(dir.resolve("settings.json"), "{}");
+        assertEquals(List.of(), loader.reload(dir));
+        assertTrue(loader.get().settings().requireAltarForGods());
+        Files.writeString(dir.resolve("settings.json"), "{\"require_altar_for_gods\": false}");
+        assertEquals(List.of(), loader.reload(dir));
+        assertFalse(loader.get().settings().requireAltarForGods());
+        // An instance from before this file gets it on the next load
+        Files.delete(dir.resolve("settings.json"));
+        assertEquals(List.of(), loader.reload(dir));
+        assertTrue(loader.get().settings().requireAltarForGods());
+    }
+
     private void assertRejected(String json, String error) throws IOException
     {
         String god = loader.get().gods().get(0).id();

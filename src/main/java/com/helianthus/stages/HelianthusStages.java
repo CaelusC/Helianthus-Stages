@@ -4,9 +4,11 @@ import com.helianthus.core.time.Clock;
 import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.GodsService;
 import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.registry.HelianthusRegistry;
+import com.helianthus.stages.state.HelianthusSavedData;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -34,8 +36,11 @@ public class HelianthusStages
         // Load the JSON configs from config/helianthus_stages/, generating defaults on first run
         ConfigManager.load(FMLPaths.CONFIGDIR.get().resolve(ConfigManager.DIRECTORY));
 
+        AStagesBridge astages = AStagesBridge.create();
         // The gods have their own house list, so they only need the raw team names from the bridge
-        GodsService gods = GodsModule.register(TeamsBridge.create(List::of), Clock.SYSTEM, HelianthusNetwork::showGod);
+        GodsService gods = GodsModule.register(TeamsBridge.create(List::of),
+                (player, stage) -> HelianthusSavedData.get(player.serverLevel()).getStage(stage).unlocked() || astages.serverHasStage(stage),
+                state -> state.is(HelianthusRegistry.ALTAR_BLOCK.get()), Clock.SYSTEM, HelianthusNetwork::showGod);
 
         // Register the network channel and its packets; answers to god offers go to the gods
         HelianthusNetwork.register(gods);
