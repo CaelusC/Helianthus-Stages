@@ -6,8 +6,21 @@
 	icon: "minecraft:gold_ingot"
 	id: "4E13040000000000"
 	order_index: 3
+	progression_mode: "linear"
 	quests: [
 		{
+			description: ["This questline belongs to House Greed. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			id: "4E13040700000000"
+			tags: ["house_greed_gate"]
+			tasks: [
+				{ id: "4E13040700001001", type: "gamestage", stage: "house_greed_member", title: "Be a member of House Greed" }
+			]
+			title: "House Greed"
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13040700000000"]
 			description: ["Marks Greed ready for the Starter tier. Only Greed players can claim it."]
 			id: "4E13040100000000"
 			rewards: [
@@ -75,19 +88,6 @@
 			title: "Greed: Endgame Offering"
 			x: 8.0d
 			y: 0.0d
-		}
-		{
-			description: ["Claim it from the wrong party, reset the reward id, then claim it as Greed. Nothing else depends on it."]
-			id: "4E13040600000000"
-			rewards: [
-				{ id: "4E13040600002001", type: "command", command: "/helianthus gate ready \"greed\" endgame_tier", elevate_perms: true, team_reward: true }
-			]
-			tasks: [
-				{ id: "4E13040600001001", type: "checkmark", title: "Claim the drill" }
-			]
-			title: "[TEST] Greed: Reset Drill"
-			x: 0.0d
-			y: 2.0d
 		}
 	]
 	title: "Greed"

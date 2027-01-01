@@ -72,6 +72,45 @@
 			x: 0.0d
 			y: 2.0d
 		}
+		{
+			description: ["Claim it from the wrong party, reset the reward id, then claim it as Greed. Nothing else depends on it."]
+			id: "4E13040600000000"
+			rewards: [
+				{ id: "4E13040600002001", type: "command", command: "/helianthus gate ready \"greed\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13040600001001", type: "checkmark", title: "Claim the drill" }
+			]
+			title: "[TEST] Greed: Reset Drill"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			description: ["Claim it from the wrong party, reset the reward id, then claim it as Gluttony. Nothing else depends on it."]
+			id: "4E13050600000000"
+			rewards: [
+				{ id: "4E13050600002001", type: "command", command: "/helianthus gate ready \"gluttony\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13050600001001", type: "checkmark", title: "Claim the drill" }
+			]
+			title: "[TEST] Gluttony: Reset Drill"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			description: ["Claim it from the wrong party, reset the reward id, then claim it as Vanity. Nothing else depends on it."]
+			id: "4E13060600000000"
+			rewards: [
+				{ id: "4E13060600002001", type: "command", command: "/helianthus gate ready \"vanity\" endgame_tier", elevate_perms: true, team_reward: true }
+			]
+			tasks: [
+				{ id: "4E13060600001001", type: "checkmark", title: "Claim the drill" }
+			]
+			title: "[TEST] Vanity: Reset Drill"
+			x: 6.0d
+			y: 2.0d
+		}
 	]
 	title: "Test Drills"
 }

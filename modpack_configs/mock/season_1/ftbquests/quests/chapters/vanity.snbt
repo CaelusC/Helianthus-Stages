@@ -6,8 +6,21 @@
 	icon: "minecraft:pink_dye"
 	id: "4E13060000000000"
 	order_index: 5
+	progression_mode: "linear"
 	quests: [
 		{
+			description: ["This questline belongs to House Vanity. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			id: "4E13060700000000"
+			tags: ["house_vanity_gate"]
+			tasks: [
+				{ id: "4E13060700001001", type: "gamestage", stage: "house_vanity_member", title: "Be a member of House Vanity" }
+			]
+			title: "House Vanity"
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13060700000000"]
 			description: ["Marks Vanity ready for the Starter tier. Only Vanity players can claim it."]
 			id: "4E13060100000000"
 			rewards: [
@@ -75,19 +88,6 @@
 			title: "Vanity: Endgame Offering"
 			x: 8.0d
 			y: 0.0d
-		}
-		{
-			description: ["Claim it from the wrong party, reset the reward id, then claim it as Vanity. Nothing else depends on it."]
-			id: "4E13060600000000"
-			rewards: [
-				{ id: "4E13060600002001", type: "command", command: "/helianthus gate ready \"vanity\" endgame_tier", elevate_perms: true, team_reward: true }
-			]
-			tasks: [
-				{ id: "4E13060600001001", type: "checkmark", title: "Claim the drill" }
-			]
-			title: "[TEST] Vanity: Reset Drill"
-			x: 0.0d
-			y: 2.0d
 		}
 	]
 	title: "Vanity"

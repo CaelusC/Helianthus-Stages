@@ -6,8 +6,21 @@
 	icon: "minecraft:cooked_beef"
 	id: "4E13050000000000"
 	order_index: 4
+	progression_mode: "linear"
 	quests: [
 		{
+			description: ["This questline belongs to House Gluttony. It opens once an operator has confirmed you as a member. Everyone can still play the shared quests."]
+			id: "4E13050700000000"
+			tags: ["house_gluttony_gate"]
+			tasks: [
+				{ id: "4E13050700001001", type: "gamestage", stage: "house_gluttony_member", title: "Be a member of House Gluttony" }
+			]
+			title: "House Gluttony"
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E13050700000000"]
 			description: ["Marks Gluttony ready for the Starter tier. Only Gluttony players can claim it."]
 			id: "4E13050100000000"
 			rewards: [
@@ -75,19 +88,6 @@
 			title: "Gluttony: Endgame Offering"
 			x: 8.0d
 			y: 0.0d
-		}
-		{
-			description: ["Claim it from the wrong party, reset the reward id, then claim it as Gluttony. Nothing else depends on it."]
-			id: "4E13050600000000"
-			rewards: [
-				{ id: "4E13050600002001", type: "command", command: "/helianthus gate ready \"gluttony\" endgame_tier", elevate_perms: true, team_reward: true }
-			]
-			tasks: [
-				{ id: "4E13050600001001", type: "checkmark", title: "Claim the drill" }
-			]
-			title: "[TEST] Gluttony: Reset Drill"
-			x: 0.0d
-			y: 2.0d
 		}
 	]
 	title: "Gluttony"
