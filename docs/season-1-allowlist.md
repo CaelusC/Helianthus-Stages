@@ -36,50 +36,64 @@ Each tier needs the one before it and a ceremony with all three houses. Houses f
 
 ## Shared questbook
 
-`modpack_configs/season_1/config/ftbquests/quests/chapters/` has three chapters for everyone, with or without a house: `shared_foundations`, `shared_frontier` and `shared_commons`. To install, copy them to `config/ftbquests/quests/chapters/`, and `data.snbt` with the title to the folder above.
+The quest book in `modpack_configs/season_1/config/ftbquests/quests/` has three chapter groups, in this order:
+
+| Group | Chapters |
+| --- | --- |
+| Your House | `greed`, `gluttony`, `vanity` |
+| Main Progression | `shared_foundations` (The First Days), `shared_frontier` (Beyond the Overworld) |
+| World & Utility | `world_utility` (Packs, Saddles & Roads), `towns_and_kin` (Towns, Workers & Kin), `the_hunt` (The Hunt), `hearth_and_craft` (Hearth & Craft) |
+
+To install, copy the whole `quests` folder to `config/ftbquests/`, with `chapter_groups.snbt` and `data.snbt`. Delete `chapters/shared_commons.snbt` from an older install: its quests moved to `world_utility` and `towns_and_kin` with the same ids, and ids must not exist twice.
+
+The last two groups are for everyone, with or without a house.
 
 - **Ready means the next tier**: finishing the work of a tier readies a house for the one after it. The last novice quest of each house runs `gate ready "<house>" apprentice_tier`, the last apprentice quest `master_tier`, and so on. That reward belongs in the house chapters. Shared quests only explain it and run no commands.
 - **The first ceremony** (`novice_tier`) is readied by the three Tier 0 quests at the start of each house chapter. A house can also bring its quorum to the altar.
 - **Tier tags**: a shared quest that needs a tier carries it as a quest tag, for example `tags: ["novice_tier"]`. Without a tag it is Tier 0. `SeasonAllowlistTest` checks items, rewards, dimensions and dependencies against it.
-- **Mods without an allowlist entry**, such as Sophisticated Backpacks and Wares, use checkmarks instead of item tasks. AStages does not lock them; backpack upgrades follow the tiers through their iron, gold, diamond and netherite.
+- **Mods without an allowlist entry**, such as Sophisticated Backpacks, Wares, Chipped and Supplementaries, use checkmarks instead of item tasks. AStages does not lock them; backpack upgrades follow the tiers through their iron, gold, diamond and netherite.
+
+- **Text**: descriptions are short prose without fixed headings, and every title is used once. Write `&` as `\\&` in the SNBT, because FTB Quests reads a plain `&` as a color code and shows an error.
 
 Check on the first boot with the real pack:
 
-- `twilightforest:twilight_forest` is the only Twilight Forest id in the quests. Enter the forest and see that `Twilight Gate` completes. Run `/forge dimensions` if it does not.
+- `twilightforest:twilight_forest` is the only Twilight Forest id in the quests. Enter the forest and see that `A Puddle Full of Stars` completes. Run `/forge dimensions` if it does not.
 - `logs/kubejs/server.log` has no `unknown item` line, and the quest book shows no missing items or icons. The script only checks allowlist items, so look at the quests that use `notreepunching` and `map_atlases` too.
 
 ## House questbooks
 
 `greed`, `gluttony` and `vanity` in the same folder are the live house chapters. Install them the same way. Do not mix them with the mock pack, which has chapters with the same names.
 
+The chapters also tell the houses apart: Greed mines, smiths and builds machines, Gluttony farms, brews and cooks, and Vanity casts spells, scouts and guards. Each text names what a house needs from the other two.
+
 Each one starts with a gate quest for `house_<house>_member` and continues as one line from Tier 0 to `grandmaster_tier`. See the [modpack guide](modpack-guide.md) for how the tag is set. The only rewards are the hand-ins, because items would go to whoever claims them. There is none after the Grandmaster quests, as no stage follows.
 
 | House | Quest | Readies | Reward ID |
 | --- | --- | --- | --- |
-| greed | Opening Bid | `novice_tier` | `4E18010400002001` |
-| greed | The Treasury | `apprentice_tier` | `4E18010A00002001` |
-| greed | Bridge: A Miner's Lunch | `master_tier` | `4E18011000002001` |
-| greed | The Netherite Reserve | `grandmaster_tier` | `4E18011500002001` |
-| gluttony | Opening Course | `novice_tier` | `4E18020400002001` |
-| gluttony | Sweet Tooth | `apprentice_tier` | `4E18020A00002001` |
-| gluttony | Catch of the Day | `master_tier` | `4E18021000002001` |
-| gluttony | The Infernal Banquet | `grandmaster_tier` | `4E18021500002001` |
-| vanity | Opening Act | `novice_tier` | `4E18030400002001` |
-| vanity | On Display | `apprentice_tier` | `4E18030A00002001` |
-| vanity | Shelves of the Nether | `master_tier` | `4E18030F00002001` |
-| vanity | The Finest Blade | `grandmaster_tier` | `4E18031400002001` |
+| greed | The Opening Bid | `novice_tier` | `4E18010400002001` |
+| greed | A Small, Tasteful Treasury | `apprentice_tier` | `4E18010A00002001` |
+| greed | Bridge: Lunch at Bedrock | `master_tier` | `4E18011000002001` |
+| greed | Black Ingots in the Vault | `grandmaster_tier` | `4E18011500002001` |
+| gluttony | Dinner for the Doubtful | `novice_tier` | `4E18020400002001` |
+| gluttony | Pies for Peace | `apprentice_tier` | `4E18020A00002001` |
+| gluttony | The Sea Owes Us Dinner | `master_tier` | `4E18021000002001` |
+| gluttony | A Banquet in Hell | `grandmaster_tier` | `4E18021500002001` |
+| vanity | A Hall Worth Entering | `novice_tier` | `4E18030400002001` |
+| vanity | Please Do Touch the Exhibits | `apprentice_tier` | `4E18030A00002001` |
+| vanity | Shelves with a Temper | `master_tier` | `4E18030F00002001` |
+| vanity | The Prettiest Way to Win | `grandmaster_tier` | `4E18031400002001` |
 
 Each reward runs `/helianthus gate ready "<house>" <stage>` with elevated permissions, once per team. A player of another house or without a house is refused and nothing changes, but FTB Quests still marks the reward as claimed. The modpack guide explains how to reset it.
 
 Check on the first boot with the real pack:
 
-- **Checkmarks instead of items**: Twilight's Flavors & Delight and L_Ender's Delight (ids not compared, as neither was found on Modrinth), YUNG's mods, SOL: Valheim, Crate Delight, Easy Anvils, Mowzie's Mobs, Better Combat, Apothic Combat, True Ending and the Relics and Cataclysm bosses or loot. Replace them with item tasks once the ids are known.
+- **Checkmarks instead of items**: Twilight's Flavors & Delight and L_Ender's Delight (ids not compared, as neither was found on Modrinth), YUNG's mods, SOL: Valheim, Crate Delight, Mowzie's Mobs, Better Combat, Apothic Combat, True Ending and the Relics and Cataclysm bosses or loot. Replace them with item tasks once the ids are known.
 - **Item ids** of the other mods exist in their newest 1.20.1 Forge jars on Modrinth. Older versions in the pack may differ, so look for missing icons in the three chapters.
 - **Recipes**: KubeJS or datapacks can change them. Check that every item can be made in its own tier. Most Apotheosis tables need gem dust, so they wait for `master_tier`.
-- **Affix caps** are set in the Apotheosis config. The quest `Affixes` only says that there is a limit.
+- **Affix caps** are set in the Apotheosis config. The quest `Of the Something, Something` only says that there is a limit.
 
 ## What the tests cover
 
-`SeasonAllowlistTest` checks the stage chain, dimensions, duplicates, MasterCutter and monopolies. For the house chapters it checks the gate, the single line, the tier of every item and the hand-ins. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
+`SeasonAllowlistTest` checks the chapter groups and their order, the texts, the stage chain, dimensions, duplicates, MasterCutter and monopolies. For the house chapters it checks the gate, the single line, the tier of every item and the hand-ins. The GameTest resolves every vanilla item and tag, and checks that no listed vanilla item can only be crafted from a later tier.
 
 Item ids of other mods are not in the test registry. They were compared with the 1.20.1 Forge jars from Modrinth, except `vintage`, which is not there. Twilight Forest is not on Modrinth, so its mod id and dimension id were not compared. The script logs `unknown item` for an id that does not exist; check `logs/kubejs/server.log` after installing or updating mods.
