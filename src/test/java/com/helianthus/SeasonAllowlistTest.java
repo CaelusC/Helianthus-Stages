@@ -49,6 +49,18 @@ class SeasonAllowlistTest
             Map.entry("minecraft:chest", "forge:chests/wooden"),
             Map.entry("minecraft:wheat", "forge:crops/wheat"),
             Map.entry("minecraft:carrot", "forge:crops/carrot"),
+            Map.entry("minecraft:potato", "forge:crops/potato"),
+            Map.entry("minecraft:beetroot", "forge:crops/beetroot"),
+            Map.entry("minecraft:white_bed", "minecraft:beds"),
+            Map.entry("minecraft:poppy", "minecraft:flowers"),
+            Map.entry("minecraft:chiseled_sandstone", "forge:sandstone"),
+            Map.entry("minecraft:coal", "minecraft:coals"),
+            Map.entry("minecraft:leather", "forge:leather"),
+            Map.entry("minecraft:redstone", "forge:dusts/redstone"),
+            Map.entry("minecraft:copper_ingot", "forge:ingots/copper"),
+            Map.entry("minecraft:iron_block", "forge:storage_blocks/iron"),
+            Map.entry("minecraft:lapis_lazuli", "forge:gems/lapis"),
+            Map.entry("minecraft:amethyst_shard", "forge:gems/amethyst"),
             Map.entry("minecraft:string", "forge:string"),
             Map.entry("minecraft:mossy_cobblestone", "forge:cobblestone/mossy"),
             Map.entry("minecraft:diamond", "forge:gems/diamond"),
@@ -59,6 +71,17 @@ class SeasonAllowlistTest
             Map.entry("minecraft:gold_ingot", "forge:ingots/gold"),
             Map.entry("minecraft:netherite_ingot", "forge:ingots/netherite"));
 
+    // Mods in the pack that the allowlist does not name, so their items are never locked
+    private static final Set<String> UNLISTED_MODS = Set.of("wares", "sophisticatedbackpacks", "chipped", "mcwfurnitures", "supplementaries");
+    // The hand-ins that ready a house for the next tier. Players have claimed them, so the ids must stay
+    private static final Map<String, List<String>> HAND_INS = Map.of(
+            "greed", List.of("4E18010400002001", "4E18010A00002001", "4E18011000002001", "4E18011500002001"),
+            "gluttony", List.of("4E18020400002001", "4E18020A00002001", "4E18021000002001", "4E18021500002001"),
+            "vanity", List.of("4E18030400002001", "4E18030A00002001", "4E18030F00002001", "4E18031400002001"));
+    // Mods that a text can describe without naming them
+    private static final String NAME_DROPS = "Incendium|YUNG|Moog|Mowzie|Cataclysm|SOL: Valheim|'s Delight|Ravage|Quark|Chipped|Macaw|Supplementaries"
+            + "|Hardcore Revival|Apothic|Better Combat|Valkyrien|Eureka|Vintage Improvements|Vinery|Easy NPC|Bosses of Mass Destruction|End Remastered";
+
     // The groups of the quest book from top to bottom, with their chapters in order. The first one holds the houses
     private static final Map<String, List<String>> GROUPS = new LinkedHashMap<>();
 
@@ -68,6 +91,8 @@ class SeasonAllowlistTest
         GROUPS.put("Main Progression", List.of("shared_foundations", "shared_frontier"));
         GROUPS.put("World \\& Utility", List.of("world_utility", "towns_and_kin", "the_hunt", "hearth_and_craft"));
     }
+
+    private static final Set<String> TASKS = Set.of("item", "checkmark", "dimension", "kill");
 
     private JsonObject allowlist;
     private final Map<String, JsonObject> tiers = new LinkedHashMap<>();
@@ -239,6 +264,7 @@ class SeasonAllowlistTest
                     assertTrue(lines.stream().filter(line -> !line.isBlank()).count() >= 2, title + " needs at least two paragraphs");
                     String text = title + " " + String.join(" ", lines);
                     assertFalse(text.matches(".*(What to do:|Why it matters:|Co-op tip:|/god speak|/tag ).*"), title);
+                    assertFalse(text.matches(".*(" + NAME_DROPS + ").*"), title + " drops a mod name");
                     assertFalse(text.replace("\\&", "").contains("&"), title + " has an unescaped &");
                 }
             }
@@ -262,11 +288,13 @@ class SeasonAllowlistTest
                 for (Tag entry : quest.getList(list, Tag.TAG_COMPOUND))
                 {
                     CompoundTag part = (CompoundTag) entry;
-                    assertTrue(Set.of("item", "checkmark", "dimension", "xp").contains(part.getString("type")), title + ": " + part);
+                    assertTrue((list.equals("tasks") ? TASKS : Set.of("item", "xp")).contains(part.getString("type")), title + ": " + part);
                     if (part.contains("item"))
                         assertTrue(opensWith(part.getString("item")) <= tier, title + ": " + part);
                     if (part.contains("dimension"))
                         assertEquals(TIERS.get(tier), allowlist.getAsJsonObject("dimensions").get(part.getString("dimension")).getAsString(), title);
+                    if (part.contains("entity"))
+                        assertTrue(killableFrom(part.getString("entity")) <= tier, title + ": " + part);
                 }
         });
         // Every quest is reachable from one without dependencies
@@ -287,7 +315,7 @@ class SeasonAllowlistTest
     }
 
     @Test
-    void houseChaptersAreGatedLines() throws IOException
+    void houseChaptersAreGatedTrees() throws IOException
     {
         Map<String, CompoundTag> chapters = new LinkedHashMap<>();
         Set<String> ids = new HashSet<>();
@@ -311,53 +339,117 @@ class SeasonAllowlistTest
         }
         assertTrue(chapters.keySet().containsAll(houses()), chapters.keySet().toString());
         List<String> problems = new ArrayList<>();
-        MockPackTest.checkChains(chapters, houses(), problems);
+        MockPackTest.checkChains(chapters, houses(), true, problems);
         assertEquals(List.of(), problems);
     }
 
-    // The last quest of each tier readies the house for the next one, and no other quest gives a reward
+    // Each tier forks into branches after the previous hand-in and comes together again in its own
     @Test
     void houseQuestsReadyEachTierWithWhatIsOpen() throws IOException
     {
         JsonObject monopolies = read(CONFIGS.resolve("mock/season_1/kubejs/config/helianthus_monopolies.json"));
         for (String house : houses())
         {
-            List<CompoundTag> quests = quests(SNBT.read(CHAPTERS.resolve(house + ".snbt")));
+            Map<String, CompoundTag> quests = new LinkedHashMap<>();
+            quests(SNBT.read(CHAPTERS.resolve(house + ".snbt"))).forEach(quest -> quests.put(quest.getString("id"), quest));
             Set<String> foreign = new HashSet<>();
             monopolies.entrySet().stream().filter(entry -> !entry.getKey().equals(house))
                     .forEach(entry -> foreign.addAll(strings(entry.getValue().getAsJsonObject(), "items")));
-            List<String> readied = new ArrayList<>();
-            // The first quest is the member gate
-            for (int i = 1; i < quests.size(); i++)
-            {
-                CompoundTag quest = quests.get(i);
+            Map<Integer, CompoundTag> handIns = new HashMap<>();
+            String root = quests.keySet().iterator().next();
+            quests.forEach((id, quest) -> {
+                if (id.equals(root))
+                    return;
                 String title = house + ": " + quest.getString("title");
                 int tier = tier(quest);
-                assertEquals(quests.get(i - 1).getString("id"), quest.getList("dependencies", Tag.TAG_STRING).getString(0), title);
-                assertTrue(i == 1 ? tier == 0 : tier - tier(quests.get(i - 1)) == 0 || tier - tier(quests.get(i - 1)) == 1, title + " skips a tier");
-                assertTrue(!quest.getList("tasks", Tag.TAG_COMPOUND).isEmpty(), title);
-                for (Tag entry : quest.getList("tasks", Tag.TAG_COMPOUND))
+                checkTasks(quest, title, tier, foreign);
+                List<CompoundTag> rewards = quest.getList("rewards", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
+                if (rewards.stream().noneMatch(reward -> reward.getString("type").equals("command")))
                 {
-                    CompoundTag task = (CompoundTag) entry;
-                    assertTrue(Set.of("item", "checkmark").contains(task.getString("type")), title + ": " + task);
-                    if (!task.getString("type").equals("item"))
-                        continue;
-                    assertTrue(opensWith(task.getString("item")) <= tier, title + ": " + task);
-                    assertTrue(!foreign.contains(task.getString("item")), title + " needs the monopoly of another house: " + task);
+                    rewards.forEach(reward -> checkSmall(reward, title, tier));
+                    return;
                 }
-                boolean last = tier < TIERS.size() - 1 && (i == quests.size() - 1 || tier(quests.get(i + 1)) > tier);
-                ListTag rewards = quest.getList("rewards", Tag.TAG_COMPOUND);
-                assertEquals(last ? 1 : 0, rewards.size(), title);
-                if (!last)
-                    continue;
-                assertEquals(List.of(), MockPackTest.checkReward(rewards.getCompound(0), house, houses(), Set.copyOf(TIERS.subList(1, 5))), title);
-                Matcher ready = MockPackTest.READY.matcher(rewards.getCompound(0).getString("command"));
-                assertTrue(ready.matches() && ready.group(1).equals("\"" + house + "\"") && rewards.getCompound(0).getBoolean("team_reward"), title);
+                assertEquals(1, rewards.size(), title);
+                CompoundTag reward = rewards.get(0);
+                assertNull(handIns.put(tier, quest), title + " is the second hand-in of its tier");
+                assertEquals(HAND_INS.get(house).get(tier), reward.getString("id"), title);
+                assertEquals(List.of(), MockPackTest.checkReward(reward, house, houses(), Set.copyOf(TIERS.subList(1, 5))), title);
+                Matcher ready = MockPackTest.READY.matcher(reward.getString("command"));
+                assertTrue(ready.matches() && ready.group(1).equals("\"" + house + "\"") && reward.getBoolean("team_reward"), title);
                 assertEquals(TIERS.get(tier + 1), ready.group(2), title);
-                readied.add(ready.group(2));
+            });
+            assertEquals(Set.of(0, 1, 2, 3), handIns.keySet(), house);
+            for (int tier = 0; tier < TIERS.size(); tier++)
+            {
+                String start = tier == 0 ? root : handIns.get(tier - 1).getString("id");
+                CompoundTag end = handIns.get(tier);
+                Set<String> before = end == null ? null : ancestors(end, quests);
+                int branches = 0;
+                for (CompoundTag quest : quests.values())
+                {
+                    if (tier(quest) != tier || quest.getString("id").equals(root))
+                        continue;
+                    String title = house + ": " + quest.getString("title");
+                    List<String> needed = dependencies(quest);
+                    assertTrue(needed.stream().allMatch(id -> id.equals(start) || tier(quests.get(id)) == tier(quest) && !id.equals(root)), title + " skips a hand-in");
+                    if (needed.contains(start))
+                        branches++;
+                    assertTrue(end == null || quest == end || before.contains(quest.getString("id")), title + " is not needed for the hand-in");
+                }
+                assertTrue(branches >= (end == null ? 2 : 4), house + " has " + branches + " branches in " + TIERS.get(tier));
             }
-            assertEquals(TIERS.subList(1, 5), readied, house);
         }
+    }
+
+    // A checkmark next to other tasks is fine, but a house quest is never only a click
+    private void checkTasks(CompoundTag quest, String title, int tier, Set<String> foreign)
+    {
+        List<CompoundTag> tasks = quest.getList("tasks", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast).toList();
+        assertTrue(tasks.stream().anyMatch(task -> !task.getString("type").equals("checkmark")), title + " has no real task");
+        for (CompoundTag task : tasks)
+        {
+            assertTrue(TASKS.contains(task.getString("type")), title + ": " + task);
+            if (task.contains("item"))
+            {
+                assertTrue(opensWith(task.getString("item")) <= tier, title + ": " + task);
+                assertFalse(foreign.contains(task.getString("item")), title + " needs the monopoly of another house: " + task);
+            }
+            if (task.contains("entity"))
+                assertTrue(killableFrom(task.getString("entity")) <= tier, title + ": " + task);
+            if (task.contains("dimension"))
+                assertTrue(TIERS.indexOf(allowlist.getAsJsonObject("dimensions").get(task.getString("dimension")).getAsString()) <= tier, title + ": " + task);
+        }
+    }
+
+    private void checkSmall(CompoundTag reward, String title, int tier)
+    {
+        if (reward.getString("type").equals("xp"))
+        {
+            assertTrue(reward.getInt("xp") <= 200, title + ": " + reward);
+            return;
+        }
+        assertEquals("item", reward.getString("type"), title);
+        String item = reward.getString("item");
+        assertTrue(reward.getInt("count") <= 16 && opensWith(item) <= tier, title + ": " + reward);
+        assertFalse(item.matches(".*(emerald|diamond|netherite|_sword|_pickaxe|_axe|_helmet|_chestplate|_leggings|_boots).*"), title + ": " + reward);
+    }
+
+    private static Set<String> ancestors(CompoundTag quest, Map<String, CompoundTag> quests)
+    {
+        Set<String> found = new HashSet<>();
+        List<String> open = new ArrayList<>(dependencies(quest));
+        while (!open.isEmpty())
+        {
+            String id = open.remove(open.size() - 1);
+            if (found.add(id))
+                open.addAll(dependencies(quests.get(id)));
+        }
+        return found;
+    }
+
+    private static List<String> dependencies(CompoundTag quest)
+    {
+        return quest.getList("dependencies", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
     }
 
     private static Set<String> houses()
@@ -411,7 +503,26 @@ class SeasonAllowlistTest
         for (String tier : TIERS)
             if (strings(tiers.get(tier), "mods").contains(item.split(":")[0]))
                 return TIERS.indexOf(tier);
+        if (UNLISTED_MODS.contains(item.split(":")[0]))
+            return 0;
         throw new AssertionError("No tier opens " + item);
+    }
+
+    // Mobs are not in the allowlist. They count for the tier of their mod, or of the dimension they live in
+    private int killableFrom(String entity)
+    {
+        if (Set.of("minecraft:piglin_brute", "minecraft:blaze", "minecraft:wither_skeleton", "mowziesmobs:ferrous_wroughtnaut",
+                "mowziesmobs:frostmaw", "mowziesmobs:umvuthi").contains(entity))
+            return TIERS.indexOf("apprentice_tier");
+        if (entity.equals("minecraft:ender_dragon"))
+            return TIERS.indexOf("grandmaster_tier");
+        String mod = entity.split(":")[0];
+        if (mod.equals("minecraft") || mod.equals("savage_and_ravage"))
+            return 0;
+        for (String tier : TIERS)
+            if (strings(tiers.get(tier), "mods").contains(mod))
+                return TIERS.indexOf(tier);
+        throw new AssertionError("No tier for " + entity);
     }
 
     private static Set<String> strings(JsonObject tier, String key)

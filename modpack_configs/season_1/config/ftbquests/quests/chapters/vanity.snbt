@@ -35,16 +35,19 @@
 			]
 			icon: "minecraft:bookshelf"
 			id: "4E18030200000000"
+			rewards: [
+				{ id: "4E18030200002001", type: "item", item: "minecraft:paper", count: 8 }
+			]
 			tasks: [
 				{ id: "4E18030200001001", type: "item", item: "minecraft:bookshelf", count: 3L }
 				{ id: "4E18030200001002", type: "item", item: "minecraft:lectern", count: 1L }
 			]
 			title: "Reading by Candlelight"
 			x: 0.0d
-			y: 0.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18030200000000"]
+			dependencies: ["4E18030100000000"]
 			description: [
 				"You have no spells yet, so your best magic is a shield, raised just before the blow lands. Add a sword and an iron chestplate, and you can call yourself a guardian with a straight face."
 				""
@@ -52,17 +55,40 @@
 			]
 			icon: "minecraft:shield"
 			id: "4E18030300000000"
+			rewards: [
+				{ id: "4E18030300002001", type: "item", item: "minecraft:leather", count: 4 }
+			]
 			tasks: [
 				{ id: "4E18030300001001", type: "item", item: "minecraft:shield", count: 1L }
 				{ id: "4E18030300001002", type: "item", item: "minecraft:iron_sword", count: 1L }
 				{ id: "4E18030300001003", type: "item", item: "minecraft:iron_chestplate", count: 1L }
 			]
 			title: "Well Dressed for Trouble"
-			x: 2.0d
-			y: 0.0d
+			x: 0.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18030300000000"]
+			dependencies: ["4E18030100000000"]
+			description: [
+				"Everybody else goes to bed when the sun goes down. Your house puts on its boots. The things that walk around out there are slow, loud and badly dressed, which makes them perfect for practice."
+				""
+				"Take the zombies one at a time and use a tree against the skeletons. By morning you will know how far your sword reaches, and the cooks will have slept well."
+			]
+			icon: "minecraft:bone"
+			id: "4E18031E00000000"
+			rewards: [
+				{ id: "4E18031E00002001", type: "item", item: "minecraft:arrow", count: 16 }
+			]
+			tasks: [
+				{ id: "4E18031E00001001", type: "kill", entity: "minecraft:zombie", value: 10L }
+				{ id: "4E18031E00001002", type: "kill", entity: "minecraft:skeleton", value: 5L }
+			]
+			title: "The Night Shift"
+			x: 0.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18030100000000"]
 			description: [
 				"Past the last torch nobody knows anything. That is your job. Take a compass and a bow, walk until the land changes, and come back with news."
 				""
@@ -70,17 +96,20 @@
 			]
 			icon: "minecraft:compass"
 			id: "4E18031A00000000"
+			rewards: [
+				{ id: "4E18031A00002001", type: "item", item: "minecraft:arrow", count: 16 }
+			]
 			tasks: [
 				{ id: "4E18031A00001001", type: "item", item: "minecraft:compass", count: 1L }
 				{ id: "4E18031A00001002", type: "item", item: "minecraft:bow", count: 1L }
-				{ id: "4E18031A00001003", type: "checkmark", title: "I have shared a discovery with another house" }
+				{ id: "4E18031A00001004", type: "item", item: "minecraft:filled_map", count: 1L }
 			]
 			title: "Someone Has to Go First"
-			x: 4.0d
-			y: 0.0d
+			x: 0.0d
+			y: 3.0d
 		}
 		{
-			dependencies: ["4E18031A00000000"]
+			dependencies: ["4E18030200000000", "4E18030300000000", "4E18031E00000000", "4E18031A00000000"]
 			description: [
 				"Other houses build storerooms. You build an entrance. Hang some paintings, put a decorated pot where people will notice it, and light everything well."
 				""
@@ -97,25 +126,28 @@
 				{ id: "4E18030400001003", type: "item", item: "minecraft:lantern", count: 4L }
 			]
 			title: "A Hall Worth Entering"
-			x: 6.0d
+			x: 2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030400000000"]
 			description: [
-				"Your first spellbook from Ars Nouveau is small, and it already lets you write your own spells. Choose a form, such as a projectile or a touch, and add an effect, such as harm or light."
+				"Your first spellbook is small, and it already lets you write your own spells. Choose a form, such as a projectile or a touch, and add an effect, such as harm or light."
 				""
 				"Try it on a tree first. Then try it on a zombie. Trying it on a housemate is how most duels begin."
 			]
 			icon: "ars_nouveau:novice_spell_book"
 			id: "4E18030500000000"
+			rewards: [
+				{ id: "4E18030500002001", type: "item", item: "minecraft:lapis_lazuli", count: 4 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18030500001001", type: "item", item: "ars_nouveau:novice_spell_book", count: 1L }
 			]
 			title: "Chapter One: Do Not Point at Friends"
-			x: 0.0d
-			y: 2.0d
+			x: 4.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18030500000000"]
@@ -126,32 +158,38 @@
 			]
 			icon: "ars_nouveau:source_jar"
 			id: "4E18030600000000"
+			rewards: [
+				{ id: "4E18030600002001", type: "item", item: "ars_nouveau:sourceberry_bush", count: 2 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18030600001001", type: "item", item: "ars_nouveau:source_jar", count: 2L }
 				{ id: "4E18030600001002", type: "item", item: "ars_nouveau:agronomic_sourcelink", count: 1L }
 			]
 			title: "Magic Grows on Trees"
-			x: 2.0d
-			y: 2.0d
+			x: 6.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18030600000000"]
 			description: [
-				"Lay amethyst or lapis in an imbuement chamber, let the Source soak in, and it wakes up as a source gem. Almost everything in Ars Nouveau asks for these, so let the chamber run day and night."
+				"Lay amethyst or lapis in an imbuement chamber, let the Source soak in, and it wakes up as a source gem. Almost every magical recipe asks for these, so let the chamber run day and night."
 				""
 				"Greed digs up more lapis than it knows what to do with. Offer them an escort to a deep cave and you will both do well out of it."
 			]
 			icon: "ars_nouveau:imbuement_chamber"
 			id: "4E18030700000000"
+			rewards: [
+				{ id: "4E18030700002001", type: "item", item: "minecraft:amethyst_shard", count: 8 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18030700001001", type: "item", item: "ars_nouveau:imbuement_chamber", count: 1L }
 				{ id: "4E18030700001002", type: "item", item: "ars_nouveau:source_gem", count: 16L }
 			]
 			title: "Gems with an Opinion"
-			x: 4.0d
-			y: 2.0d
+			x: 8.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18030700000000"]
@@ -162,33 +200,20 @@
 			]
 			icon: "ars_nouveau:scribes_table"
 			id: "4E18030800000000"
+			rewards: [
+				{ id: "4E18030800002001", type: "xp", xp: 50 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18030800001001", type: "item", item: "ars_nouveau:scribes_table", count: 1L }
+				{ id: "4E18030800001002", type: "item", item: "ars_nouveau:blank_parchment", count: 4L }
 			]
 			title: "Handwriting Matters"
-			x: 6.0d
-			y: 2.0d
+			x: 10.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18030800000000"]
-			description: [
-				"Experience is the currency of magic, and monsters are full of it. Build a dark room, let water push whatever appears there down a long drop, and wait at the bottom with a sword."
-				""
-				"You get string, bones, gunpowder and a steady stream of levels. Keep the door shut and the room well away from Gluttony's cows."
-			]
-			icon: "minecraft:rotten_flesh"
-			id: "4E18031B00000000"
-			tags: ["novice_tier"]
-			tasks: [
-				{ id: "4E18031B00001001", type: "checkmark", title: "Our mob farm is running" }
-			]
-			title: "A Trap for Things That Bite"
-			x: 8.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["4E18031B00000000"]
+			dependencies: ["4E18030400000000"]
 			description: [
 				"An enchanting table wants to be surrounded by knowledge, and fifteen shelves is where ordinary knowledge ends. Build the room now and leave a space in the middle. The table and the anvil open with Apprentice."
 				""
@@ -196,17 +221,62 @@
 			]
 			icon: "minecraft:bookshelf"
 			id: "4E18030900000000"
+			rewards: [
+				{ id: "4E18030900002001", type: "item", item: "minecraft:lapis_lazuli", count: 8 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18030900001001", type: "item", item: "minecraft:bookshelf", count: 15L }
-				{ id: "4E18030900001002", type: "checkmark", title: "Our enchanting room is ready" }
 			]
 			title: "Fifteen Shelves of Patience"
-			x: 10.0d
-			y: 2.0d
+			x: 4.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18030900000000"]
+			dependencies: ["4E18030400000000"]
+			description: [
+				"Experience is the currency of magic, and monsters are full of it. Build a dark room, let water push whatever appears there down a long drop, and wait at the bottom with a sword."
+				""
+				"You get string, bones, gunpowder and a steady stream of levels. Keep the door shut and the room well away from Gluttony's cows."
+			]
+			icon: "minecraft:string"
+			id: "4E18031B00000000"
+			rewards: [
+				{ id: "4E18031B00002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18031B00001002", type: "kill", entity: "minecraft:spider", value: 10L }
+				{ id: "4E18031B00001003", type: "item", item: "minecraft:rotten_flesh", count: 32L }
+				{ id: "4E18031B00001004", type: "item", item: "minecraft:string", count: 16L }
+			]
+			title: "A Trap for Things That Bite"
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18030400000000"]
+			description: [
+				"A scout who walks into trouble is only a very early victim. Find some copper and amethyst, build a spyglass, and have a good look before anyone else takes a step."
+				""
+				"Practise on creepers. See them first, choose the ground, and deal with them before they reach the people behind you. That is the whole job of an escort."
+			]
+			icon: "minecraft:spyglass"
+			id: "4E18031F00000000"
+			rewards: [
+				{ id: "4E18031F00002001", type: "item", item: "minecraft:lantern", count: 2 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18031F00001001", type: "item", item: "minecraft:spyglass", count: 1L }
+				{ id: "4E18031F00001002", type: "kill", entity: "minecraft:creeper", value: 5L }
+			]
+			title: "Eyes on the Hill"
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E18030800000000", "4E18030900000000", "4E18031B00000000", "4E18031F00000000"]
 			description: [
 				"Armor stands and flower pots are the trade of House Vanity. If another house wants to show off its treasures, it has to come to you first, and that is exactly how it should be."
 				""
@@ -224,7 +294,7 @@
 			]
 			title: "Please Do Touch the Exhibits"
 			x: 12.0d
-			y: 2.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["4E18030A00000000"]
@@ -235,41 +305,29 @@
 			]
 			icon: "ars_nouveau:apprentice_spell_book"
 			id: "4E18030B00000000"
+			rewards: [
+				{ id: "4E18030B00002001", type: "item", item: "ars_nouveau:source_gem", count: 4 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18030B00001001", type: "item", item: "ars_nouveau:apprentice_spell_book", count: 1L }
 			]
 			title: "Bigger Book, Bigger Problems"
-			x: 0.0d
-			y: 4.0d
+			x: 14.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18030B00000000"]
 			description: [
-				"The table finally goes where you left room for it, and the anvil stands beside it. Apotheosis has rewritten the rules of enchanting, and the old limits are only where it begins."
-				""
-				"Enchant your own gear first. Then put up a sign, because every miner in Greed is about to remember that you are friends."
-			]
-			icon: "minecraft:enchanting_table"
-			id: "4E18030C00000000"
-			tags: ["apprentice_tier"]
-			tasks: [
-				{ id: "4E18030C00001001", type: "item", item: "minecraft:enchanting_table", count: 1L }
-				{ id: "4E18030C00001002", type: "item", item: "minecraft:anvil", count: 1L }
-			]
-			title: "The Empty Space in the Middle"
-			x: 2.0d
-			y: 4.0d
-		}
-		{
-			dependencies: ["4E18030C00000000"]
-			description: [
 				"Put an arcane core on the floor, the enchanting apparatus on top, and pedestals in a ring around it. Lay the ingredients on the pedestals, the item in the middle, and step back while the room begins to hum."
 				""
-				"This is how magical armor, charms and the better tools of Ars Nouveau are made. Keep a few full source jars close by, because it is always thirsty."
+				"This is how magical armor, charms and the better tools of a magician are made. Keep a few full source jars close by, because it is always thirsty."
 			]
 			icon: "ars_nouveau:enchanting_apparatus"
 			id: "4E18031C00000000"
+			rewards: [
+				{ id: "4E18031C00002001", type: "item", item: "ars_nouveau:source_gem", count: 8 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18031C00001001", type: "item", item: "ars_nouveau:arcane_core", count: 1L }
@@ -277,28 +335,52 @@
 				{ id: "4E18031C00001003", type: "item", item: "ars_nouveau:arcane_pedestal", count: 8L }
 			]
 			title: "Eight Pedestals and a Hum"
-			x: 4.0d
-			y: 4.0d
+			x: 16.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18031C00000000"]
+			dependencies: ["4E18030A00000000"]
+			description: [
+				"The table finally goes where you left room for it, and the anvil stands beside it. The rules of enchanting have been rewritten, and the old limits are only where it begins."
+				""
+				"Enchant your own gear first. Then put up a sign, because every miner in Greed is about to remember that you are friends."
+			]
+			icon: "minecraft:enchanting_table"
+			id: "4E18030C00000000"
+			rewards: [
+				{ id: "4E18030C00002001", type: "item", item: "minecraft:lapis_lazuli", count: 16 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18030C00001001", type: "item", item: "minecraft:enchanting_table", count: 1L }
+				{ id: "4E18030C00001002", type: "item", item: "minecraft:anvil", count: 1L }
+			]
+			title: "The Empty Space in the Middle"
+			x: 14.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4E18030A00000000"]
 			description: [
 				"Relics are old, strange and much more interesting than a normal ring. They wait in the chests of ruins, and a researching table helps you to understand what they can do."
 				""
 				"A relic gains levels when you use its power, so an early one grows up with you. If a miner finds one and thinks that it is junk, try to keep a straight face."
 			]
-			icon: "minecraft:chest"
+			icon: "relics:researching_table"
 			id: "4E18030D00000000"
+			rewards: [
+				{ id: "4E18030D00002001", type: "xp", xp: 75 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
-				{ id: "4E18030D00001001", type: "checkmark", title: "We have found our first relic" }
+				{ id: "4E18030D00001002", type: "item", item: "relics:researching_table", count: 1L }
 			]
 			title: "Finders, Keepers, Wearers"
-			x: 6.0d
-			y: 4.0d
+			x: 14.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18030D00000000"]
+			dependencies: ["4E18030A00000000"]
 			description: [
 				"Greed needs cobalt from the Nether. Gluttony needs whatever grows there. Neither of them should go alone, so sell them the one thing that only you have: a safe way there and back."
 				""
@@ -306,38 +388,44 @@
 			]
 			icon: "ars_nouveau:warp_scroll"
 			id: "4E18031D00000000"
+			rewards: [
+				{ id: "4E18031D00002001", type: "item", item: "minecraft:golden_carrot", count: 4 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
+				{ id: "4E18031D00001003", type: "dimension", dimension: "minecraft:the_nether", title: "Lead the way into the Nether" }
 				{ id: "4E18031D00001001", type: "item", item: "ars_nouveau:warp_scroll", count: 2L }
-				{ id: "4E18031D00001002", type: "checkmark", title: "We escorted another house and everyone came home" }
 			]
 			title: "Your Bodyguard Has Arrived"
-			x: 8.0d
-			y: 4.0d
+			x: 14.0d
+			y: 3.0d
 		}
 		{
 			dependencies: ["4E18031D00000000"]
 			description: [
-				"That big suit of armor in the underground hall is not a decoration. Mowzie's Mobs fills the world with creatures that have a style of their own. The Ferrous Wroughtnaut, for example, can only be hurt from behind, and only after its axe has come down."
+				"That big suit of armor in the underground hall is not a decoration. It is called the Ferrous Wroughtnaut, and it can only be hurt from behind, and only after its axe has come down."
 				""
 				"Watch first, then strike. Every boss teaches you to read the next one. Eat three good meals from Gluttony before you wake anything up."
 			]
-			icon: "minecraft:iron_axe"
+			icon: "mowziesmobs:wrought_axe"
 			id: "4E18030E00000000"
+			rewards: [
+				{ id: "4E18030E00002001", type: "xp", xp: 100 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
-				{ id: "4E18030E00001001", type: "checkmark", title: "We have beaten a boss from Mowzie's Mobs" }
+				{ id: "4E18030E00001002", type: "kill", entity: "mowziesmobs:ferrous_wroughtnaut", value: 1L }
 			]
 			title: "It Is Only Sleeping"
-			x: 10.0d
-			y: 4.0d
+			x: 16.0d
+			y: 3.0d
 		}
 		{
-			dependencies: ["4E18030E00000000"]
+			dependencies: ["4E18031C00000000", "4E18030C00000000", "4E18030D00000000", "4E18030E00000000"]
 			description: [
-				"Fifteen plain shelves were the limit. Hellshelves, made by Apotheosis with a little help from the Nether, go well past it. They feel warm when you touch them."
+				"Fifteen plain shelves were the limit. Hellshelves, made with a little help from the Nether, go well past it. They feel warm when you touch them."
 				""
-				"Add a brewing stand for the fights ahead and claim the reward, which reports Vanity as ready for Master. Gem dust and the finer tables of Apotheosis are waiting on the other side."
+				"Add a brewing stand for the fights ahead and claim the reward, which reports Vanity as ready for Master. Gem dust and the finer tables are waiting on the other side."
 			]
 			icon: "apotheosis:hellshelf"
 			id: "4E18030F00000000"
@@ -350,8 +438,29 @@
 				{ id: "4E18030F00001002", type: "item", item: "minecraft:brewing_stand", count: 1L }
 			]
 			title: "Shelves with a Temper"
-			x: 12.0d
-			y: 4.0d
+			x: 18.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E18030F00000000"]
+			description: [
+				"So far your magic has changed things you could touch. A ritual changes the place itself. Put a tablet in the brazier, feed it Source, and it can call animals, move the sun or bring down the rain."
+				""
+				"Tell the neighbours before you try the weather. Farmers have strong opinions about it."
+			]
+			icon: "ars_nouveau:ritual_brazier"
+			id: "4E18031200000000"
+			rewards: [
+				{ id: "4E18031200002001", type: "item", item: "ars_nouveau:source_gem", count: 8 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18031200001001", type: "item", item: "ars_nouveau:ritual_brazier", count: 1L }
+				{ id: "4E18031200001003", type: "item", item: "ars_nouveau:ritual_sunrise", count: 1L }
+			]
+			title: "Dancing around the Brazier"
+			x: 20.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18030F00000000"]
@@ -362,14 +471,17 @@
 			]
 			icon: "apotheosis:gem_cutting_table"
 			id: "4E18031000000000"
+			rewards: [
+				{ id: "4E18031000002001", type: "item", item: "apotheosis:gem_dust", count: 4 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18031000001001", type: "item", item: "apotheosis:gem_cutting_table", count: 1L }
 				{ id: "4E18031000001002", type: "item", item: "apotheosis:gem_dust", count: 16L }
 			]
 			title: "All That Glitters Goes in a Socket"
-			x: 0.0d
-			y: 6.0d
+			x: 20.0d
+			y: -1.0d
 		}
 		{
 			dependencies: ["4E18031000000000"]
@@ -380,52 +492,62 @@
 			]
 			icon: "apotheosis:reforging_table"
 			id: "4E18031100000000"
+			rewards: [
+				{ id: "4E18031100002001", type: "xp", xp: 100 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18031100001001", type: "item", item: "apotheosis:reforging_table", count: 1L }
 				{ id: "4E18031100001002", type: "item", item: "apotheosis:epic_material", count: 4L }
 			]
 			title: "Of the Something, Something"
-			x: 2.0d
-			y: 6.0d
+			x: 22.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18031100000000"]
+			dependencies: ["4E18030F00000000"]
 			description: [
-				"So far your magic has changed things you could touch. A ritual changes the place itself. Put a tablet in the brazier, feed it Source, and it can call animals, move the sun or bring down the rain."
+				"The fortresses down there never sleep either. Blazes guard the bridges and tall black skeletons guard everything else, and both are worth more experience than a whole night at home."
 				""
-				"Tell the neighbours before you try the weather. Farmers have strong opinions about it."
+				"Bring milk or a meal that lasts, and fight where the ceiling is too low for them. If one of them leaves its head behind, take it with you. You will find a use for it."
 			]
-			icon: "ars_nouveau:ritual_brazier"
-			id: "4E18031200000000"
+			icon: "minecraft:wither_skeleton_skull"
+			id: "4E18032000000000"
+			rewards: [
+				{ id: "4E18032000002001", type: "item", item: "minecraft:experience_bottle", count: 4 }
+			]
 			tags: ["master_tier"]
 			tasks: [
-				{ id: "4E18031200001001", type: "item", item: "ars_nouveau:ritual_brazier", count: 1L }
-				{ id: "4E18031200001002", type: "checkmark", title: "We have completed our first ritual" }
+				{ id: "4E18032000001001", type: "kill", entity: "minecraft:wither_skeleton", value: 10L }
+				{ id: "4E18032000001002", type: "kill", entity: "minecraft:blaze", value: 10L }
 			]
-			title: "Dancing around the Brazier"
-			x: 4.0d
-			y: 6.0d
+			title: "The Other Night Shift"
+			x: 20.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18031200000000"]
+			dependencies: ["4E18030F00000000"]
 			description: [
-				"Better Combat gives each weapon its own swing and reach, and Apothic Combat builds on top of that. Hitting hard is no longer enough. You have to hit at the right moment."
+				"Each weapon has a swing and a reach of its own. Hitting hard is no longer enough. You have to hit at the right moment."
 				""
-				"Find a worthy opponent, agree on the rules and bow to each other. Lose a few times on purpose, if that is what you want to call it."
+				"The naga in its courtyard is a patient teacher, so start there. Then find a worthy opponent, agree on the rules and bow to each other. Lose a few times on purpose, if that is what you want to call it."
 			]
-			icon: "minecraft:iron_sword"
+			icon: "twilightforest:naga_scale"
 			id: "4E18031300000000"
+			rewards: [
+				{ id: "4E18031300002001", type: "item", item: "minecraft:golden_apple", count: 1 }
+			]
 			tags: ["master_tier"]
 			tasks: [
+				{ id: "4E18031300001002", type: "kill", entity: "twilightforest:naga", value: 1L }
 				{ id: "4E18031300001001", type: "checkmark", title: "I have won a fair duel against another player" }
 			]
 			title: "Pistols at Dawn, without Pistols"
-			x: 6.0d
-			y: 6.0d
+			x: 20.0d
+			y: 3.0d
 		}
 		{
-			dependencies: ["4E18031300000000"]
+			dependencies: ["4E18031200000000", "4E18031100000000", "4E18032000000000", "4E18031300000000"]
 			description: [
 				"A netherite sword can carry your best enchantments, your finest gems and an affix or two. The metal is Greed's pride, so ask for it properly. The edge is yours."
 				""
@@ -442,8 +564,8 @@
 				{ id: "4E18031400001002", type: "item", item: "minecraft:netherite_sword", count: 1L }
 			]
 			title: "The Prettiest Way to Win"
-			x: 8.0d
-			y: 6.0d
+			x: 24.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["4E18031400000000"]
@@ -454,13 +576,16 @@
 			]
 			icon: "ars_nouveau:archmage_spell_book"
 			id: "4E18031500000000"
+			rewards: [
+				{ id: "4E18031500002001", type: "xp", xp: 150 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18031500001001", type: "item", item: "ars_nouveau:archmage_spell_book", count: 1L }
 			]
 			title: "There Is No Chapter Four"
-			x: 0.0d
-			y: 8.0d
+			x: 26.0d
+			y: -2.0d
 		}
 		{
 			dependencies: ["4E18031500000000"]
@@ -471,53 +596,62 @@
 			]
 			icon: "ars_nouveau:ritual_flight"
 			id: "4E18031600000000"
+			rewards: [
+				{ id: "4E18031600002001", type: "item", item: "ars_nouveau:source_gem", count: 16 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18031600001001", type: "item", item: "ars_nouveau:ritual_flight", count: 1L }
 				{ id: "4E18031600001002", type: "item", item: "ars_nouveau:ritual_gravity", count: 1L }
 			]
 			title: "Gravity Is a Suggestion"
-			x: 2.0d
-			y: 8.0d
+			x: 28.0d
+			y: -2.0d
 		}
 		{
-			dependencies: ["4E18031600000000"]
+			dependencies: ["4E18031400000000"]
 			description: [
-				"You have worn relics for a long time now, and they know you. Fill every slot you can with pieces that help each other, and raise their levels until they shine."
+				"You have worn relics for a long time now, and they know you. The hand of an Enderman belongs in every serious collection. Fill the other slots with pieces that help each other, and raise their levels until they shine."
 				""
 				"A set that fits together beats the single strongest relic. Any stylist could have told you that."
 			]
-			icon: "minecraft:nether_star"
+			icon: "relics:enders_hand"
 			id: "4E18031700000000"
+			rewards: [
+				{ id: "4E18031700002001", type: "xp", xp: 150 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
-				{ id: "4E18031700001001", type: "checkmark", title: "I wear a full set of relics at a high level" }
+				{ id: "4E18031700001002", type: "item", item: "relics:enders_hand", count: 1L }
 			]
 			title: "Dressed to Kill Everything"
-			x: 4.0d
-			y: 8.0d
+			x: 26.0d
+			y: 0.0d
 		}
 		{
-			dependencies: ["4E18031700000000"]
+			dependencies: ["4E18031400000000"]
 			description: [
-				"Cataclysm keeps its monsters in burning arenas, drowned temples and broken citadels. These are the hardest fights of the season, and the other houses are watching you."
+				"The largest monsters live in burning arenas, drowned temples and broken citadels. These are the hardest fights of the season, and the other houses are watching you."
 				""
-				"Take Greed's best plate and Gluttony's best meals, give everyone a role and go in together. Running away is allowed. It counts as scouting."
+				"Take Greed's best plate and Gluttony's best meals, give everyone a role and go in together. Begin with Ignis, if its arena does not begin with you. Running away is allowed. It counts as scouting."
 			]
-			icon: "minecraft:wither_skeleton_skull"
+			icon: "cataclysm:ignitium_ingot"
 			id: "4E18031800000000"
+			rewards: [
+				{ id: "4E18031800002001", type: "xp", xp: 200 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
-				{ id: "4E18031800001001", type: "checkmark", title: "We have beaten a boss from Cataclysm" }
+				{ id: "4E18031800001002", type: "kill", entity: "cataclysm:ignis", value: 1L }
 			]
 			title: "The Big Ones"
-			x: 6.0d
-			y: 8.0d
+			x: 26.0d
+			y: 2.0d
 		}
 		{
-			dependencies: ["4E18031800000000"]
+			dependencies: ["4E18031600000000", "4E18031700000000", "4E18031800000000"]
 			description: [
-				"In True Ending the dragon no longer flies in circles and waits to be shot. It has new attacks, new phases and a very bad temper. So you prepare: crystals, infused breath, and a plan that everybody has heard."
+				"The dragon here no longer flies in circles and waits to be shot. It has new attacks, new phases and a very bad temper. So you prepare: crystals, infused breath, and a plan that everybody has heard."
 				""
 				"Call the three houses together. Greed brings the steel, Gluttony brings the feast, and Vanity walks through the door first. It always has."
 			]
@@ -530,8 +664,8 @@
 				{ id: "4E18031900001003", type: "checkmark", title: "We are ready for the last dragon" }
 			]
 			title: "After You, Dragon"
-			x: 8.0d
-			y: 8.0d
+			x: 30.0d
+			y: 0.0d
 		}
 	]
 	subtitle: ["Magicians, Scouts \\& Guardians"]

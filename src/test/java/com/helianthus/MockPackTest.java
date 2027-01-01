@@ -272,13 +272,15 @@ class MockPackTest
             }
         }
         dependencies.stream().filter(id -> !questIds.contains(id)).forEach(id -> problems.add("unknown dependency " + id));
-        checkChains(chapters, houses, problems);
+        checkChains(chapters, houses, false, problems);
         checkItems(chapters, problems);
         return problems;
     }
 
     // Each house chapter is one line that starts at its member gate, and nothing outside depends on it
-    static void checkChains(Map<String, CompoundTag> chapters, Set<String> houses, List<String> problems)
+    // Every house chapter starts at its member gate and reaches all its quests from there, which also rules out cycles.
+    // Without branches it has to be a single line
+    static void checkChains(Map<String, CompoundTag> chapters, Set<String> houses, boolean branches, List<String> problems)
     {
         Map<String, String> owners = new HashMap<>();
         chapters.forEach((name, chapter) -> quests(chapter).forEach(quest -> owners.put(quest.getString("id"), name)));
@@ -311,9 +313,9 @@ class MockPackTest
             {
                 String title = quest.getString("title");
                 List<String> needed = dependencies(quest);
-                if (needed.size() > 1)
+                if (!branches && needed.size() > 1)
                     problems.add(title + ": needs one dependency, has " + needed.size());
-                if (needed.size() == 1 && !parents.add(needed.get(0)))
+                if (!branches && needed.size() == 1 && !parents.add(needed.get(0)))
                     problems.add(title + ": forks the chain");
                 if (!Set.of("", "default", "linear").contains(quest.getString("progression_mode"))
                         || !Set.of("", "all_completed").contains(quest.getString("dependency_requirement")))

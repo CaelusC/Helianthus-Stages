@@ -10,7 +10,7 @@
 	quests: [
 		{
 			description: [
-				"Under the grass are dungeons that were old when the first house was built. YUNG's versions are larger than you remember, with better treasure, more traps and plenty of corridors that go nowhere."
+				"Under the grass are dungeons that were old when the first house was built. They are larger than you remember, with better treasure, more traps and plenty of corridors that go nowhere."
 				""
 				"Take a shield, torches and something to eat. Bring home some of the mossy stone, so that people believe you."
 			]
@@ -31,7 +31,7 @@
 			description: [
 				"The temples in the desert and the jungle are complete buildings now, with guards, puzzles and rooms that were closed for a reason."
 				""
-				"Go through one from the front door to the last chest. Walk slowly and look at the floor. You will need that habit in the fortresses later on."
+				"Go through one from the front door to the last chest, and bring home some carved sandstone. Walk slowly and look at the floor. You will need that habit in the fortresses later on."
 			]
 			icon: "minecraft:chiseled_sandstone"
 			id: "4E17020200000000"
@@ -39,7 +39,7 @@
 				{ id: "4E17020200002001", type: "xp", xp: 75 }
 			]
 			tasks: [
-				{ id: "4E17020200001001", type: "checkmark", title: "We explored a temple" }
+				{ id: "4E17020200001002", type: "item", item: "minecraft:chiseled_sandstone", count: 8L }
 			]
 			title: "Mind the Pressure Plate"
 			x: 2.0d
@@ -48,7 +48,7 @@
 		{
 			dependencies: ["4E17020100000000"]
 			description: [
-				"Savage and Ravage has taught the raiders some new tricks, and a few new friends came with them. They throw things, they set things on fire, and they do not fight fair."
+				"The raiders have learned some new tricks, and a few new friends came with them. They throw things, they set things on fire, and they do not fight fair."
 				""
 				"Arm yourself with a sword, a bow and a shield, and practise against a small patrol out in the open. It is better to learn there than in the middle of your own village."
 			]
@@ -69,7 +69,7 @@
 		{
 			dependencies: ["4E17020200000000", "4E17020300000000"]
 			description: [
-				"The Nether stays sealed until all three houses have reached Apprentice. Then the portal lights up, and you find out that Incendium has been redecorating."
+				"The Nether stays sealed until all three houses have reached Apprentice. Then the portal lights up, and you find out how little of it you remember."
 				""
 				"Strange forests, tall castles and much angrier locals are waiting. Build a wall around your portal on the far side before you take one more step."
 			]
@@ -89,7 +89,7 @@
 		{
 			dependencies: ["4E17020400000000"]
 			description: [
-				"YUNG's fortresses go on forever, and every corner looks like the last one. Mark your way, keep your shield up, and listen for the sound of blazes breathing."
+				"The fortresses go on forever, and every corner looks like the last one. Mark your way, keep your shield up, and listen for the sound of blazes breathing."
 				""
 				"Their rods light the fire under every brewing stand. With a few potions of fire resistance, this whole dimension gets a lot friendlier."
 			]
@@ -109,7 +109,7 @@
 		{
 			dependencies: ["4E17020400000000"]
 			description: [
-				"Piglins judge you by your outfit. Put on one piece of gold armor and most of them will trade instead of attack. Piglin Proliferation adds new kinds with jobs of their own, so watch how each one behaves."
+				"Piglins judge you by your outfit. Put on one piece of gold armor and most of them will trade instead of attack. Some of them have jobs of their own, so watch how each one behaves."
 				""
 				"Keep bartering until somebody hands you crying obsidian. And whatever you do, do not open their chests while they are looking."
 			]
@@ -129,18 +129,18 @@
 		{
 			dependencies: ["4E17020500000000"]
 			description: [
-				"Somebody built castles in the fire, and Incendium filled them with guards who take their work seriously. Inside are weapons and treasures that you will not find anywhere else."
+				"Somebody built castles in the fire and filled them with guards who take their work seriously. Inside are weapons and treasures that you will not find anywhere else."
 				""
 				"Do not go alone, and do not go hungry. Pick one structure, clear it room by room, and decide who gets what before you open the last chest."
 			]
-			icon: "minecraft:nether_bricks"
+			icon: "minecraft:gilded_blackstone"
 			id: "4E17020D00000000"
 			rewards: [
 				{ id: "4E17020D00002001", type: "xp", xp: 100 }
 			]
 			tags: ["apprentice_tier"]
 			tasks: [
-				{ id: "4E17020D00001001", type: "checkmark", title: "We cleared an Incendium structure" }
+				{ id: "4E17020D00001002", type: "kill", entity: "minecraft:piglin_brute", value: 3L }
 			]
 			title: "Knock Before Entering the Castle"
 			x: 8.0d
@@ -153,7 +153,7 @@
 				""
 				"The Twilight Forest opens when all three houses reach Master. It is beautiful, it is always evening, and the forest itself will push you back if you try to skip ahead."
 			]
-			icon: "minecraft:oak_sapling"
+			icon: "twilightforest:twilight_portal_miniature_structure"
 			id: "4E17020700000000"
 			rewards: [
 				{ id: "4E17020700002001", type: "xp", xp: 100 }
@@ -169,18 +169,18 @@
 		{
 			dependencies: ["4E17020700000000"]
 			description: [
-				"Everything here is a bit too large and a bit too quiet, and a surprising amount of it is delicious. Twilight's Flavors \\& Delight turns the forest's animals and plants into meals worth travelling for."
+				"Everything here is a bit too large and a bit too quiet, and a surprising amount of it is delicious. Roast some venison over the fire and you will see why people move here."
 				""
 				"Cook one at your camp before the first boss. New dishes mean more hearts, and you are about to need them."
 			]
-			icon: "minecraft:cooked_mutton"
+			icon: "twilightforest:cooked_venison"
 			id: "4E17020800000000"
 			rewards: [
 				{ id: "4E17020800002001", type: "xp", xp: 75 }
 			]
 			tags: ["master_tier"]
 			tasks: [
-				{ id: "4E17020800001001", type: "checkmark", title: "We cooked a twilight meal" }
+				{ id: "4E17020800001002", type: "item", item: "twilightforest:cooked_venison", count: 2L }
 			]
 			title: "Supper under the Canopy"
 			x: 10.0d
@@ -193,14 +193,14 @@
 				""
 				"Use a magic map to find the first one, a giant naga in its stone courtyard, and follow the path from there. Bring all three houses if you can. It is a long queue."
 			]
-			icon: "minecraft:map"
+			icon: "twilightforest:naga_scale"
 			id: "4E17020900000000"
 			rewards: [
 				{ id: "4E17020900002001", type: "xp", xp: 100 }
 			]
 			tags: ["master_tier"]
 			tasks: [
-				{ id: "4E17020900001001", type: "checkmark", title: "We beat our first Twilight boss" }
+				{ id: "4E17020900001002", type: "kill", entity: "twilightforest:naga", value: 1L }
 			]
 			title: "Please Form an Orderly Queue"
 			x: 10.0d
@@ -209,18 +209,18 @@
 		{
 			dependencies: ["4E17020800000000", "4E17020900000000"]
 			description: [
-				"The old eyes of ender do not fit this portal any more. End Remastered hid new ones across the whole world: in temples, in deep places, in the hands of monsters, and behind bargains you would rather not make."
+				"The old eyes of ender do not fit this portal any more. New ones are hidden across the whole world: in temples, in deep places, in the hands of monsters, and behind bargains you would rather not make."
 				""
-				"Each one comes from somewhere else, so divide the list between the houses and meet again at the stronghold. This is the longest treasure hunt of the season. Enjoy it."
+				"The old eye lies under the desert, and that is the easy one. Each of the others comes from somewhere else, so divide the list between the houses and meet again at the stronghold. This is the longest treasure hunt of the season. Enjoy it."
 			]
-			icon: "minecraft:ender_eye"
+			icon: "endrem:old_eye"
 			id: "4E17020E00000000"
 			rewards: [
 				{ id: "4E17020E00002001", type: "xp", xp: 100 }
 			]
 			tags: ["grandmaster_tier"]
 			tasks: [
-				{ id: "4E17020E00001001", type: "checkmark", title: "We have found our first End Remastered eye" }
+				{ id: "4E17020E00001002", type: "item", item: "endrem:old_eye", count: 1L }
 			]
 			title: "Eyes Wide Open"
 			x: 12.0d
@@ -249,7 +249,7 @@
 		{
 			dependencies: ["4E17021000000000"]
 			description: [
-				"You have fought this dragon before, in other worlds. Forget all of it. True Ending has given it new attacks and new phases, and it seems to remember you as well."
+				"You have fought this dragon before, in other worlds. Forget all of it. It has new attacks and new phases, and it seems to remember you as well."
 				""
 				"Gather everyone who wants to be there. Greed's steel, Gluttony's feast, Vanity's spells: the whole season was practice for this."
 			]
@@ -260,7 +260,7 @@
 			]
 			tags: ["grandmaster_tier"]
 			tasks: [
-				{ id: "4E17021100001001", type: "checkmark", title: "We have faced the dragon" }
+				{ id: "4E17021100001002", type: "kill", entity: "minecraft:ender_dragon", value: 1L }
 			]
 			title: "The True Ending"
 			x: 16.0d
@@ -269,7 +269,7 @@
 		{
 			dependencies: ["4E17021100000000"]
 			description: [
-				"The dragon is gone, and the world goes on a lot further than most people ever look. Cross to the outer islands, where Moog's End Structures has left ruins with some of the best treasure of the season."
+				"The dragon is gone, and the world goes on a lot further than most people ever look. Cross to the outer islands, where old ruins still hold some of the best treasure of the season."
 				""
 				"Bring back some chorus fruit for the cooks and a story for the campfire. You still have one burning at home, don't you?"
 			]

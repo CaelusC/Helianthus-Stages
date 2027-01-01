@@ -29,38 +29,25 @@
 		{
 			dependencies: ["4E18010100000000"]
 			description: [
-				"Long before you there were other miners, and they left in a hurry. YUNG's mineshafts are wide, winding and full of carts that nobody came back for."
+				"Long before you there were other miners, and they left in a hurry. Their mineshafts are wide, winding and full of carts that nobody came back for."
 				""
-				"Take torches, food and a shield, and follow one to the end. Put your torches on the same wall the whole way in and you will find the way out again. Let one of you hold the light while the others dig."
+				"Take torches, food and a shield, and follow one to the end. The small blue spiders live there now, and they will object. Put your torches on the same wall the whole way in and you will find the way out again. Let one of you hold the light while the others dig."
 			]
-			icon: "minecraft:torch"
+			icon: "minecraft:rail"
 			id: "4E18010200000000"
+			rewards: [
+				{ id: "4E18010200002001", type: "item", item: "minecraft:torch", count: 16 }
+			]
 			tasks: [
-				{ id: "4E18010200001001", type: "checkmark", title: "We have explored a mineshaft" }
+				{ id: "4E18010200001002", type: "kill", entity: "minecraft:cave_spider", value: 5L }
+				{ id: "4E18010200001003", type: "item", item: "minecraft:rail", count: 16L }
 			]
 			title: "Somebody Dug Here First"
 			x: 0.0d
-			y: 0.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18010200000000"]
-			description: [
-				"A full inventory is a terrible reason to stop mining. Put a chest in a minecart, lay some track, and let the ore ride home while you keep swinging."
-				""
-				"You hardly need to craft the rails. The old shafts are lined with them, and the previous owners have not complained so far."
-			]
-			icon: "minecraft:chest_minecart"
-			id: "4E18010300000000"
-			tasks: [
-				{ id: "4E18010300001001", type: "item", item: "minecraft:chest_minecart", count: 1L }
-				{ id: "4E18010300001002", type: "item", item: "minecraft:rail", count: 16L }
-			]
-			title: "Other People's Rails"
-			x: 2.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["4E18010300000000"]
+			dependencies: ["4E18010100000000"]
 			description: [
 				"A smith in a leather cap does not inspire confidence. Make a full iron chestplate and a pair of boots, and wear them where customers can see them."
 				""
@@ -68,20 +55,64 @@
 			]
 			icon: "minecraft:iron_chestplate"
 			id: "4E18011900000000"
+			rewards: [
+				{ id: "4E18011900002001", type: "item", item: "minecraft:coal", count: 8 }
+			]
 			tasks: [
 				{ id: "4E18011900001001", type: "item", item: "minecraft:iron_chestplate", count: 1L }
 				{ id: "4E18011900001002", type: "item", item: "minecraft:iron_boots", count: 1L }
 			]
 			title: "Dressed by the House"
-			x: 4.0d
-			y: 0.0d
+			x: 0.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18011900000000"]
+			dependencies: ["4E18010100000000"]
+			description: [
+				"Redstone is the dust that turns a tunnel into a workshop. Bring some home, make a few torches and levers, and teach one door to open when you ask it to."
+				""
+				"It is a small trick, but every machine this house will ever build begins with the same idea: you do something here, and something else happens over there."
+			]
+			icon: "minecraft:redstone_torch"
+			id: "4E18011E00000000"
+			rewards: [
+				{ id: "4E18011E00002001", type: "item", item: "minecraft:redstone", count: 8 }
+			]
+			tasks: [
+				{ id: "4E18011E00001001", type: "item", item: "minecraft:redstone", count: 16L }
+				{ id: "4E18011E00001002", type: "item", item: "minecraft:redstone_torch", count: 4L }
+				{ id: "4E18011E00001003", type: "item", item: "minecraft:lever", count: 2L }
+			]
+			title: "Push Here, Something Happens"
+			x: 0.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010100000000"]
+			description: [
+				"A full inventory is a terrible reason to stop mining. Put a chest in a minecart, lay some track, and let the ore ride home while you keep swinging."
+				""
+				"You hardly need to craft plain rails, because the old shafts are lined with them. Powered rails take a little gold, and they are what gets a full cart back up the hill."
+			]
+			icon: "minecraft:chest_minecart"
+			id: "4E18010300000000"
+			rewards: [
+				{ id: "4E18010300002001", type: "item", item: "minecraft:rail", count: 16 }
+			]
+			tasks: [
+				{ id: "4E18010300001001", type: "item", item: "minecraft:chest_minecart", count: 1L }
+				{ id: "4E18010300001003", type: "item", item: "minecraft:powered_rail", count: 8L }
+			]
+			title: "Other People's Rails"
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E18010200000000", "4E18011900000000", "4E18011E00000000", "4E18010300000000"]
 			description: [
 				"A blast furnace smelts ore at twice the speed, and it tells the neighbours that Greed is open for business. Build one and put a fresh iron pickaxe next to it."
 				""
-				"Now claim the reward. It reports your whole house as ready for Novice, the tier of Create's first gears and the Tinkers' smeltery. The other two houses have to be ready as well, so go and ask how they are doing."
+				"Now claim the reward. It reports your whole house as ready for Novice, the tier of the first gears and the smeltery. The other two houses have to be ready as well, so go and ask how they are doing."
 			]
 			icon: "minecraft:blast_furnace"
 			id: "4E18010400000000"
@@ -93,65 +124,32 @@
 				{ id: "4E18010400001002", type: "item", item: "minecraft:iron_pickaxe", count: 1L }
 			]
 			title: "The Opening Bid"
-			x: 6.0d
+			x: 2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010400000000"]
 			description: [
-				"It is dull, it is grey, and you will never have enough of it. Andesite alloy is andesite mixed with iron or zinc nuggets, and nearly every early Create machine is built from it."
+				"Novice opens the deep layers for business. Go down to where the stone turns dark, bring an iron pickaxe and a friend, and look for the blue specks and the clear ones."
 				""
-				"Mix a good pile, then turn some into shafts, which carry rotation from one machine to the next. Keep a shared chest of alloy and top it up after every trip, or someone will run out halfway through a gearbox."
+				"Keep the diamonds for tools that earn them. The lapis is worth more to Vanity than to you, so do not sell it before you have heard how badly they want it."
 			]
-			icon: "create:andesite_alloy"
-			id: "4E18010500000000"
+			icon: "minecraft:lapis_lazuli"
+			id: "4E18012000000000"
+			rewards: [
+				{ id: "4E18012000002001", type: "xp", xp: 50 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
-				{ id: "4E18010500001001", type: "item", item: "create:andesite_alloy", count: 32L }
-				{ id: "4E18010500001002", type: "item", item: "create:shaft", count: 8L }
+				{ id: "4E18012000001001", type: "item", item: "minecraft:lapis_lazuli", count: 16L }
+				{ id: "4E18012000001002", type: "item", item: "minecraft:diamond", count: 4L }
 			]
-			title: "Grey Gold"
-			x: 0.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["4E18010500000000"]
-			description: [
-				"Put a water wheel in flowing water and it turns forever. It wants no fuel, no wages and no lunch break, which makes it the perfect employee."
-				""
-				"Lead the rotation away with shafts and cogwheels. A large cog driving a small one doubles the speed. Leave space on the bank, because everything you build next will want to share this river."
-			]
-			icon: "create:water_wheel"
-			id: "4E18010600000000"
-			tags: ["novice_tier"]
-			tasks: [
-				{ id: "4E18010600001001", type: "item", item: "create:water_wheel", count: 1L }
-				{ id: "4E18010600001002", type: "item", item: "create:cogwheel", count: 4L }
-			]
-			title: "The River Works for Us Now"
-			x: 2.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["4E18010600000000"]
-			description: [
-				"Connect a millstone to your wheel, drop in some wheat, and walk away. When you come back there is flour, and you did nothing at all. Remember this feeling, because the rest of Create is about getting more of it."
-				""
-				"Flour means little to a miner and a great deal to a baker. Carry a stack to Gluttony and come home with dinner."
-			]
-			icon: "create:millstone"
-			id: "4E18010700000000"
-			tags: ["novice_tier"]
-			tasks: [
-				{ id: "4E18010700001001", type: "item", item: "create:millstone", count: 1L }
-				{ id: "4E18010700001002", type: "item", item: "create:wheat_flour", count: 16L }
-			]
-			title: "Flour Power"
+			title: "Blue, Clear and Expensive"
 			x: 4.0d
-			y: 2.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18010700000000"]
+			dependencies: ["4E18010400000000"]
 			description: [
 				"Every great forge starts as a bucket of mud. Mix clay, sand and gravel into grout, and bake it in a furnace until it turns into seared brick."
 				""
@@ -159,14 +157,17 @@
 			]
 			icon: "tconstruct:grout"
 			id: "4E18010800000000"
+			rewards: [
+				{ id: "4E18010800002001", type: "item", item: "minecraft:clay_ball", count: 16 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18010800001001", type: "item", item: "tconstruct:grout", count: 16L }
 				{ id: "4E18010800001002", type: "item", item: "tconstruct:seared_brick", count: 16L }
 			]
 			title: "Mud, Sand and Ambition"
-			x: 6.0d
-			y: 2.0d
+			x: 4.0d
+			y: -1.0d
 		}
 		{
 			dependencies: ["4E18010800000000"]
@@ -177,14 +178,17 @@
 			]
 			icon: "tconstruct:smeltery_controller"
 			id: "4E18010900000000"
+			rewards: [
+				{ id: "4E18010900002001", type: "item", item: "minecraft:lava_bucket", count: 1 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18010900001001", type: "item", item: "tconstruct:smeltery_controller", count: 1L }
 				{ id: "4E18010900001002", type: "item", item: "tconstruct:seared_drain", count: 1L }
 			]
 			title: "The Heart of the Forge"
-			x: 8.0d
-			y: 2.0d
+			x: 6.0d
+			y: -1.0d
 		}
 		{
 			dependencies: ["4E18010900000000"]
@@ -195,22 +199,110 @@
 			]
 			icon: "tconstruct:tinker_station"
 			id: "4E18011A00000000"
+			rewards: [
+				{ id: "4E18011A00002001", type: "item", item: "tconstruct:seared_brick", count: 8 }
+			]
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E18011A00001001", type: "item", item: "tconstruct:tinker_station", count: 1L }
 				{ id: "4E18011A00001002", type: "item", item: "tconstruct:part_builder", count: 1L }
-				{ id: "4E18011A00001003", type: "checkmark", title: "I have built my own Tinkers' tool" }
+				{ id: "4E18011A00001004", type: "item", item: "tconstruct:pattern", count: 4L }
 			]
 			title: "Made to Measure"
-			x: 10.0d
-			y: 2.0d
+			x: 8.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18011A00000000"]
+			dependencies: ["4E18010400000000"]
+			description: [
+				"It is dull, it is grey, and you will never have enough of it. Andesite alloy is andesite mixed with iron or zinc nuggets, and nearly every early Create machine is built from it."
+				""
+				"Mix a good pile, then turn some into shafts, which carry rotation from one machine to the next. Keep a shared chest of alloy and top it up after every trip, or someone will run out halfway through a gearbox."
+			]
+			icon: "create:andesite_alloy"
+			id: "4E18010500000000"
+			rewards: [
+				{ id: "4E18010500002001", type: "item", item: "create:andesite_alloy", count: 4 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18010500001001", type: "item", item: "create:andesite_alloy", count: 32L }
+				{ id: "4E18010500001002", type: "item", item: "create:shaft", count: 8L }
+			]
+			title: "Grey Gold"
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010500000000"]
+			description: [
+				"Put a water wheel in flowing water and it turns forever. It wants no fuel, no wages and no lunch break, which makes it the perfect employee."
+				""
+				"Lead the rotation away with shafts and cogwheels. A large cog driving a small one doubles the speed. Leave space on the bank, because everything you build next will want to share this river."
+			]
+			icon: "create:water_wheel"
+			id: "4E18010600000000"
+			rewards: [
+				{ id: "4E18010600002001", type: "item", item: "create:shaft", count: 8 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18010600001001", type: "item", item: "create:water_wheel", count: 1L }
+				{ id: "4E18010600001002", type: "item", item: "create:cogwheel", count: 4L }
+			]
+			title: "The River Works for Us Now"
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010600000000"]
+			description: [
+				"Connect a millstone to your wheel, drop in some wheat, and walk away. When you come back there is flour, and you did nothing at all. Remember this feeling, because every machine after this is about getting more of it."
+				""
+				"Flour means little to a miner and a great deal to a baker. Carry a stack to Gluttony and come home with dinner."
+			]
+			icon: "create:millstone"
+			id: "4E18010700000000"
+			rewards: [
+				{ id: "4E18010700002001", type: "item", item: "create:cogwheel", count: 4 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18010700001001", type: "item", item: "create:millstone", count: 1L }
+				{ id: "4E18010700001002", type: "item", item: "create:wheat_flour", count: 16L }
+			]
+			title: "Flour Power"
+			x: 8.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010400000000"]
+			description: [
+				"A cart that only goes downhill is a hobby. Detector rails notice when it passes, repeaters hold the signal back for a moment, and suddenly the carts wait for each other."
+				""
+				"Build a small station with casings for a platform. One line for ore and one for food is enough to make two houses depend on you."
+			]
+			icon: "minecraft:detector_rail"
+			id: "4E18012100000000"
+			rewards: [
+				{ id: "4E18012100002001", type: "item", item: "minecraft:powered_rail", count: 8 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E18012100001001", type: "item", item: "minecraft:detector_rail", count: 4L }
+				{ id: "4E18012100001002", type: "item", item: "minecraft:repeater", count: 4L }
+				{ id: "4E18012100001003", type: "item", item: "create:andesite_casing", count: 8L }
+			]
+			title: "Right on Schedule"
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E18012000000000", "4E18011A00000000", "4E18010700000000", "4E18012100000000"]
 			description: [
 				"Gold blocks are the trade of House Greed. Nobody else may deal in them, and nobody else would stack them this neatly. Gather four for the vault."
 				""
-				"With the reward you report Greed as ready for Apprentice. That ceremony opens the Nether and the rest of Create, and it still takes all three houses at the altar."
+				"With the reward you report Greed as ready for Apprentice. That ceremony opens the Nether and the bigger machines, and it still takes all three houses at the altar."
 			]
 			icon: "minecraft:gold_block"
 			id: "4E18010A00000000"
@@ -222,66 +314,32 @@
 				{ id: "4E18010A00001001", type: "item", item: "minecraft:gold_block", count: 4L }
 			]
 			title: "A Small, Tasteful Treasury"
-			x: 12.0d
-			y: 2.0d
+			x: 10.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["4E18010A00000000"]
 			description: [
-				"Carrying items between machines is a job for belts. Run one between two shafts, hang a mechanical press above it, and ingots go in at one end while sheets come out at the other."
+				"A drill on a shaft breaks whatever is in front of it. A saw does the same to trees. Mount them on something that moves and you can watch a tunnel dig itself while you eat."
 				""
-				"You have just built a production line. Everything after this is a longer belt."
+				"Start small, with a cobblestone generator or a tree farm, and keep your feet out of the way. Neither machine knows who owns it."
 			]
-			icon: "create:belt_connector"
-			id: "4E18010B00000000"
+			icon: "create:mechanical_drill"
+			id: "4E18011C00000000"
+			rewards: [
+				{ id: "4E18011C00002001", type: "item", item: "minecraft:coal", count: 16 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
-				{ id: "4E18010B00001001", type: "item", item: "create:belt_connector", count: 4L }
-				{ id: "4E18010B00001002", type: "item", item: "create:mechanical_press", count: 1L }
+				{ id: "4E18011C00001001", type: "item", item: "create:mechanical_drill", count: 2L }
+				{ id: "4E18011C00001002", type: "item", item: "create:mechanical_saw", count: 1L }
 			]
-			title: "Keep It Moving"
-			x: 0.0d
-			y: 4.0d
+			title: "The Mine That Mines Itself"
+			x: 12.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18010B00000000"]
-			description: [
-				"Brass opens the clever half of Create: filters, deployers and arms that pick things up by themselves. To make it you need heat, and for heat you need a blaze. Catch one in an empty blaze burner and set it under a basin."
-				""
-				"Feed it, hang a mixer above the basin, and stir copper and zinc together. The blaze looks angry, but it does like to be kept busy."
-			]
-			icon: "create:blaze_burner"
-			id: "4E18010C00000000"
-			tags: ["apprentice_tier"]
-			tasks: [
-				{ id: "4E18010C00001001", type: "item", item: "create:mechanical_mixer", count: 1L }
-				{ id: "4E18010C00001002", type: "item", item: "create:blaze_burner", count: 1L }
-				{ id: "4E18010C00001003", type: "item", item: "create:brass_ingot", count: 32L }
-			]
-			title: "The Blaze on the Payroll"
-			x: 2.0d
-			y: 4.0d
-		}
-		{
-			dependencies: ["4E18010C00000000"]
-			description: [
-				"Point a fan through lava and the air behind it smelts whole stacks at once. Point it through water and the air washes them instead. No fuel, no queue, no furnace wall."
-				""
-				"Lay the goods on depots or run a belt through the breeze. This is how one evening of digging becomes one minute of processing."
-			]
-			icon: "create:encased_fan"
-			id: "4E18010D00000000"
-			tags: ["apprentice_tier"]
-			tasks: [
-				{ id: "4E18010D00001001", type: "item", item: "create:encased_fan", count: 4L }
-				{ id: "4E18010D00001002", type: "item", item: "create:depot", count: 4L }
-			]
-			title: "A Strong Wind over Lava"
-			x: 4.0d
-			y: 4.0d
-		}
-		{
-			dependencies: ["4E18010D00000000"]
+			dependencies: ["4E18010A00000000"]
 			description: [
 				"Plain metal is for plain customers. In the smeltery, copper and gold become rose gold, and copper with molten amethyst becomes amethyst bronze. Each one gives a tool a character of its own."
 				""
@@ -289,6 +347,9 @@
 			]
 			icon: "tconstruct:rose_gold_ingot"
 			id: "4E18010E00000000"
+			rewards: [
+				{ id: "4E18010E00002001", type: "item", item: "tconstruct:seared_brick", count: 16 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18010E00001001", type: "item", item: "tconstruct:rose_gold_ingot", count: 8L }
@@ -296,8 +357,8 @@
 				{ id: "4E18010E00001003", type: "item", item: "tconstruct:cobalt_ingot", count: 4L }
 			]
 			title: "Secret Recipes"
-			x: 6.0d
-			y: 4.0d
+			x: 12.0d
+			y: -1.0d
 		}
 		{
 			dependencies: ["4E18010E00000000"]
@@ -308,55 +369,129 @@
 			]
 			icon: "tconstruct:tinkers_anvil"
 			id: "4E18011B00000000"
+			rewards: [
+				{ id: "4E18011B00002001", type: "xp", xp: 75 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18011B00001001", type: "item", item: "tconstruct:tinkers_anvil", count: 1L }
-				{ id: "4E18011B00001002", type: "checkmark", title: "We delivered a tool or armor to another house" }
+				{ id: "4E18011B00001003", type: "item", item: "minecraft:iron_block", count: 4L }
 			]
 			title: "Export Grade"
-			x: 8.0d
-			y: 4.0d
+			x: 14.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18011B00000000"]
+			dependencies: ["4E18010A00000000"]
 			description: [
-				"A drill on a shaft breaks whatever is in front of it. A saw does the same to trees. Mount them on something that moves and you can watch a tunnel dig itself while you eat."
+				"Carrying items between machines is a job for belts. Run one between two shafts, hang a mechanical press above it, and ingots go in at one end while sheets come out at the other."
 				""
-				"Start small, with a cobblestone generator or a tree farm, and keep your feet out of the way. Neither machine knows who owns it."
+				"You have just built a production line. Everything after this is a longer belt."
 			]
-			icon: "create:mechanical_drill"
-			id: "4E18011C00000000"
+			icon: "create:belt_connector"
+			id: "4E18010B00000000"
+			rewards: [
+				{ id: "4E18010B00002001", type: "item", item: "create:andesite_alloy", count: 8 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
-				{ id: "4E18011C00001001", type: "item", item: "create:mechanical_drill", count: 2L }
-				{ id: "4E18011C00001002", type: "item", item: "create:mechanical_saw", count: 1L }
+				{ id: "4E18010B00001001", type: "item", item: "create:belt_connector", count: 4L }
+				{ id: "4E18010B00001002", type: "item", item: "create:mechanical_press", count: 1L }
 			]
-			title: "The Mine That Mines Itself"
-			x: 10.0d
-			y: 4.0d
+			title: "Keep It Moving"
+			x: 12.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18011C00000000"]
+			dependencies: ["4E18010B00000000"]
 			description: [
-				"Somewhere in Gluttony a cook is cutting their four hundredth tomato by hand. Create: Slice \\& Dice was made for that person. The slicer does the work of a cutting board, and the sprinkler waters a field while nobody is there."
+				"Brass opens the clever half of engineering: filters, deployers and arms that pick things up by themselves. To make it you need heat, and for heat you need a blaze. Catch one in an empty blaze burner and set it under a basin."
+				""
+				"Feed it, hang a mixer above the basin, and stir copper and zinc together. The blaze looks angry, but it does like to be kept busy."
+			]
+			icon: "create:blaze_burner"
+			id: "4E18010C00000000"
+			rewards: [
+				{ id: "4E18010C00002001", type: "item", item: "create:brass_nugget", count: 9 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18010C00001001", type: "item", item: "create:mechanical_mixer", count: 1L }
+				{ id: "4E18010C00001002", type: "item", item: "create:blaze_burner", count: 1L }
+				{ id: "4E18010C00001003", type: "item", item: "create:brass_ingot", count: 32L }
+			]
+			title: "The Blaze on the Payroll"
+			x: 14.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010C00000000"]
+			description: [
+				"Point a fan through lava and the air behind it smelts whole stacks at once. Point it through water and the air washes them instead. No fuel, no queue, no furnace wall."
+				""
+				"Lay the goods on depots or run a belt through the breeze. This is how one evening of digging becomes one minute of processing."
+			]
+			icon: "create:encased_fan"
+			id: "4E18010D00000000"
+			rewards: [
+				{ id: "4E18010D00002001", type: "item", item: "create:iron_sheet", count: 8 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18010D00001001", type: "item", item: "create:encased_fan", count: 4L }
+				{ id: "4E18010D00001002", type: "item", item: "create:depot", count: 4L }
+			]
+			title: "A Strong Wind over Lava"
+			x: 16.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E18010D00000000"]
+			description: [
+				"Somewhere in Gluttony a cook is cutting their four hundredth tomato by hand. The slicer was made for that person. It does the work of a cutting board, and the sprinkler waters a field while nobody is there."
 				""
 				"Build one of each and show them in a real kitchen. Your rotation and their recipes are worth more together than apart."
 			]
 			icon: "sliceanddice:slicer"
 			id: "4E18010F00000000"
+			rewards: [
+				{ id: "4E18010F00002001", type: "item", item: "farmersdelight:tomato", count: 4 }
+			]
 			tags: ["apprentice_tier"]
 			tasks: [
 				{ id: "4E18010F00001001", type: "item", item: "sliceanddice:slicer", count: 1L }
 				{ id: "4E18010F00001002", type: "item", item: "sliceanddice:sprinkler", count: 1L }
 			]
 			title: "Bridge: Knives on a Schedule"
-			x: 12.0d
-			y: 4.0d
+			x: 18.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18010F00000000"]
+			dependencies: ["4E18010A00000000"]
 			description: [
-				"The other half of the bridge comes back down the shaft to you. Miner's Delight cooks in a copper pot and serves in copper cups: small, quick meals from things that grow in caves."
+				"An item vault holds more than a wall of chests, and a funnel fills it without being asked. Put both at the end of your longest belt and watch the pockets of this house stay empty."
+				""
+				"The cart assembler goes one step further. It turns whatever stands on it into something that drives, so your drills can finally leave home."
+			]
+			icon: "create:item_vault"
+			id: "4E18012200000000"
+			rewards: [
+				{ id: "4E18012200002001", type: "item", item: "create:super_glue", count: 1 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E18012200001001", type: "item", item: "create:item_vault", count: 2L }
+				{ id: "4E18012200001002", type: "item", item: "create:andesite_funnel", count: 4L }
+				{ id: "4E18012200001003", type: "item", item: "create:cart_assembler", count: 1L }
+			]
+			title: "Nobody Carries Anything Any More"
+			x: 12.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4E18011C00000000", "4E18011B00000000", "4E18010F00000000", "4E18012200000000"]
+			description: [
+				"The other half of the bridge comes back down the shaft to you. A copper pot and a row of copper cups make small, quick meals from things that grow in caves."
 				""
 				"Make a set and let Gluttony teach you how to fill it. Then claim the reward, which reports Greed as ready for Master, where the heavy machines and the ships are waiting."
 			]
@@ -371,8 +506,8 @@
 				{ id: "4E18011000001002", type: "item", item: "miners_delight:copper_cup", count: 4L }
 			]
 			title: "Bridge: Lunch at Bedrock"
-			x: 14.0d
-			y: 4.0d
+			x: 20.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["4E18011000000000"]
@@ -383,13 +518,16 @@
 			]
 			icon: "create:crushing_wheel"
 			id: "4E18011100000000"
+			rewards: [
+				{ id: "4E18011100002001", type: "item", item: "create:andesite_alloy", count: 16 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011100001001", type: "item", item: "create:crushing_wheel", count: 2L }
 			]
 			title: "Two Wheels, No Mercy"
-			x: 0.0d
-			y: 6.0d
+			x: 22.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4E18011100000000"]
@@ -398,74 +536,107 @@
 				""
 				"Put the whole journey on belts, from raw ore to a labelled chest. At the end of a season those extra nuggets are a fortune, and fortunes are what this house is for."
 			]
-			icon: "create:crushed_raw_iron"
+			icon: "create:crushed_raw_gold"
 			id: "4E18011200000000"
+			rewards: [
+				{ id: "4E18011200002001", type: "xp", xp: 100 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011200001001", type: "item", item: "create:crushed_raw_iron", count: 64L }
 				{ id: "4E18011200001002", type: "item", item: "create:crushed_raw_gold", count: 32L }
 			]
 			title: "Twice the Ore, Half the Digging"
-			x: 2.0d
-			y: 6.0d
+			x: 24.0d
+			y: -3.0d
 		}
 		{
-			dependencies: ["4E18011200000000"]
+			dependencies: ["4E18011000000000"]
 			description: [
-				"Some of the best ideas are a hundred years old. Create: Vintage Improvements brings back the curving press and the helve hammer, along with springs, rods and heavy plates."
+				"Cobalt and netherite scrap do not like each other, and a hot enough smeltery does not ask. What you pour out is manyullyn, purple and very sharp."
+				""
+				"Put a smithing table beside the anvil while it cools. From now on every blade that leaves this forge can become something better, and the customers will start to queue."
+			]
+			icon: "tconstruct:manyullyn_ingot"
+			id: "4E18012300000000"
+			rewards: [
+				{ id: "4E18012300002001", type: "item", item: "minecraft:gold_ingot", count: 4 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E18012300001001", type: "item", item: "minecraft:smithing_table", count: 1L }
+				{ id: "4E18012300001002", type: "item", item: "tconstruct:manyullyn_ingot", count: 4L }
+			]
+			title: "Purple Steel"
+			x: 22.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4E18011000000000"]
+			description: [
+				"Some of the best ideas are a hundred years old. The curving press and the helve hammer are back, along with springs, rods and heavy plates."
 				""
 				"Give them a hall of their own. They are loud and a bit ridiculous, and they will save you hours of bending metal by hand."
 			]
 			icon: "vintage:helve_hammer"
 			id: "4E18011300000000"
+			rewards: [
+				{ id: "4E18011300002001", type: "item", item: "create:iron_sheet", count: 16 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011300001001", type: "item", item: "vintage:curving_press", count: 1L }
 				{ id: "4E18011300001002", type: "item", item: "vintage:helve_hammer", count: 1L }
 			]
 			title: "Old Machines, New Money"
-			x: 4.0d
-			y: 6.0d
+			x: 22.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18011300000000"]
+			dependencies: ["4E18011000000000"]
 			description: [
-				"You started with somebody else's minecart rails. Now lay your own. Create's tracks carry real trains, with stations, schedules and as many wagons as you dare to pull."
+				"You started with somebody else's minecart rails. Now lay your own. These tracks carry real trains, with stations, schedules and as many wagons as you dare to pull."
 				""
 				"Connect your workshop to Gluttony's kitchens first and Vanity's towers second. The house that owns the railway gets a say in everything that travels on it."
 			]
 			icon: "create:track"
 			id: "4E18011D00000000"
+			rewards: [
+				{ id: "4E18011D00002001", type: "item", item: "create:track", count: 16 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011D00001001", type: "item", item: "create:track", count: 64L }
 				{ id: "4E18011D00001002", type: "item", item: "create:track_station", count: 2L }
 			]
 			title: "The Three Houses Line"
-			x: 6.0d
-			y: 6.0d
+			x: 22.0d
+			y: 3.0d
 		}
 		{
 			dependencies: ["4E18011D00000000"]
 			description: [
-				"Valkyrien Skies takes what you built and turns it into something that moves. Eureka adds the helm, the engine and the anchor. Balloons take you up, floaters keep you on the water."
+				"A ship's helm takes what you built and turns it into something that moves. The engine pushes it, and the anchor persuades it to stop. Balloons take you up, floaters keep you on the water."
 				""
 				"Assemble a small ship at the helm and take it around the bay before you build the big one. Drop the anchor when you get off. Ships have a way of leaving without their crew."
 			]
 			icon: "vs_eureka:engine"
 			id: "4E18011400000000"
+			rewards: [
+				{ id: "4E18011400002001", type: "item", item: "minecraft:coal", count: 16 }
+			]
 			tags: ["master_tier"]
 			tasks: [
 				{ id: "4E18011400001001", type: "item", item: "vs_eureka:engine", count: 1L }
 				{ id: "4E18011400001002", type: "item", item: "vs_eureka:anchor", count: 1L }
-				{ id: "4E18011400001003", type: "checkmark", title: "Our ship has made its first trip" }
+				{ id: "4E18011400001004", type: "item", item: "vs_eureka:floater", count: 8L }
 			]
 			title: "We Made It Float"
-			x: 8.0d
-			y: 6.0d
+			x: 24.0d
+			y: 3.0d
 		}
 		{
-			dependencies: ["4E18011400000000"]
+			dependencies: ["4E18011200000000", "4E18012300000000", "4E18011300000000", "4E18011400000000"]
 			description: [
 				"Netherite does not burn, does not float away in lava, and does not come cheap. Four ingots in your vault prove that Greed can take on anything the Nether has to offer."
 				""
@@ -481,8 +652,8 @@
 				{ id: "4E18011500001001", type: "item", item: "minecraft:netherite_ingot", count: 4L }
 			]
 			title: "Black Ingots in the Vault"
-			x: 10.0d
-			y: 6.0d
+			x: 26.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["4E18011500000000"]
@@ -493,6 +664,9 @@
 			]
 			icon: "create:precision_mechanism"
 			id: "4E18011600000000"
+			rewards: [
+				{ id: "4E18011600002001", type: "xp", xp: 150 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18011600001001", type: "item", item: "create:precision_mechanism", count: 16L }
@@ -500,11 +674,11 @@
 				{ id: "4E18011600001003", type: "item", item: "create:steam_engine", count: 2L }
 			]
 			title: "The Factory Never Sleeps"
-			x: 0.0d
-			y: 8.0d
+			x: 28.0d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4E18011600000000"]
+			dependencies: ["4E18011500000000"]
 			description: [
 				"The last fights of the season are decided by whoever still has arrows. Pack shulker boxes with spare armor, tools, and meals from Gluttony, and label them so that a panicking guardian can find the right one."
 				""
@@ -512,17 +686,20 @@
 			]
 			icon: "minecraft:shulker_box"
 			id: "4E18011700000000"
+			rewards: [
+				{ id: "4E18011700002001", type: "item", item: "minecraft:ender_pearl", count: 4 }
+			]
 			tags: ["grandmaster_tier"]
 			tasks: [
 				{ id: "4E18011700001001", type: "item", item: "minecraft:shulker_box", count: 4L }
 				{ id: "4E18011700001002", type: "item", item: "minecraft:ender_chest", count: 2L }
 			]
 			title: "Wars Are Won by Packing"
-			x: 2.0d
-			y: 8.0d
+			x: 28.0d
+			y: 1.0d
 		}
 		{
-			dependencies: ["4E18011700000000"]
+			dependencies: ["4E18011600000000", "4E18011700000000"]
 			description: [
 				"Light a beacon over the workshop, so that everyone can see where their armor came from. Then do the most valuable thing this house can do: equip one raid with players from all three houses, down to the last bolt."
 				""
@@ -536,8 +713,8 @@
 				{ id: "4E18011800001002", type: "checkmark", title: "We have supplied a raid for all houses" }
 			]
 			title: "Worth Every Coin"
-			x: 4.0d
-			y: 8.0d
+			x: 30.0d
+			y: 0.0d
 		}
 	]
 	subtitle: ["Miners, Smiths \\& Engineers"]

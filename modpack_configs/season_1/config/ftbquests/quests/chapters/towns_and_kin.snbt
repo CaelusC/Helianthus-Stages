@@ -20,7 +20,7 @@
 				{ id: "4E17040100002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17040100001001", type: "checkmark", title: "A villager is happy to see me" }
+				{ id: "4E17040100001002", type: "item", item: "minecraft:poppy", count: 4L }
 			]
 			title: "Small Talk"
 			x: 0.0d
@@ -40,7 +40,6 @@
 			]
 			tasks: [
 				{ id: "4E17040200001001", type: "item", item: "minecraft:cake", count: 1L }
-				{ id: "4E17040200001002", type: "checkmark", title: "I have a good friend or a family in a village" }
 			]
 			title: "Meet the Family"
 			x: 2.0d
@@ -49,7 +48,7 @@
 		{
 			dependencies: ["4E17040100000000"]
 			description: [
-				"Not everyone in town is an ordinary villager. Some of the people here were placed by the keepers of this world with Easy NPC, and they have a name, a face and something on their mind."
+				"Not everyone in town is an ordinary villager. Some of the people here were placed by the keepers of this world , and they have a name, a face and something on their mind."
 				""
 				"Hear them out to the end. They may give you directions, a trade, or a piece of the story that nobody else has noticed yet."
 			]
@@ -71,13 +70,13 @@
 				""
 				"The best customers want things you cannot make alone. A contract for both bread and iron is a very good reason to visit another house."
 			]
-			icon: "minecraft:paper"
+			icon: "wares:delivery_table"
 			id: "4E17040500000000"
 			rewards: [
 				{ id: "4E17040500002001", type: "xp", xp: 75 }
 			]
 			tasks: [
-				{ id: "4E17040500001001", type: "checkmark", title: "We completed an agreement together" }
+				{ id: "4E17040500001002", type: "item", item: "wares:completed_delivery_agreement", count: 1L }
 			]
 			title: "Signed, Sealed, Nearly Late"
 			x: 0.0d
@@ -99,7 +98,6 @@
 			tasks: [
 				{ id: "4E17040700001001", type: "item", item: "minecraft:barrel", count: 4L }
 				{ id: "4E17040700001002", type: "item", item: "minecraft:emerald", count: 4L }
-				{ id: "4E17040700001003", type: "checkmark", title: "We held a market with another house" }
 			]
 			title: "Market Day"
 			x: 2.0d
@@ -108,7 +106,7 @@
 		{
 			dependencies: ["4E17040500000000"]
 			description: [
-				"You cannot farm, mine, chop and explore all at the same time. Villager Workers can do the first three while you do the last. They are paid in emeralds, which open with Novice."
+				"You cannot farm, mine, chop and explore all at the same time. Hired workers can do the first three while you do the last. They are paid in emeralds, which open with Novice."
 				""
 				"Save up, find a worker who matches the job, and show them where to work and which chest to use. They expect food and a bed. That seems fair."
 			]
@@ -140,7 +138,7 @@
 			tags: ["novice_tier"]
 			tasks: [
 				{ id: "4E17040800001001", type: "item", item: "minecraft:chest", count: 2L }
-				{ id: "4E17040800001002", type: "checkmark", title: "Our workers have beds, food and a safe home" }
+				{ id: "4E17040800001003", type: "item", item: "minecraft:white_bed", count: 3L }
 			]
 			title: "A Good Place to Work"
 			x: 4.0d
@@ -148,7 +146,7 @@
 		}
 		{
 			description: [
-				"Hardcore Revival gives you a few moments between falling over and dying. That is enough time if somebody is near, and no time at all if everybody has run off in a different direction."
+				"You get a few moments between falling over and dying. That is enough time if somebody is near, and no time at all if everybody has run off in a different direction."
 				""
 				"Travel in pairs. Call out when you are hurt. Before you run to help, look at what knocked your friend down, because it is probably still there. Then hold the use key and do not let go."
 			]

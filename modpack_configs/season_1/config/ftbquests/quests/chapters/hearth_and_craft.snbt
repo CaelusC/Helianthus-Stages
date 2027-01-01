@@ -10,17 +10,17 @@
 	quests: [
 		{
 			description: [
-				"You thought you knew what an oak plank looks like. Chipped has dozens of them, and it does the same for stone, glass, wool, lanterns and much more."
+				"You thought you knew what an oak plank looks like. There are dozens of them, and the same goes for stone, glass, wool, lanterns and much more."
 				""
-				"Each of its workbenches handles one group of materials. Build one, put a stack in and choose a pattern. The blocks cost nothing extra, only the evening you will lose while choosing."
+				"Each kind of workbench handles one group of materials. Build one, put a stack in and choose a pattern. The blocks cost nothing extra, only the evening you will lose while choosing."
 			]
-			icon: "minecraft:oak_planks"
+			icon: "chipped:carpenters_table"
 			id: "4E17060100000000"
 			rewards: [
 				{ id: "4E17060100002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17060100001001", type: "checkmark", title: "I built with a Chipped pattern" }
+				{ id: "4E17060100001002", type: "item", item: "chipped:carpenters_table", count: 1L }
 			]
 			title: "Forty Kinds of Plank"
 			x: 0.0d
@@ -29,17 +29,18 @@
 		{
 			dependencies: ["4E17060100000000"]
 			description: [
-				"Two stairs and a sign are not a sofa, and everybody has been polite about it for long enough. Macaw's Furniture has chairs, desks, wardrobes, kitchen counters and drawers that really hold things."
+				"Two stairs and a sign are not a sofa, and everybody has been polite about it for long enough. There are chairs, desks, wardrobes, kitchen counters and drawers that really hold things."
 				""
 				"Furnish one room completely before you start the next. A finished bedroom is worth more than a palace with empty floors."
 			]
-			icon: "minecraft:oak_stairs"
+			icon: "mcwfurnitures:oak_chair"
 			id: "4E17060200000000"
 			rewards: [
 				{ id: "4E17060200002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17060200001001", type: "checkmark", title: "I have furnished a whole room" }
+				{ id: "4E17060200001002", type: "item", item: "mcwfurnitures:oak_chair", count: 2L }
+				{ id: "4E17060200001003", type: "item", item: "mcwfurnitures:oak_table", count: 1L }
 			]
 			title: "Somewhere to Put Your Feet Up"
 			x: 2.0d
@@ -47,17 +48,17 @@
 		}
 		{
 			description: [
-				"Supplementaries adds the small things that make a place look lived in. Begin with a sign post. It fits on a fence and can point in any direction you like."
+				"It is the small things that make a place look lived in. Begin with a sign post. It fits on a fence and can point in any direction you like."
 				""
 				"Put one at the nearest crossroads with arrows to every house, the altar and the closest village. An honest distance is helpful. A rude comment about a rival house is traditional."
 			]
-			icon: "minecraft:oak_sign"
+			icon: "supplementaries:sign_post_oak"
 			id: "4E17060300000000"
 			rewards: [
 				{ id: "4E17060300002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17060300001001", type: "checkmark", title: "Our crossroads has a sign post" }
+				{ id: "4E17060300001002", type: "item", item: "supplementaries:sign_post_oak", count: 1L }
 			]
 			title: "This Way to Trouble"
 			x: 0.0d
@@ -70,13 +71,15 @@
 				""
 				"None of it makes you stronger. All of it makes people stop and look, and that is how you end up with visitors who bring presents."
 			]
-			icon: "minecraft:glass_bottle"
+			icon: "supplementaries:jar"
 			id: "4E17060400000000"
 			rewards: [
 				{ id: "4E17060400002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17060400001001", type: "checkmark", title: "I decorated with three things from Supplementaries" }
+				{ id: "4E17060400001002", type: "item", item: "supplementaries:jar", count: 1L }
+				{ id: "4E17060400001003", type: "item", item: "supplementaries:flag_white", count: 1L }
+				{ id: "4E17060400001004", type: "item", item: "supplementaries:wind_vane", count: 1L }
 			]
 			title: "Jars, Flags and Other Necessities"
 			x: 2.0d
@@ -85,7 +88,7 @@
 		{
 			dependencies: ["4E17060200000000", "4E17060400000000"]
 			description: [
-				"You may not notice Quark at first, and then you cannot play without it. It can sort your chests, it adds chests in every kind of wood, and it fills the world with small ideas that should always have been there."
+				"A chest can sort itself here. You may not notice it at first, and then you cannot play without it. There is a chest for every kind of wood, and a frame on the front tells you what is inside."
 				""
 				"Open a messy chest and look for the sort button. Then go for a walk and count the things you have never seen before."
 			]
@@ -96,7 +99,7 @@
 			]
 			tasks: [
 				{ id: "4E17060500001001", type: "item", item: "minecraft:chest", count: 4L }
-				{ id: "4E17060500001002", type: "checkmark", title: "Our storage room is sorted" }
+				{ id: "4E17060500001003", type: "item", item: "minecraft:item_frame", count: 4L }
 			]
 			title: "A Hundred Small Kindnesses"
 			x: 4.0d
@@ -104,7 +107,7 @@
 		}
 		{
 			description: [
-				"New walls look new. Immersive Weathering lets time work on them: moss creeps over stone, bricks crack, and iron begins to rust in the rain."
+				"New walls look new. Time will work on them: moss creeps over stone, bricks crack, and iron begins to rust in the rain."
 				""
 				"Help it along with some moss where you want your tower to look ancient, and scrape it off where you do not. Nobody has to know that you built those ruins last Tuesday."
 			]
@@ -115,7 +118,6 @@
 			]
 			tasks: [
 				{ id: "4E17060600001001", type: "item", item: "minecraft:mossy_cobblestone", count: 16L }
-				{ id: "4E17060600001002", type: "checkmark", title: "One of our buildings looks properly old" }
 			]
 			title: "Moss Is a Design Choice"
 			x: 0.0d

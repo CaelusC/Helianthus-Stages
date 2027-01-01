@@ -10,17 +10,17 @@
 	quests: [
 		{
 			description: [
-				"Leather, string and a wooden chest make a backpack from Sophisticated Backpacks. Wear it, or put it down and open it like a chest. It keeps everything inside when you pick it up again."
+				"Leather, string and a wooden chest make a backpack. Wear it, or put it down and open it like a chest. It keeps everything inside when you pick it up again."
 				""
 				"Pack one for travelling and leave it by the door: food, torches, a spare pickaxe, a bed. Your future self will be very grateful."
 			]
-			icon: "minecraft:leather"
+			icon: "sophisticatedbackpacks:backpack"
 			id: "4E17030100000000"
 			rewards: [
 				{ id: "4E17030100002001", type: "item", item: "minecraft:string", count: 4 }
 			]
 			tasks: [
-				{ id: "4E17030100001001", type: "checkmark", title: "I have a backpack" }
+				{ id: "4E17030100001002", type: "item", item: "sophisticatedbackpacks:backpack", count: 1L }
 			]
 			title: "Your Whole Life in One Bag"
 			x: 0.0d
@@ -33,7 +33,7 @@
 				""
 				"Gather eight diamonds for the next size. If you have none, a miner from Greed will know where to find some, and will know what they cost."
 			]
-			icon: "minecraft:diamond"
+			icon: "sophisticatedbackpacks:diamond_backpack"
 			id: "4E17030200000000"
 			rewards: [
 				{ id: "4E17030200002001", type: "xp", xp: 50 }
@@ -53,13 +53,13 @@
 				""
 				"Start with the plain upgrade base and pick what suits your work. A miner and a cook will end up with very different bags."
 			]
-			icon: "minecraft:hopper"
+			icon: "sophisticatedbackpacks:upgrade_base"
 			id: "4E17030700000000"
 			rewards: [
 				{ id: "4E17030700002001", type: "xp", xp: 50 }
 			]
 			tasks: [
-				{ id: "4E17030700001001", type: "checkmark", title: "My backpack has its first upgrade" }
+				{ id: "4E17030700001002", type: "item", item: "sophisticatedbackpacks:upgrade_base", count: 1L }
 			]
 			title: "Pockets inside the Pockets"
 			x: 2.0d
@@ -68,7 +68,7 @@
 		{
 			dependencies: ["4E17030100000000"]
 			description: [
-				"You do not have to carry four stacks of rotten flesh home. TrashSlot adds a small slot next to your inventory, and what you put there is thrown away."
+				"You do not have to carry four stacks of rotten flesh home. There is a small trash slot next to your inventory, and what you put there is thrown away."
 				""
 				"The last thing you dropped in stays there until the next one replaces it. So if that was your good pickaxe, stop, breathe, and take it back out."
 			]
@@ -88,7 +88,7 @@
 			description: [
 				"Saddles turn up in old chests and on fishing hooks. Horses turn up in meadows and take some persuading. Once you have both, the world is suddenly half as large."
 				""
-				"Horseman makes riding smoother. Put a lead in the extra slot of your horse, and you can hitch it to a fence with one click while you are still sitting on it."
+				"Put a lead in the extra slot of your horse, and you can hitch it to a fence with one click while you are still sitting on it."
 			]
 			icon: "minecraft:saddle"
 			id: "4E17030300000000"
@@ -116,7 +116,7 @@
 			]
 			tasks: [
 				{ id: "4E17030900001001", type: "item", item: "minecraft:lantern", count: 16L }
-				{ id: "4E17030900001002", type: "checkmark", title: "We built a road that others use" }
+				{ id: "4E17030900001003", type: "item", item: "minecraft:dirt_path", count: 32L }
 			]
 			title: "All Roads Lead to the Altar"
 			x: 2.0d
@@ -137,7 +137,6 @@
 			tasks: [
 				{ id: "4E17030A00001001", type: "item", item: "minecraft:cartography_table", count: 1L }
 				{ id: "4E17030A00001002", type: "item", item: "minecraft:paper", count: 16L }
-				{ id: "4E17030A00001003", type: "checkmark", title: "We share our maps with another group" }
 			]
 			title: "The Cartographers' Society"
 			x: 4.0d
@@ -147,7 +146,7 @@
 			description: [
 				"Right-click a ripe crop. The harvest lands at your feet and the plant starts again from the beginning. You do not break anything, and you do not replant anything."
 				""
-				"RightClickHarvest works on fields of any size, so a whole farm takes as long as a walk through it. Bring home some carrots, and then walk through it again."
+				"This works on fields of any size, so a whole farm takes as long as a walk through it. Bring home some carrots, and then walk through it again."
 			]
 			icon: "minecraft:wheat_seeds"
 			id: "4E17030400000000"
@@ -163,7 +162,7 @@
 		}
 		{
 			description: [
-				"A stonecutter used to be for stone. MasterCutter did not read that part of the manual. It cuts wood as well, and it can turn many finished blocks back into what they were made of."
+				"A stonecutter used to be for stone. This one did not read that part of the manual. It cuts wood as well, and it can turn many finished blocks back into what they were made of."
 				""
 				"It wastes less than a crafting table and it has no recipes to remember. Put one wherever you build, and go through the whole list once."
 			]
