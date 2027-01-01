@@ -175,7 +175,7 @@
     },
     "master_tier": {
       "mods": [
-        "twilightforest", "twilightdelight", "vintageimprovements", "valkyrienskies", "vs_eureka", "mynethersdelight", "nethervinery",
+        "twilightforest", "twilightdelight", "vintage", "valkyrienskies", "vs_eureka", "mynethersdelight", "nethervinery",
         "strawgolem", "bosses_of_mass_destruction"
       ],
       "tags": [
@@ -188,7 +188,7 @@
         "minecraft:trident", "minecraft:heart_of_the_sea", "minecraft:conduit", "minecraft:totem_of_undying", "minecraft:lodestone",
         "minecraft:respawn_anchor", "minecraft:echo_shard", "minecraft:recovery_compass", "minecraft:wither_skeleton_skull",
         "minecraft:sculk_shrieker", "notreepunching:netherite_knife", "notreepunching:netherite_mattock", "notreepunching:netherite_saw",
-        "farmersdelight:netherite_knife", "create:crushing_wheel", "relics:shadow_glaive", "relics:space_dissector", "relics:soul_devourer",
+        "farmersdelight:netherite_knife", "create:crushing_wheel", "relics:shadow_glaive", "relics:space_dissector",
         "apotheosis:gem", "apotheosis:gem_dust", "apotheosis:gem_cutting_table", "apotheosis:reforging_table",
         "apotheosis:augmenting_table", "apotheosis:epic_material", "apotheosis:mythic_material", "apotheosis:sigil_of_socketing",
         "apotheosis:sigil_of_enhancement", "apotheosis:sigil_of_rebirth"
@@ -209,8 +209,8 @@
         "minecraft:brown_shulker_box", "minecraft:green_shulker_box", "minecraft:red_shulker_box", "minecraft:black_shulker_box",
         "ars_nouveau:archmage_spell_book", "ars_nouveau:ritual_flight", "ars_nouveau:ritual_gravity", "ars_nouveau:ritual_warping",
         "ars_nouveau:ritual_conjure_island_plains", "ars_nouveau:ritual_conjure_island_desert", "relics:elytra_booster",
-        "relics:enders_hand", "relics:chorus_inhibitor", "relics:stellar_catalyst", "apotheosis:endshelf", "apotheosis:pearl_endshelf",
-        "apotheosis:draconic_endshelf", "apotheosis:infused_endshelf", "apotheosis:infused_breath", "apotheosis:ender_library"
+        "relics:enders_hand", "relics:chorus_inhibitor", "apotheosis:endshelf", "apotheosis:pearl_endshelf",
+        "apotheosis:draconic_endshelf", "apotheosis:infused_breath", "apotheosis:ender_library"
       ]
     }
   },

@@ -141,11 +141,11 @@
 		{
 			dependencies: ["4E17010600000000"]
 			description: [
-				"&6What to do:&r Find out which season it is and which crops grow in it, then harvest some wheat."
+				"&6What to do:&r Plant a field near your camp and harvest some wheat."
 				""
-				"&6Why it matters:&r With Serene Seasons every crop has its own growing seasons, and winter stops most open fields. A full pantry before the cold beats hunting in the snow."
+				"&6Why it matters:&r Bread is cheap, keeps forever and never runs away. A full pantry beats hunting in the dark."
 				""
-				"&6Co-op tip:&r Give each farmer a different crop so one bad season never empties the whole pantry."
+				"&6Co-op tip:&r Give each farmer a different crop so the pantry always has something for every food slot."
 			]
 			icon: "minecraft:wheat"
 			id: "4E17010700000000"
@@ -155,7 +155,7 @@
 			tasks: [
 				{ id: "4E17010700001001", type: "item", item: "minecraft:wheat", count: 16L }
 			]
-			title: "Read the Seasons"
+			title: "The First Harvest"
 			x: 2.0d
 			y: 4.0d
 		}

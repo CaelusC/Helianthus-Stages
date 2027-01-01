@@ -18,7 +18,8 @@
     }
   ],
   "when": {
-    "maxDebt": 30
+    "maxDebt": 30,
+    "stage": "novice_tier"
   },
   "durationSeconds": 0,
   "cooldownSeconds": 3600

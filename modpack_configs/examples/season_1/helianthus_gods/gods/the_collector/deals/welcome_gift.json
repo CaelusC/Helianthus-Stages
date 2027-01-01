@@ -1,14 +1,14 @@
 {
   "id": "welcome_gift",
   "name": "Welcome Gift",
-  "pitch": "Eight emeralds for two gold. Call it a welcome gift.",
+  "pitch": "Twelve iron for two gold. Call it a welcome gift.",
   "weight": 6,
   "deceptive": true,
   "gain": [
     {
       "type": "item",
-      "item": "minecraft:emerald",
-      "amount": 8
+      "item": "minecraft:iron_ingot",
+      "amount": 12
     }
   ],
   "cost": [

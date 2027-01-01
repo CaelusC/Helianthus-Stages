@@ -3,6 +3,9 @@ package com.helianthus;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.helianthus.gods.config.DealDef;
+import com.helianthus.gods.config.God;
+import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
@@ -29,6 +32,7 @@ import java.util.regex.Matcher;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,17 +45,19 @@ class SeasonAllowlistTest
     private static final List<String> TIERS = List.of("exempt", "novice_tier", "apprentice_tier", "master_tier", "grandmaster_tier");
     private static final Path CHAPTERS = SEASON.resolve("ftbquests/quests/chapters");
     // Tags need a running game to resolve, so quest items that the allowlist only opens through a tag are named here
-    private static final Map<String, String> ITEM_TAGS = Map.of(
-            "minecraft:chest", "forge:chests/wooden",
-            "minecraft:wheat", "forge:crops/wheat",
-            "minecraft:carrot", "forge:crops/carrot",
-            "minecraft:string", "forge:string",
-            "minecraft:mossy_cobblestone", "forge:cobblestone/mossy",
-            "minecraft:diamond", "forge:gems/diamond",
-            "minecraft:emerald", "forge:gems/emerald",
-            "minecraft:blaze_rod", "forge:rods/blaze",
-            "minecraft:gold_block", "forge:storage_blocks/gold",
-            "minecraft:netherite_ingot", "forge:ingots/netherite");
+    private static final Map<String, String> ITEM_TAGS = Map.ofEntries(
+            Map.entry("minecraft:chest", "forge:chests/wooden"),
+            Map.entry("minecraft:wheat", "forge:crops/wheat"),
+            Map.entry("minecraft:carrot", "forge:crops/carrot"),
+            Map.entry("minecraft:string", "forge:string"),
+            Map.entry("minecraft:mossy_cobblestone", "forge:cobblestone/mossy"),
+            Map.entry("minecraft:diamond", "forge:gems/diamond"),
+            Map.entry("minecraft:emerald", "forge:gems/emerald"),
+            Map.entry("minecraft:blaze_rod", "forge:rods/blaze"),
+            Map.entry("minecraft:gold_block", "forge:storage_blocks/gold"),
+            Map.entry("minecraft:iron_ingot", "forge:ingots/iron"),
+            Map.entry("minecraft:gold_ingot", "forge:ingots/gold"),
+            Map.entry("minecraft:netherite_ingot", "forge:ingots/netherite"));
 
     private JsonObject allowlist;
     private final Map<String, JsonObject> tiers = new LinkedHashMap<>();
@@ -136,6 +142,46 @@ class SeasonAllowlistTest
                 .forEach(item -> assertTrue(!open.contains(item), item)));
         // Gold blocks only open through this tag
         assertTrue(strings(tiers.get("novice_tier"), "tags").contains("forge:storage_blocks/gold"));
+    }
+
+    // Mods and items the live pack does not have
+    @Test
+    void nothingRefersToWhatThePackLacks() throws IOException
+    {
+        for (String file : List.of("helianthus_allowlist.json", "ftbquests/quests/data.snbt"))
+            assertFalse(Files.readString(SEASON.resolve(file)).matches("(?s).*(vintageimprovements|soul_devourer|stellar_catalyst|infused_endshelf).*"), file);
+        assertTrue(strings(tiers.get("master_tier"), "mods").contains("vintage"));
+        try (Stream<Path> files = Files.list(CHAPTERS))
+        {
+            for (Path file : files.toList())
+                assertFalse(Files.readString(file).matches("(?s).*(vintageimprovements|Serene Seasons|Easy Magic).*"), file.toString());
+        }
+        assertEquals("Helianthus Season 1", SNBT.read(SEASON.resolve("ftbquests/quests/data.snbt")).getString("title"));
+    }
+
+    @Test
+    void quarkCannotSkipNoTreePunching() throws IOException
+    {
+        String script = Files.readString(CONFIGS.resolve("season_1/kubejs/server_scripts/helianthus_recipes.js"));
+        for (String part : List.of("'quark:tweaks/crafting/utility/tools/'", "'minecraft:'", "'stone_sword'", "'stone_pickaxe'", "'stone_axe'", "'stone_shovel'", "'stone_hoe'"))
+            assertTrue(script.contains(part), part);
+    }
+
+    // A deal without a stage is open from the first day, so it may neither give nor ask for anything of a later tier
+    @Test
+    void godDealsWaitForTheStageOfTheirItems()
+    {
+        GodsConfigLoader loader = new GodsConfigLoader(item -> true);
+        assertEquals(List.of(), loader.reload(CONFIGS.resolve("examples/season_1/helianthus_gods")));
+        assertTrue(loader.get().settings().requireAltarForGods());
+        for (God god : loader.get().gods())
+            for (DealDef deal : god.deals())
+            {
+                int tier = deal.when().stage() == null ? 0 : TIERS.indexOf(deal.when().stage());
+                assertTrue(tier >= 0, deal.id() + " names an unknown stage");
+                Stream.of(deal.gain(), deal.cost(), deal.hiddenCost()).flatMap(List::stream).filter(effect -> effect.item() != null)
+                        .forEach(effect -> assertTrue(opensWith(effect.item()) <= tier, god.id() + "/" + deal.id() + ": " + effect.item()));
+            }
     }
 
     // A quest without a tier tag is Tier 0

@@ -373,12 +373,12 @@
 				""
 				"&6Co-op tip:&r Let each engineer look after one machine, so that someone always knows how it works."
 			]
-			icon: "vintageimprovements:curving_press"
+			icon: "vintage:curving_press"
 			id: "4E18011300000000"
 			tags: ["master_tier"]
 			tasks: [
-				{ id: "4E18011300001001", type: "item", item: "vintageimprovements:curving_press", count: 1L }
-				{ id: "4E18011300001002", type: "item", item: "vintageimprovements:helve_hammer", count: 1L }
+				{ id: "4E18011300001001", type: "item", item: "vintage:curving_press", count: 1L }
+				{ id: "4E18011300001002", type: "item", item: "vintage:helve_hammer", count: 1L }
 			]
 			title: "Vintage Improvements"
 			x: 4.0d
