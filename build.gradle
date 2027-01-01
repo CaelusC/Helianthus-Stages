@@ -123,6 +123,7 @@ configurations {
 }
 obfuscation {
     createRemappingConfiguration(configurations.localRuntime)
+    createRemappingConfiguration(configurations.testImplementation)
 }
 
 dependencies {
@@ -155,6 +156,8 @@ dependencies {
     modCompileOnly "maven.modrinth:astages:${astages_version}"
     modCompileOnly "dev.ftb.mods:ftb-teams-forge:${ftb_teams_version}"
 
+    // The parser FTB Quests reads its chapters with
+    modTestImplementation("dev.ftb.mods:ftb-library-forge:${ftb_library_version}") { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -163,8 +166,42 @@ dependencies {
 // Puts Minecraft's libraries (Gson, logging) on the test classpath so plain JUnit tests can run against them
 legacyForge.addModdingDependenciesTo(sourceSets.test)
 
+// The Season 1 mock pack, laid out like the minecraft folder of a Prism instance
+def mockPackFolder = tasks.register('mockPackFolder', Sync) {
+    def mock = 'modpack_configs/mock/season_1'
+    into layout.buildDirectory.dir('mock-pack/minecraft')
+    // FTB Quests reads config/ftbquests. The second copy is only there for instances that were set up with the quests in the root
+    ['config/ftbquests', 'ftbquests'].each { target -> into(target) { from "$mock/ftbquests" } }
+    into('kubejs') {
+        from 'modpack_configs/kubejs', "$mock/kubejs"
+    }
+    into('config') {
+        from('modpack_configs/examples/season_1') { include 'helianthus_gods/**' }
+        from('modpack_configs') { include 'helianthus_stages/stages.json' }
+        from "$mock/base"
+    }
+    into('mock') {
+        from("$mock") { include 'use.sh', 'presets/**' }
+        from('docs/mock-pack.md') { rename { 'README.md' } }
+        into('base') {
+            from('modpack_configs/examples/season_1') { include 'helianthus_gods/houses.json' }
+            from('modpack_configs') { include 'helianthus_stages/stages.json' }
+            from "$mock/base"
+        }
+    }
+}
+
+def mockPack = tasks.register('mockPack', Zip) {
+    from(mockPackFolder) { into 'minecraft' }
+    archiveFileName = 'helianthus-season-1-mock.zip'
+    destinationDirectory = layout.buildDirectory.dir('mock-pack')
+}
+
+tasks.named('assemble') { dependsOn mockPack }
+
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    dependsOn mockPackFolder
     // Minecraft's log4j config writes logs/ relative to the working dir; keep it out of the repo root
     def testRunDir = layout.buildDirectory.dir('test-run').get().asFile
     workingDir = testRunDir
