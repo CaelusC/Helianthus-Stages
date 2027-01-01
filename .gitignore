@@ -22,6 +22,8 @@ eclipse
 run
 runs
 run-data
+logs
+AUDIT_*.md
 
 repo
 # macOS
