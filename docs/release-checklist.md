@@ -4,6 +4,8 @@ Automatic checks: `./gradlew build` and `./gradlew runGameTestServer` both pass,
 
 In game, with AStages, FTB Teams, FTB Quests and KubeJS installed and the templates from the [modpack guide](modpack-guide.md) copied:
 
+The [Season 1 mock pack](mock-pack.md) has a quest or config for the house, quorum, seal and rollback checks.
+
 - [ ] **Altar item**: it is in the Functional Blocks tab, and is indestructible in survival like bedrock: no tool, TNT or wither removes it. Creative players and `/setblock` can.
 - [ ] **Altar looks and sounds**: it looks different when idle, active, sealed and complete. Start, countdown, unlock, denial and abort each play at the altar and fade with distance. The client log names no missing model, texture or sound.
 - [ ] **Solo quorum**: set `quorumPerHouse` to 0 (and remove `quorum` from `houses.json` if you copied a season), run `/helianthus gate reload`, stand at an altar in survival. The ceremony runs and unlocks `starter` with title, sound and broadcast.

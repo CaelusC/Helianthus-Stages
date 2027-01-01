@@ -11,6 +11,8 @@ Checked on a Forge 47.4.0 dedicated server with AStages 2.5.3, FTB Teams 2001.3.
 
 Each house needs an FTB party whose name matches `team` in `houses.json`. FTB Teams reports the name as `greed#1a2b3c4d`; the mod ignores the suffix. Upper and lower case do not matter, so two houses may not differ only in case. A player without a party belongs to no house.
 
+To test a build with Season 1 houses, quests and edge cases already set up, use the [mock pack](mock-pack.md) instead.
+
 ## Pin the house parties
 
 Party names are not unique: anyone can create a second party called `vanity`. Before going live, pin each house to one party with `partyId` in `helianthus_stages/houses.json`:
