@@ -150,6 +150,35 @@ class ConfigManagerTest
     }
 
     @Test
+    void badPinsNameTheFieldAndKeepPreviousConfig() throws IOException
+    {
+        writeAll(tempDir);
+        ConfigManager.load(tempDir);
+        List<HouseConfig> previous = ConfigManager.getHouses();
+        String uuid = "1a2b3c4d-0000-4000-8000-000000000001";
+
+        assertEquals("houses.json: $[1].partyId: 'moon' is not a party UUID or its first 8 digits", loadPins("sun", uuid, "moon"));
+        assertEquals("houses.json: $[1].partyId: party '1A2B3C4D' is already pinned at $[0]", loadPins("sun", uuid, "1A2B3C4D"));
+        assertEquals("houses.json: $[0].team: must not contain an id when partyId is set", loadPins("sun#1a2b3c4d", uuid, "deadbeef"));
+        assertEquals(previous, ConfigManager.getHouses());
+
+        assertEquals("", loadPins("sun", uuid, "deadbeef"));
+        assertEquals(List.of(uuid, "deadbeef"), ConfigManager.getHouses().stream().map(HouseConfig::pin).toList());
+    }
+
+    private String loadPins(String team, String first, String second) throws IOException
+    {
+        Files.writeString(tempDir.resolve(ConfigManager.HOUSES_FILE), """
+                [
+                  {"name": "Sun", "team": "%s", "color": "gold", "partyId": "%s"},
+                  {"name": "Moon", "team": "moon", "color": "aqua", "partyId": "%s"}
+                ]
+                """.formatted(team, first, second));
+        ConfigManager.load(tempDir);
+        return String.join("", ConfigManager.getLastErrors());
+    }
+
+    @Test
     void duplicateTeamReportsFieldPathAndKeepsPreviousConfig() throws IOException
     {
         writeAll(tempDir);
@@ -165,7 +194,7 @@ class ConfigManagerTest
         ConfigManager.load(tempDir);
 
         assertEquals(previous, ConfigManager.getHouses());
-        assertEquals(List.of("houses.json: $[1].team: duplicate team 'Sun'"), ConfigManager.getLastErrors());
+        assertEquals(List.of("houses.json: $[1].team: duplicate team 'Sun', collides with 'sun' at $[0].team"), ConfigManager.getLastErrors());
         assertTrue(ConfigManager.isHousesFileBroken());
 
         Files.delete(tempDir.resolve(ConfigManager.HOUSES_FILE));

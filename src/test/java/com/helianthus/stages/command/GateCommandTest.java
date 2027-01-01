@@ -1,5 +1,8 @@
 package com.helianthus.stages.command;
 
+import com.helianthus.core.bridge.TeamMatcher;
+import com.helianthus.core.bridge.TeamMatcher.Outcome;
+import com.helianthus.core.bridge.TeamMatcher.Party;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.config.StageConfig;
@@ -7,6 +10,7 @@ import com.helianthus.stages.state.HelianthusSavedData;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -64,6 +68,12 @@ class GateCommandTest
             }
 
             @Override
+            public int whoami(Boolean source, EntitySelector player)
+            {
+                return call("whoami " + (player != null));
+            }
+
+            @Override
             public int ready(Boolean source, String house, String stageId, boolean ready)
             {
                 return call("ready " + house + " " + stageId + " " + ready);
@@ -105,17 +115,17 @@ class GateCommandTest
     void operatorReachesEverySubcommand() throws CommandSyntaxException
     {
         for (String command : List.of("status", "reload", "ready", "ready \"sun#1a2b3c4d\"", "unready sun first", "unlock first",
-                "unlock first --force", "lock first", "abort", "abort 1 2 3", "bind first", "bind first ~ ~ ~", "bind --clear", "debug"))
+                "unlock first --force", "lock first", "abort", "abort 1 2 3", "bind first", "bind first ~ ~ ~", "bind --clear", "debug", "whoami", "whoami Steve"))
             dispatcher.execute("gate " + command, true);
         assertEquals(List.of("status", "reload", "ready null null true", "ready sun#1a2b3c4d null true", "ready sun first false",
                 "unlock first false", "unlock first true", "lock first", "abort false", "abort true", "bind first false",
-                "bind first true", "bind null false", "debug false"), calls);
+                "bind first true", "bind null false", "debug false", "whoami false", "whoami true"), calls);
     }
 
     @Test
     void nonOperatorOnlyGetsStatus() throws CommandSyntaxException
     {
-        for (String command : List.of("reload", "ready", "unready", "unlock first", "lock first", "abort", "bind first", "debug"))
+        for (String command : List.of("reload", "ready", "unready", "unlock first", "lock first", "abort", "bind first", "debug", "whoami"))
             assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("gate " + command, false), command);
         dispatcher.execute("gate status", false);
         assertEquals(List.of("status"), calls);
@@ -137,7 +147,13 @@ class GateCommandTest
 
     private static String blocker(String party, String house)
     {
-        return GateCommand.houseBlocker(SEASON, false, party, house);
+        return claim(SEASON, false, party, house).message();
+    }
+
+    private static GateCommand.Claim claim(List<HouseConfig> houses, boolean broken, String party, String house)
+    {
+        return GateCommand.checkClaim(houses, broken, TeamMatcher.resolve(houses, HouseConfig::team, HouseConfig::pin,
+                party == null ? null : new Party(party), List.of()), house);
     }
 
     @Test
@@ -163,9 +179,21 @@ class GateCommandTest
     }
 
     @Test
+    void pinnedHouseRefusesAPartyWithTheSameName()
+    {
+        List<HouseConfig> pinned = List.of(SEASON.get(0), new HouseConfig("Vanity", "vanity", "light_purple", null, "1a2b3c4d"));
+        for (String house : Arrays.asList("vanity", "vanity#deadbeef", null))
+            assertEquals(Outcome.UNMAPPED, claim(pinned, false, "vanity#deadbeef", house).outcome(), house);
+        for (String house : Arrays.asList("vanity", "renamed#1a2b3c4d", null))
+            assertEquals(Outcome.MATCHED, claim(pinned, false, "renamed#1a2b3c4d", house).outcome(), house);
+        assertEquals(Outcome.WRONG_HOUSE, claim(pinned, false, "greed#deadbeef", "vanity").outcome());
+        assertFalse(GateCommand.setReady(data, STAGES, pinned, "vanity#deadbeef", null, true, 1L).success());
+    }
+
+    @Test
     void brokenHousesFileBlocksEveryPlayer()
     {
-        assertTrue(GateCommand.houseBlocker(SEASON, true, "vanity", "vanity").contains("houses.json has errors"));
+        assertTrue(claim(SEASON, true, "vanity", "vanity").message().contains("houses.json has errors"));
     }
 
     @Test

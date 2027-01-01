@@ -1,15 +1,19 @@
 package com.helianthus.stages.config;
 
 import com.google.gson.reflect.TypeToken;
+import com.helianthus.core.bridge.TeamMatcher;
 import com.helianthus.core.config.InvalidConfigException;
 import com.helianthus.core.config.JsonConfigFile;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static com.helianthus.core.config.InvalidConfigException.require;
 import static com.helianthus.core.config.InvalidConfigException.requireText;
@@ -23,6 +27,7 @@ public final class ConfigManager
     public static final String GATE_FILE = "gate.json";
     public static final String STAGES_FILE = "stages.json";
 
+    private static final Pattern PARTY_ID = Pattern.compile("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-fA-F]{8}");
     private static final String BUNDLED_DEFAULTS = "/defaults/" + DIRECTORY + "/";
     private static final TypeToken<List<HouseConfig>> HOUSES_TYPE = new TypeToken<>() {};
     private static final TypeToken<List<StageConfig>> STAGES_TYPE = new TypeToken<>() {};
@@ -97,7 +102,8 @@ public final class ConfigManager
     private static List<HouseConfig> validateHouses(List<HouseConfig> list) throws InvalidConfigException
     {
         require(!list.isEmpty(), "$", "at least one house is required");
-        Set<String> teams = new HashSet<>();
+        Map<String, Integer> teams = new HashMap<>();
+        Map<String, Integer> pins = new HashMap<>();
         for (int i = 0; i < list.size(); i++)
         {
             HouseConfig house = list.get(i);
@@ -107,7 +113,21 @@ public final class ConfigManager
             requireText(house.team(), path + ".team");
             requireText(house.color(), path + ".color");
             require(house.quorumOr(0) >= 0, path + ".quorum", "must not be negative");
-            require(teams.add(house.team().toLowerCase(Locale.ROOT)), path + ".team", "duplicate team '" + house.team() + "'");
+            Integer sameTeam = teams.putIfAbsent(house.team().toLowerCase(Locale.ROOT), i);
+            require(sameTeam == null, path + ".team", "duplicate team '" + house.team() + "'"
+                    + (sameTeam == null ? "" : ", collides with '" + list.get(sameTeam).team() + "' at $[" + sameTeam + "].team"));
+            if (house.partyId() != null)
+            {
+                require(PARTY_ID.matcher(house.partyId()).matches(), path + ".partyId",
+                        "'" + house.partyId() + "' is not a party UUID or its first 8 digits");
+                require(TeamMatcher.idSuffix(house.team()) == null, path + ".team", "must not contain an id when partyId is set");
+            }
+            if (house.pin() != null)
+            {
+                Integer samePin = pins.putIfAbsent(TeamMatcher.shortId(house.pin()), i);
+                require(samePin == null, path + (house.partyId() == null ? ".team" : ".partyId"),
+                        "party '" + house.pin() + "' is already pinned" + (samePin == null ? "" : " at $[" + samePin + "]"));
+            }
         }
         return List.copyOf(list);
     }

@@ -1,5 +1,7 @@
 package com.helianthus.core.bridge;
 
+import com.helianthus.core.bridge.TeamMatcher.Outcome;
+import com.helianthus.core.bridge.TeamMatcher.Party;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -44,6 +46,38 @@ class TeamMatcherTest
     {
         for (String malformed : List.of("sun#", "sun#1a2b", "sun#1a2b3c4d5", "sun#nothexxx", "sun#1a2b3c4d#x"))
             assertEquals(Optional.empty(), find(malformed, "sun"), malformed);
+    }
+
+    private static final Party REAL = new Party("1a2b3c4d-0000-4000-8000-000000000001", "vanity#1a2b3c4d");
+    private static final Party SPOOF = new Party("deadbeef-0000-4000-8000-000000000002", "Vanity#deadbeef");
+
+    // Pins the only candidate, "vanity", when pin is not null
+    private static Outcome resolve(Party party, String pin, Party... all)
+    {
+        return TeamMatcher.resolve(List.of("vanity"), Function.identity(), team -> pin, party, List.of(all)).outcome();
+    }
+
+    @Test
+    void pinnedCandidateIgnoresNames()
+    {
+        for (String pin : List.of(REAL.id(), REAL.id().toUpperCase(), "1a2b3c4d"))
+        {
+            assertEquals(Outcome.MATCHED, resolve(REAL, pin, REAL, SPOOF), pin);
+            assertEquals(Outcome.MATCHED, resolve(new Party(REAL.id(), "renamed#1a2b3c4d"), pin), pin);
+            assertEquals(Outcome.UNMAPPED, resolve(SPOOF, pin, REAL, SPOOF), pin);
+        }
+        // Same first 8 digits, but not the same party
+        assertEquals(Outcome.UNMAPPED, resolve(new Party("1a2b3c4d-ffff-4000-8000-000000000003", "vanity#1a2b3c4d"), REAL.id()));
+    }
+
+    @Test
+    void unpinnedCandidateRejectsPartiesSharingItsName()
+    {
+        assertEquals(Outcome.MATCHED, resolve(REAL, null, REAL));
+        assertEquals(Outcome.NO_PARTY, resolve(null, null, REAL));
+        var collision = TeamMatcher.resolve(List.of("vanity"), Function.identity(), team -> null, REAL, List.of(REAL, SPOOF));
+        assertEquals(Outcome.AMBIGUOUS_COLLISION, collision.outcome());
+        assertEquals(List.of(REAL, SPOOF), collision.sameName());
     }
 
     @Test

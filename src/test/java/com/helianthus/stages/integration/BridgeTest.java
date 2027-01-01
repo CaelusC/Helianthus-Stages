@@ -1,5 +1,6 @@
 package com.helianthus.stages.integration;
 
+import com.helianthus.core.bridge.TeamMatcher.Party;
 import com.helianthus.stages.config.HouseConfig;
 import org.junit.jupiter.api.Test;
 
@@ -70,7 +71,7 @@ class BridgeTest
     @Test
     void teamsMapsShortNameToHouse()
     {
-        TeamsBridge bridge = new TeamsBridge(player -> Optional.of("moon"), () -> HOUSES);
+        TeamsBridge bridge = new TeamsBridge(player -> Optional.of(new Party("moon")), () -> HOUSES);
 
         assertTrue(bridge.isAvailable());
         assertEquals(Optional.of("moon"), bridge.getTeamShortName(null));
@@ -80,17 +81,17 @@ class BridgeTest
     @Test
     void teamsMapsFtbShortNameWithIdSuffixToHouse()
     {
-        TeamsBridge bridge = new TeamsBridge(player -> Optional.of("moon#1a2b3c4d"), () -> HOUSES);
+        TeamsBridge bridge = new TeamsBridge(player -> Optional.of(new Party("moon#1a2b3c4d")), () -> HOUSES);
 
         assertEquals(Optional.of("moon#1a2b3c4d"), bridge.getTeamShortName(null));
         assertEquals(Optional.of(HOUSES.get(1)), bridge.getHouse(null));
-        assertEquals(Optional.empty(), bridge.getHouseForTeam("moonlight#1a2b3c4d"));
+        assertEquals(Optional.empty(), new TeamsBridge(player -> Optional.of(new Party("moonlight#1a2b3c4d")), () -> HOUSES).getHouse(null));
     }
 
     @Test
     void teamsUnknownTeamHasNoHouse()
     {
-        TeamsBridge bridge = new TeamsBridge(player -> Optional.of("stars"), () -> HOUSES);
+        TeamsBridge bridge = new TeamsBridge(player -> Optional.of(new Party("stars")), () -> HOUSES);
 
         assertEquals(Optional.of("stars"), bridge.getTeamShortName(null));
         assertEquals(Optional.empty(), bridge.getHouse(null));

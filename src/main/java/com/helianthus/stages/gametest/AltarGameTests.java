@@ -1,5 +1,6 @@
 package com.helianthus.stages.gametest;
 
+import com.helianthus.core.bridge.TeamMatcher.Party;
 import com.helianthus.core.time.Clock;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.AltarState;
@@ -8,6 +9,7 @@ import com.helianthus.stages.block.entity.AltarCeremony;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.command.HelianthusCommand;
 import com.helianthus.stages.config.ConfigManager;
+import com.helianthus.stages.config.HouseConfig;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.SyncCeremonyPacket;
 import com.helianthus.stages.registry.HelianthusRegistry;
@@ -25,6 +27,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -113,6 +116,18 @@ public final class AltarGameTests
     public static void beforeLocked(ServerLevel level)
     {
         prepare(level, 1);
+    }
+
+    @BeforeBatch(batch = "spoof")
+    public static void beforeSpoof(ServerLevel level)
+    {
+        prepare(level, 1);
+    }
+
+    @AfterBatch(batch = "spoof")
+    public static void afterSpoof(ServerLevel level)
+    {
+        restore(level);
     }
 
     @BeforeBatch(batch = "houses")
@@ -400,7 +415,7 @@ public final class AltarGameTests
     {
         AtomicReference<String> party = new AtomicReference<>();
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
-        HelianthusCommand.register(dispatcher, () -> NOW, new TeamsBridge(player -> Optional.ofNullable(party.get()), ConfigManager::getHouses));
+        HelianthusCommand.register(dispatcher, () -> NOW, new TeamsBridge(player -> Optional.ofNullable(party.get()).map(Party::new), ConfigManager::getHouses));
         FakePlayer player = addPlayer(helper);
         CommandSourceStack reward = player.createCommandSourceStack().withPermission(2).withSuppressedOutput();
         CommandSourceStack console = helper.getLevel().getServer().createCommandSourceStack();
@@ -434,6 +449,68 @@ public final class AltarGameTests
         helper.succeed();
     }
 
+    // Two parties are both called a
+    @GameTest(template = EMPTY, batch = "spoof")
+    public static void sameNamedPartyCannotActForAHouse(GameTestHelper helper) throws CommandSyntaxException
+    {
+        Party real = new Party("1a2b3c4d-0000-4000-8000-000000000001", "a#1a2b3c4d");
+        Party spoof = new Party("deadbeef-0000-4000-8000-000000000002", "a#deadbeef");
+        AtomicReference<Party> party = new AtomicReference<>();
+        AtomicReference<String> pin = new AtomicReference<>();
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        HelianthusCommand.register(dispatcher, () -> NOW, new TeamsBridge(new TeamsBridge.Backend()
+        {
+            @Override
+            public Optional<Party> party(ServerPlayer player)
+            {
+                return Optional.of(party.get());
+            }
+
+            @Override
+            public List<Party> parties()
+            {
+                return List.of(real, spoof);
+            }
+        }, () -> List.of(new HouseConfig("A", "a", "red", null, pin.get()))));
+        FakePlayer player = addPlayer(helper);
+        CommandSourceStack reward = player.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        HelianthusSavedData data = HelianthusSavedData.get(helper.getLevel());
+        String ready = "helianthus gate ready a first";
+        String unready = "helianthus gate unready a first";
+
+        for (Party each : List.of(real, spoof))
+        {
+            party.set(each);
+            helper.assertTrue(dispatcher.execute(ready, reward) == 0, "an ambiguous party readied house a");
+        }
+        pin.set(real.id());
+        helper.assertTrue(dispatcher.execute(ready, reward) == 0, "the spoofed party readied house a");
+        helper.assertTrue(data.getStage("first").readiness().isEmpty(), "a denied claim changed the readiness");
+
+        party.set(real);
+        helper.assertTrue(dispatcher.execute(ready, reward) == 1, "the pinned party was refused");
+        helper.assertTrue(dispatcher.execute(unready, reward) == 0, "an elevated reward may unready");
+        helper.assertTrue(data.getStage("first").pledgedHouses().equals(Set.of("a")), "a denied unready changed the readiness");
+
+        FakePlayer operator = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "operator"))
+        {
+            @Override
+            protected int getPermissionLevel()
+            {
+                return 2;
+            }
+        };
+        party.set(spoof);
+        helper.assertTrue(dispatcher.execute(unready, operator.createCommandSourceStack()) == 0, "an operator acted for another house");
+        party.set(real);
+        helper.assertTrue(dispatcher.execute("helianthus gate whoami", operator.createCommandSourceStack()) == 1, "whoami failed");
+        helper.assertTrue(dispatcher.execute(unready, operator.createCommandSourceStack()) == 1, "an operator could not unready");
+        helper.assertTrue(data.getStage("first").pledgedHouses().isEmpty(), "house a is still ready");
+
+        removePlayer(helper, player);
+        helper.succeed();
+    }
+
     private static void mine(FakePlayer player, ServerboundPlayerActionPacket.Action action, BlockPos pos)
     {
         player.gameMode.handleBlockBreakAction(pos, action, Direction.UP, player.level().getMaxBuildHeight(), 0);
@@ -457,7 +534,7 @@ public final class AltarGameTests
         BlockPos pos = helper.absolutePos(ALTAR);
         HelianthusAltarBlockEntity altar = new HelianthusAltarBlockEntity(HelianthusRegistry.ALTAR_BLOCK_ENTITY.get(), pos,
                 helper.getLevel().getBlockState(pos), clock,
-                new TeamsBridge(player -> Optional.of(player.getGameProfile().getName()), ConfigManager::getHouses));
+                new TeamsBridge(player -> Optional.of(new Party(player.getGameProfile().getName())), ConfigManager::getHouses));
         helper.getLevel().setBlockEntity(altar);
         return altar;
     }

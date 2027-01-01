@@ -1,6 +1,9 @@
 package com.helianthus.stages.command;
 
 import com.helianthus.core.bridge.TeamMatcher;
+import com.helianthus.core.bridge.TeamMatcher.Outcome;
+import com.helianthus.core.bridge.TeamMatcher.Party;
+import com.helianthus.core.bridge.TeamMatcher.Resolution;
 import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
@@ -12,8 +15,13 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,10 +31,11 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * /helianthus gate status | ready | unready | unlock | lock | abort | bind | reload | debug.
+ * /helianthus gate status | whoami | ready | unready | unlock | lock | abort | bind | reload | debug.
  * Only status is open to everyone. An FTB Quests command reward runs as the claiming player and reaches operator
  * level 2 only when the reward elevates permissions, so rewards using the other subcommands must enable that.
- * A player can only ready or unready their own house, elevated or not. The console and command blocks may name any house.
+ * A player can only ready or unready their own house, elevated or not, and unready also needs a real operator: an
+ * elevated reward is not enough. The console and command blocks may name any house.
  * Stage and house names with characters outside [A-Za-z0-9_.+-] have to be quoted.
  */
 final class GateCommand
@@ -41,6 +50,8 @@ final class GateCommand
         int reload(S source);
 
         int status(S source);
+
+        int whoami(S source, EntitySelector player) throws CommandSyntaxException;
 
         int ready(S source, String house, String stageId, boolean ready);
 
@@ -60,6 +71,9 @@ final class GateCommand
         return GateCommand.<S>literal("gate")
                 .then(GateCommand.<S>literal("status").executes(ctx -> actions.status(ctx.getSource())))
                 .then(GateCommand.<S>literal("reload").requires(isOperator).executes(ctx -> actions.reload(ctx.getSource())))
+                .then(GateCommand.<S>literal("whoami").requires(isOperator).executes(ctx -> actions.whoami(ctx.getSource(), null))
+                        .then(RequiredArgumentBuilder.<S, EntitySelector>argument("player", EntityArgument.player())
+                                .executes(ctx -> actions.whoami(ctx.getSource(), ctx.getArgument("player", EntitySelector.class)))))
                 .then(readiness("ready", true, isOperator, actions))
                 .then(readiness("unready", false, isOperator, actions))
                 .then(GateCommand.<S>literal("unlock").requires(isOperator).then(GateCommand.<S>stage()
@@ -136,32 +150,55 @@ final class GateCommand
         }
     }
 
-    // Why a player may not change the readiness of a house, or null when it is their own. party is null without one
-    static String houseBlocker(List<HouseConfig> houses, boolean housesFileBroken, String party, String house)
+    // Whether a player may change the readiness of a house. message is null when they may
+    record Claim(Outcome outcome, HouseConfig house, String message)
+    {
+    }
+
+    // A player may only act for their own house. house is null when they did not name one
+    static Claim checkClaim(List<HouseConfig> houses, boolean housesFileBroken, Resolution<HouseConfig> own, String house)
     {
         if (housesFileBroken)
-            return ConfigManager.HOUSES_FILE + " has errors, an operator has to fix it and run /helianthus gate reload";
-        Optional<HouseConfig> target = TeamMatcher.find(houses, HouseConfig::team, house);
-        if (house != null && target.isEmpty())
-            return "Unknown house '" + house + "'";
-        if (party == null)
-            return "You are not in a house party";
-        Optional<HouseConfig> own = TeamMatcher.find(houses, HouseConfig::team, party);
-        if (own.isEmpty())
-            return "Your party '" + party + "' is not a house";
-        if (house != null && !own.equals(target))
-            return "You belong to " + own.get().name() + ", not " + target.get().name();
-        return null;
+            return new Claim(Outcome.CONFIG_INVALID, null,
+                    ConfigManager.HOUSES_FILE + " has errors, an operator has to fix it and run /helianthus gate reload");
+        // "{team_id}" passes the player's own party, which may not be a house at all
+        boolean named = house != null && (own.party() == null || !house.equalsIgnoreCase(own.party().shortName()));
+        HouseConfig target = named ? findHouse(houses, house).orElse(null) : own.match();
+        if (named && target == null)
+            return new Claim(Outcome.UNKNOWN_HOUSE, null, "Unknown house '" + house + "'");
+        return switch (own.outcome())
+        {
+            case MATCHED -> own.match().team().equals(target.team()) ? new Claim(Outcome.MATCHED, target, null)
+                    : new Claim(Outcome.WRONG_HOUSE, target, "You belong to " + own.match().name() + ", not " + target.name());
+            case NO_PARTY -> new Claim(Outcome.NO_PARTY, target, "You are not in a house party");
+            case AMBIGUOUS_COLLISION -> new Claim(Outcome.AMBIGUOUS_COLLISION, target,
+                    "Another party has the same name as yours, ask an operator to pin your house");
+            default -> new Claim(own.outcome(), target, "Your party '" + own.party().shortName() + "' is not a house");
+        };
+    }
+
+    // The house a command names. With an id, as in "sun#1a2b3c4d", it has to be the pinned one if the house has a pin
+    static Optional<HouseConfig> findHouse(List<HouseConfig> houses, String name)
+    {
+        if (TeamMatcher.idSuffix(name) == null)
+            return TeamMatcher.find(houses, HouseConfig::team, name);
+        return Optional.ofNullable(TeamMatcher.resolve(houses, HouseConfig::team, HouseConfig::pin, new Party(name), List.of()).match());
+    }
+
+    // The named stage, or the next available one. Null when there is none
+    static String targetStage(HelianthusSavedData data, List<StageConfig> stages, String stageId)
+    {
+        return stageId != null ? stageId : StageGate.nextStage(stages, id -> data.getStage(id).unlocked(), null);
     }
 
     // Without a stage id the next available stage is used
     static Result setReady(HelianthusSavedData data, List<StageConfig> stages, List<HouseConfig> houses, String house,
                            String stageId, boolean ready, long nowEpochMs)
     {
-        Optional<HouseConfig> found = TeamMatcher.find(houses, HouseConfig::team, house);
+        Optional<HouseConfig> found = findHouse(houses, house);
         if (found.isEmpty())
             return Result.fail("Unknown house '" + house + "'");
-        String target = stageId != null ? stageId : StageGate.nextStage(stages, id -> data.getStage(id).unlocked(), null);
+        String target = targetStage(data, stages, stageId);
         if (target == null)
             return Result.fail("No stage is available");
         if (StageGate.find(stages, target).isEmpty())

@@ -1,5 +1,8 @@
 package com.helianthus.stages.command;
 
+import com.helianthus.core.bridge.TeamMatcher.Outcome;
+import com.helianthus.core.bridge.TeamMatcher.Party;
+import com.helianthus.core.bridge.TeamMatcher.Resolution;
 import com.helianthus.core.time.Clock;
 import com.helianthus.stages.block.entity.AltarCeremony;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
@@ -11,19 +14,24 @@ import com.helianthus.stages.integration.AStagesBridge;
 import com.helianthus.stages.integration.TeamsBridge;
 import com.helianthus.stages.network.HelianthusNetwork;
 import com.helianthus.stages.state.HelianthusSavedData;
+import com.helianthus.stages.state.HouseReadinessState;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 // Runs the gate subcommands against the live server
@@ -65,27 +73,68 @@ final class GateServerActions implements GateCommand.Actions<CommandSourceStack>
         String team = house;
         if (player != null)
         {
-            String party = teams().getTeamShortName(player).orElse(null);
-            String blocker = GateCommand.houseBlocker(ConfigManager.getHouses(), ConfigManager.isHousesFileBroken(), party, house);
-            if (blocker != null)
+            Resolution<HouseConfig> own = teams().resolve(player);
+            // An elevated reward raises the source, not the player, so this asks the player
+            GateCommand.Claim claim = !ready && !player.hasPermissions(HelianthusCommand.OPERATOR_LEVEL)
+                    ? new GateCommand.Claim(Outcome.NO_PERMISSION, null, "Only operators can mark a house as not ready")
+                    : GateCommand.checkClaim(ConfigManager.getHouses(), ConfigManager.isHousesFileBroken(), own, house);
+            if (claim.outcome() != Outcome.MATCHED)
             {
-                LOGGER.warn("House claim denied: player={} uuid={} party='{}' house='{}' stage='{}' ready={} reason=\"{}\"",
-                        player.getGameProfile().getName(), player.getUUID(), party, house, stageId, ready, blocker);
+                LOGGER.warn("House claim denied: outcome={} player={} uuid={} {} house='{}' stage='{}' command={} reason=\"{}\"",
+                        claim.outcome(), player.getGameProfile().getName(), player.getUUID(), describe(own), house, stageId,
+                        ready ? "ready" : "unready", claim.message());
                 // Sent directly, as a silent command reward suppresses the failure message of its source
-                player.sendSystemMessage(Component.literal(blocker).withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.literal(claim.message()).withStyle(ChatFormatting.RED));
                 return 0;
             }
-            team = party;
+            team = claim.house().team();
         }
         else if (team == null)
             return fail(source, "Name a house, or run this as a player who belongs to one");
 
-        GateCommand.Result result = GateCommand.setReady(data(source), ConfigManager.getStages(), ConfigManager.getHouses(),
-                team, stageId, ready, clock.nowEpochMs());
-        if (result.success() && player != null)
-            LOGGER.info("House claim accepted: player={} uuid={} party='{}' ready={} result=\"{}\"",
-                    player.getGameProfile().getName(), player.getUUID(), team, ready, result.message());
+        HelianthusSavedData data = data(source);
+        String target = GateCommand.targetStage(data, ConfigManager.getStages(), stageId);
+        Map<String, HouseReadinessState> previous = target == null ? Map.of() : data.getStage(target).readiness();
+        GateCommand.Result result = GateCommand.setReady(data, ConfigManager.getStages(), ConfigManager.getHouses(),
+                team, target, ready, clock.nowEpochMs());
+        if (result.success())
+        {
+            String key = GateCommand.findHouse(ConfigManager.getHouses(), team).orElseThrow().team();
+            LOGGER.info("House readiness changed: by={} house='{}' stage='{}' ready={} previous={}",
+                    caller(source, player), key, target, ready, previous.get(key));
+        }
         return report(source, result);
+    }
+
+    @Override
+    public int whoami(CommandSourceStack source, EntitySelector selector) throws CommandSyntaxException
+    {
+        if (!teams().isAvailable())
+            return fail(source, "FTB Teams is not installed");
+        ServerPlayer player = selector == null ? source.getPlayerOrException() : selector.findSinglePlayer(source);
+        Resolution<HouseConfig> own = teams().resolve(player);
+        say(source, player.getGameProfile().getName() + ": " + describe(own) + " house="
+                + (own.match() == null ? "none" : "'" + own.match().team() + "'") + " outcome=" + own.outcome());
+        if (ConfigManager.isHousesFileBroken())
+            say(source, ConfigManager.HOUSES_FILE + " has errors, so this uses the previous houses");
+        return 1;
+    }
+
+    // The party, and the ids of every party with the same name when that could be the reason for a refusal
+    private static String describe(Resolution<HouseConfig> own)
+    {
+        if (own.party() == null)
+            return "party=none";
+        return "party='" + own.party().shortName() + "' partyId=" + own.party().id() + (own.sameName().size() < 2 ? ""
+                : " sameName=" + own.sameName().stream().map(Party::id).toList());
+    }
+
+    private static String caller(CommandSourceStack source, ServerPlayer player)
+    {
+        if (player != null)
+            return "player " + player.getGameProfile().getName() + " " + player.getUUID();
+        return (source.source instanceof BaseCommandBlock ? "command block " : "console ") + source.getTextName()
+                + " at " + BlockPos.containing(source.getPosition()).toShortString();
     }
 
     // The player who sent the command, also through /execute as, or the one it was run as. Null for console and command blocks
