@@ -46,6 +46,14 @@ jobs:
           path: build/libs/helianthus_stages-*.jar
           if-no-files-found: error
 
+      - name: Upload Season 1 mock pack
+        if: matrix.task == 'build' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: season_1_mock_pack
+          path: build/mock-pack/helianthus-season-1-mock.zip
+          if-no-files-found: error
+
   release:
     name: release
     needs: gradle
