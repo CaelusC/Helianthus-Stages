@@ -1,0 +1,16 @@
+{
+  "id": "cold_kitchen",
+  "name": "Cold Kitchen",
+  "text": "You build nothing and my kitchen is cold.",
+  "reason": "stalled",
+  "weight": 20,
+  "item": "minecraft:golden_carrot",
+  "amount": 64,
+  "penalty": [
+    {
+      "type": "max_health",
+      "amount": 2
+    }
+  ],
+  "penaltySeconds": 86400
+}

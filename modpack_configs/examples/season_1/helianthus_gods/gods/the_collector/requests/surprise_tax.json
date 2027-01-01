@@ -1,0 +1,16 @@
+{
+  "id": "surprise_tax",
+  "name": "Surprise Tax",
+  "text": "I felt like a tax today.",
+  "reason": "impatience",
+  "weight": 10,
+  "item": "minecraft:iron_ingot",
+  "amount": 192,
+  "penalty": [
+    {
+      "type": "debt",
+      "amount": 10
+    }
+  ],
+  "penaltySeconds": 0
+}

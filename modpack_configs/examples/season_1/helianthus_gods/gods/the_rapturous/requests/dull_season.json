@@ -1,0 +1,16 @@
+{
+  "id": "dull_season",
+  "name": "Dull Season",
+  "text": "Nothing new in days. Decorate at least.",
+  "reason": "stalled",
+  "weight": 20,
+  "item": "minecraft:painting",
+  "amount": 48,
+  "penalty": [
+    {
+      "type": "max_health",
+      "amount": 2
+    }
+  ],
+  "penaltySeconds": 86400
+}

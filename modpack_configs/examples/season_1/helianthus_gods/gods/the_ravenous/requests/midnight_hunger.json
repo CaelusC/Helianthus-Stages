@@ -1,0 +1,22 @@
+{
+  "id": "midnight_hunger",
+  "name": "Midnight Hunger",
+  "text": "I am hungry. That is the whole reason.",
+  "reason": "impatience",
+  "weight": 10,
+  "item": "minecraft:bread",
+  "amount": 192,
+  "penalty": [
+    {
+      "type": "food",
+      "amount": 2
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:hunger",
+      "amount": 1,
+      "seconds": 1800
+    }
+  ],
+  "penaltySeconds": 0
+}

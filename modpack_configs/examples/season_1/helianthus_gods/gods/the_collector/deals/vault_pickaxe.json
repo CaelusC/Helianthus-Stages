@@ -1,0 +1,28 @@
+{
+  "id": "vault_pickaxe",
+  "name": "Vault Pickaxe",
+  "pitch": "The best tool in my vault. I keep two hearts as a deposit.",
+  "weight": 6,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:diamond_pickaxe",
+      "amount": 1
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 15
+    },
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "when": {
+    "stage": "apprentice_tier"
+  },
+  "durationSeconds": 7200
+}

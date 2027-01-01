@@ -1,0 +1,30 @@
+{
+  "id": "bottled_applause",
+  "name": "Bottled Applause",
+  "pitch": "Sixteen bottles of praise. It goes to your head.",
+  "weight": 6,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 10
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:weakness",
+      "amount": 1,
+      "seconds": 900
+    }
+  ],
+  "when": {
+    "stage": "apprentice_tier"
+  },
+  "durationSeconds": 0
+}

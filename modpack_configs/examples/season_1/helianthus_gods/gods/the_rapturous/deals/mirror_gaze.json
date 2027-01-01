@@ -1,0 +1,28 @@
+{
+  "id": "mirror_gaze",
+  "name": "Mirror Gaze",
+  "pitch": "See in the dark for an hour. You will not want to lift a sword.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:night_vision",
+      "amount": 1,
+      "seconds": 3600
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 2
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:weakness",
+      "amount": 1,
+      "seconds": 1800
+    }
+  ],
+  "durationSeconds": 0
+}

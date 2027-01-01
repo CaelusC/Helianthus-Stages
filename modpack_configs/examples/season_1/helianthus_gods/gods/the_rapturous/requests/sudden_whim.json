@@ -1,0 +1,18 @@
+{
+  "id": "sudden_whim",
+  "name": "Sudden Whim",
+  "text": "I want something sweet, and I want it from everyone.",
+  "reason": "impatience",
+  "weight": 10,
+  "item": "minecraft:cookie",
+  "amount": 256,
+  "penalty": [
+    {
+      "type": "effect",
+      "effect": "minecraft:weakness",
+      "amount": 1,
+      "seconds": 3600
+    }
+  ],
+  "penaltySeconds": 0
+}

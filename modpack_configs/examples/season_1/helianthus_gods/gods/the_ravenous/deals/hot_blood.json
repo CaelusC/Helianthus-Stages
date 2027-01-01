@@ -1,0 +1,28 @@
+{
+  "id": "hot_blood",
+  "name": "Hot Blood",
+  "pitch": "Hit harder for twenty minutes. Keep food in reach.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:strength",
+      "amount": 1,
+      "seconds": 1200
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 3
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:hunger",
+      "amount": 1,
+      "seconds": 1200
+    }
+  ],
+  "durationSeconds": 0
+}

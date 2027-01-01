@@ -1,0 +1,18 @@
+{
+  "id": "idle_capital",
+  "name": "Idle Capital",
+  "text": "Nothing moves here. Show me you still work.",
+  "reason": "stalled",
+  "weight": 20,
+  "item": "minecraft:iron_ingot",
+  "amount": 256,
+  "penalty": [
+    {
+      "type": "effect",
+      "effect": "minecraft:mining_fatigue",
+      "amount": 1,
+      "seconds": 3600
+    }
+  ],
+  "penaltySeconds": 0
+}

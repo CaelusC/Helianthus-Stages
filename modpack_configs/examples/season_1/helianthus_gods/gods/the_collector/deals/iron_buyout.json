@@ -1,7 +1,7 @@
 {
   "id": "iron_buyout",
   "name": "Iron Buyout",
-  "pitch": "I have too much iron. Bring emeralds and it is yours.",
+  "pitch": "I have too much iron. Bring emeralds, and sign here.",
   "weight": 8,
   "deceptive": false,
   "gain": [
@@ -16,11 +16,14 @@
       "type": "item",
       "item": "minecraft:emerald",
       "amount": 8
+    },
+    {
+      "type": "debt",
+      "amount": 4
     }
   ],
   "when": {
     "stage": "novice_tier"
   },
-  "durationSeconds": 0,
-  "cooldownSeconds": 3600
+  "durationSeconds": 0
 }

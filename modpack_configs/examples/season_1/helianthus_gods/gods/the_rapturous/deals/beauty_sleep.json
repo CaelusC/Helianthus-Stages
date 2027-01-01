@@ -1,0 +1,23 @@
+{
+  "id": "beauty_sleep",
+  "name": "Beauty Sleep",
+  "pitch": "Lend me a heart for two hours. Pale suits you.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 20
+    }
+  ],
+  "cost": [
+    {
+      "type": "max_health",
+      "amount": 2
+    }
+  ],
+  "when": {
+    "minDebt": 15
+  },
+  "durationSeconds": 7200
+}

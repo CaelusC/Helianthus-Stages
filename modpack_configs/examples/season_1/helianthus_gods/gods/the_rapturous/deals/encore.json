@@ -1,0 +1,29 @@
+{
+  "id": "encore",
+  "name": "Encore",
+  "pitch": "Sing it again, slower. I shorten the bill.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 5
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:slowness",
+      "amount": 1,
+      "seconds": 900
+    }
+  ],
+  "when": {
+    "minDebt": 10
+  },
+  "durationSeconds": 0
+}

@@ -1,0 +1,23 @@
+{
+  "id": "collateral",
+  "name": "Collateral",
+  "pitch": "Leave me a heart for two hours and I tear up a page.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 20
+    }
+  ],
+  "cost": [
+    {
+      "type": "max_health",
+      "amount": 2
+    }
+  ],
+  "when": {
+    "minDebt": 15
+  },
+  "durationSeconds": 7200
+}

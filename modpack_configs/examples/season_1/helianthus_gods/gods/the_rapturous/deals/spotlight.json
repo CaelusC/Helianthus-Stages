@@ -1,0 +1,28 @@
+{
+  "id": "spotlight",
+  "name": "Spotlight",
+  "pitch": "Work fast under my light. So will everything that hunts you.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:haste",
+      "amount": 1,
+      "seconds": 1800
+    }
+  ],
+  "cost": [
+    {
+      "type": "food",
+      "amount": 5
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:glowing",
+      "amount": 1,
+      "seconds": 1800
+    }
+  ],
+  "durationSeconds": 0
+}

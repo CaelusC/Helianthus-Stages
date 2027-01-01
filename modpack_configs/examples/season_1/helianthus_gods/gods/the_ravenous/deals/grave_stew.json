@@ -1,0 +1,27 @@
+{
+  "id": "grave_stew",
+  "name": "Grave Stew",
+  "pitch": "Bring me what the dead left. You heal, and you owe me the recipe.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:regeneration",
+      "amount": 1,
+      "seconds": 300
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:rotten_flesh",
+      "amount": 32
+    },
+    {
+      "type": "debt",
+      "amount": 5
+    }
+  ],
+  "durationSeconds": 0
+}

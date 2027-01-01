@@ -1,0 +1,16 @@
+{
+  "id": "called_in",
+  "name": "Debts Called In",
+  "text": "Too many of you owe me. I am calling it in.",
+  "reason": "debt",
+  "weight": 20,
+  "item": "minecraft:gold_ingot",
+  "amount": 96,
+  "penalty": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "penaltySeconds": 0
+}

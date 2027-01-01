@@ -4,8 +4,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.helianthus.gods.config.DealDef;
+import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodsConfigLoader;
+import com.helianthus.gods.config.RequestDef;
 import com.helianthus.stages.ceremony.StageGate;
 import com.helianthus.stages.config.ConfigManager;
 import com.helianthus.stages.config.HouseConfig;
@@ -206,7 +208,7 @@ class SeasonAllowlistTest
     @Test
     void godDealsWaitForTheStageOfTheirItems()
     {
-        GodsConfigLoader loader = new GodsConfigLoader(item -> true);
+        GodsConfigLoader loader = new GodsConfigLoader(item -> true, effect -> true);
         assertEquals(List.of(), loader.reload(CONFIGS.resolve("examples/season_1/helianthus_gods")));
         assertTrue(loader.get().settings().requireAltarForGods());
         for (God god : loader.get().gods())
@@ -216,7 +218,17 @@ class SeasonAllowlistTest
                 assertTrue(tier >= 0, deal.id() + " names an unknown stage");
                 Stream.of(deal.gain(), deal.cost(), deal.hiddenCost()).flatMap(List::stream).filter(effect -> effect.item() != null)
                         .forEach(effect -> assertTrue(opensWith(effect.item()) <= tier, god.id() + "/" + deal.id() + ": " + effect.item()));
+                // Paying with items or levels is only a purchase. Every deal also has to hurt
+                assertTrue(Stream.concat(deal.cost().stream(), deal.hiddenCost().stream()).anyMatch(effect ->
+                        !effect.type().equals(Effect.ITEM) && !effect.type().equals(Effect.LEVELS)), god.id() + "/" + deal.id() + " has no drawback");
             }
+        for (God god : loader.get().gods())
+        {
+            assertTrue(god.deals().size() >= 10, god.id() + " runs out of deals too soon");
+            assertEquals(3, god.requests().stream().map(RequestDef::reason).distinct().count(), god.id());
+            // A request can come on the first day
+            god.requests().forEach(request -> assertEquals(0, opensWith(request.item()), request.id()));
+        }
     }
 
     @Test

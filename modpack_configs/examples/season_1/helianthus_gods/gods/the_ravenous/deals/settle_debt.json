@@ -1,7 +1,7 @@
 {
   "id": "settle_debt",
   "name": "Settle Debt",
-  "pitch": "You owe {debt_total}. Bread is fine.",
+  "pitch": "You owe {debt_total}. Bring bread, and go without it yourself.",
   "weight": 20,
   "deceptive": false,
   "gain": [
@@ -15,11 +15,14 @@
       "type": "item",
       "item": "minecraft:bread",
       "amount": 32
+    },
+    {
+      "type": "food",
+      "amount": 6
     }
   ],
   "when": {
     "minDebt": 1
   },
-  "durationSeconds": 0,
-  "cooldownSeconds": 600
+  "durationSeconds": 0
 }

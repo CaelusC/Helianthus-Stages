@@ -1,0 +1,16 @@
+{
+  "id": "bad_credit",
+  "name": "Bad Credit",
+  "text": "So many debts, so little shame. Write me an apology.",
+  "reason": "debt",
+  "weight": 20,
+  "item": "minecraft:book",
+  "amount": 64,
+  "penalty": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "penaltySeconds": 0
+}

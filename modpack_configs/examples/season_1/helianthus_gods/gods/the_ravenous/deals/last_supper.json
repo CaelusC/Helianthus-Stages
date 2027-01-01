@@ -1,0 +1,28 @@
+{
+  "id": "last_supper",
+  "name": "Last Supper",
+  "pitch": "One more life on the table. I eat two hearts while you wait.",
+  "weight": 4,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:totem_of_undying",
+      "amount": 1
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 20
+    },
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "when": {
+    "stage": "master_tier"
+  },
+  "durationSeconds": 14400
+}

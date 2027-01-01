@@ -1,0 +1,26 @@
+{
+  "id": "greedy_hands",
+  "name": "Greedy Hands",
+  "pitch": "Dig faster than anyone. Your body pays for the hurry.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:haste",
+      "amount": 2,
+      "seconds": 1800
+    }
+  ],
+  "cost": [
+    {
+      "type": "max_health",
+      "amount": 2
+    },
+    {
+      "type": "food",
+      "amount": 6
+    }
+  ],
+  "durationSeconds": 1800
+}

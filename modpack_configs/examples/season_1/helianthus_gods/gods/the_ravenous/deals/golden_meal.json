@@ -1,0 +1,31 @@
+{
+  "id": "golden_meal",
+  "name": "Golden Meal",
+  "pitch": "Six golden apples for your carrots. Do not expect to run after it.",
+  "weight": 6,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_apple",
+      "amount": 6
+    }
+  ],
+  "cost": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "amount": 24
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:slowness",
+      "amount": 2,
+      "seconds": 900
+    }
+  ],
+  "when": {
+    "stage": "novice_tier"
+  },
+  "durationSeconds": 0
+}

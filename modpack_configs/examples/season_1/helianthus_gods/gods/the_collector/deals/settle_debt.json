@@ -1,7 +1,7 @@
 {
   "id": "settle_debt",
   "name": "Settle Debt",
-  "pitch": "You still owe {debt_total}. I take gold.",
+  "pitch": "You still owe {debt_total}. I take gold, and a little strength.",
   "weight": 20,
   "deceptive": false,
   "gain": [
@@ -15,11 +15,16 @@
       "type": "item",
       "item": "minecraft:gold_ingot",
       "amount": 10
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:weakness",
+      "amount": 1,
+      "seconds": 600
     }
   ],
   "when": {
     "minDebt": 1
   },
-  "durationSeconds": 0,
-  "cooldownSeconds": 600
+  "durationSeconds": 0
 }

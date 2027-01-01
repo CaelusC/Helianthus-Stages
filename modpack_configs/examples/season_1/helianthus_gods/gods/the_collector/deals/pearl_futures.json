@@ -1,0 +1,30 @@
+{
+  "id": "pearl_futures",
+  "name": "Pearl Futures",
+  "pitch": "Eight pearls today. Your legs are the security.",
+  "weight": 6,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 12
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:slowness",
+      "amount": 2,
+      "seconds": 600
+    }
+  ],
+  "when": {
+    "stage": "apprentice_tier"
+  },
+  "durationSeconds": 0
+}

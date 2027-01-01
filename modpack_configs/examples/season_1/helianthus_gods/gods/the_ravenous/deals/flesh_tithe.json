@@ -1,0 +1,23 @@
+{
+  "id": "flesh_tithe",
+  "name": "Flesh Tithe",
+  "pitch": "Two hearts on my plate for two hours. Then we are closer to even.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 20
+    }
+  ],
+  "cost": [
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "when": {
+    "minDebt": 15
+  },
+  "durationSeconds": 7200
+}

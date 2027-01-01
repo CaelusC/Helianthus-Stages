@@ -21,6 +21,5 @@
   "when": {
     "stage": "novice_tier"
   },
-  "durationSeconds": 0,
-  "cooldownSeconds": 14400
+  "durationSeconds": 0
 }

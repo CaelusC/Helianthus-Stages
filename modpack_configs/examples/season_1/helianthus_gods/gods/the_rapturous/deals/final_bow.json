@@ -1,0 +1,28 @@
+{
+  "id": "final_bow",
+  "name": "Final Bow",
+  "pitch": "The finest apple there is. It costs two hearts and a promise.",
+  "weight": 4,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "item",
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+    }
+  ],
+  "cost": [
+    {
+      "type": "debt",
+      "amount": 25
+    },
+    {
+      "type": "max_health",
+      "amount": 4
+    }
+  ],
+  "when": {
+    "stage": "grandmaster_tier"
+  },
+  "durationSeconds": 14400
+}

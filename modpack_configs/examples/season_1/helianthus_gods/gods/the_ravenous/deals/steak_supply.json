@@ -1,7 +1,7 @@
 {
   "id": "steak_supply",
   "name": "Steak Supply",
-  "pitch": "Thirty-two steaks for five levels.",
+  "pitch": "Thirty-two steaks. You will be too full to fight.",
   "weight": 10,
   "deceptive": false,
   "gain": [
@@ -15,8 +15,13 @@
     {
       "type": "levels",
       "amount": 5
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:weakness",
+      "amount": 1,
+      "seconds": 600
     }
   ],
-  "durationSeconds": 0,
-  "cooldownSeconds": 3600
+  "durationSeconds": 0
 }

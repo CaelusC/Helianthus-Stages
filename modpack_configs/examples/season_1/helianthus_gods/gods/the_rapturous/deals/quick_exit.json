@@ -1,0 +1,26 @@
+{
+  "id": "quick_exit",
+  "name": "Quick Exit",
+  "pitch": "Leave every room first. Beauty like that skips dinner.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:speed",
+      "amount": 2,
+      "seconds": 1200
+    }
+  ],
+  "cost": [
+    {
+      "type": "food",
+      "amount": 8
+    },
+    {
+      "type": "debt",
+      "amount": 4
+    }
+  ],
+  "durationSeconds": 0
+}

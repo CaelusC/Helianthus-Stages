@@ -1,0 +1,29 @@
+{
+  "id": "fasting",
+  "name": "Fasting",
+  "pitch": "Starve for me and I call it a payment.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "cost": [
+    {
+      "type": "food",
+      "amount": 10
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:hunger",
+      "amount": 2,
+      "seconds": 600
+    }
+  ],
+  "when": {
+    "minDebt": 10
+  },
+  "durationSeconds": 0
+}

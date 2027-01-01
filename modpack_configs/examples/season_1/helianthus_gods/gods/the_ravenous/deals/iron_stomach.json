@@ -1,0 +1,26 @@
+{
+  "id": "iron_stomach",
+  "name": "Iron Stomach",
+  "pitch": "Nothing will hurt you much. Except being empty.",
+  "weight": 8,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "effect",
+      "effect": "minecraft:resistance",
+      "amount": 1,
+      "seconds": 1200
+    }
+  ],
+  "cost": [
+    {
+      "type": "food",
+      "amount": 10
+    },
+    {
+      "type": "debt",
+      "amount": 4
+    }
+  ],
+  "durationSeconds": 0
+}

@@ -1,7 +1,7 @@
 {
   "id": "settle_debt",
   "name": "Settle Debt",
-  "pitch": "Your balance is {debt_total}. Levels will cover it.",
+  "pitch": "Your balance is {debt_total}. Pay, and let everyone see you do it.",
   "weight": 20,
   "deceptive": false,
   "gain": [
@@ -14,11 +14,16 @@
     {
       "type": "levels",
       "amount": 6
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:glowing",
+      "amount": 1,
+      "seconds": 900
     }
   ],
   "when": {
     "minDebt": 1
   },
-  "durationSeconds": 0,
-  "cooldownSeconds": 600
+  "durationSeconds": 0
 }

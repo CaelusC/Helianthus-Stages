@@ -14,8 +14,13 @@
     {
       "type": "levels",
       "amount": 8
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:glowing",
+      "amount": 1,
+      "seconds": 1800
     }
   ],
-  "durationSeconds": 1800,
-  "cooldownSeconds": 7200
+  "durationSeconds": 1800
 }

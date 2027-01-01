@@ -1,0 +1,29 @@
+{
+  "id": "audit",
+  "name": "Audit",
+  "pitch": "I forget some numbers. You forget some lessons.",
+  "weight": 12,
+  "deceptive": false,
+  "gain": [
+    {
+      "type": "debt",
+      "amount": 15
+    }
+  ],
+  "cost": [
+    {
+      "type": "levels",
+      "amount": 10
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:mining_fatigue",
+      "amount": 1,
+      "seconds": 900
+    }
+  ],
+  "when": {
+    "minDebt": 10
+  },
+  "durationSeconds": 0
+}

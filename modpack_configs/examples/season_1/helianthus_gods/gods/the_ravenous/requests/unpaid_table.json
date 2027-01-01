@@ -1,0 +1,22 @@
+{
+  "id": "unpaid_table",
+  "name": "Unpaid Table",
+  "text": "Half of you ate and did not pay. Cook for me.",
+  "reason": "debt",
+  "weight": 20,
+  "item": "minecraft:cooked_beef",
+  "amount": 128,
+  "penalty": [
+    {
+      "type": "food",
+      "amount": 2
+    },
+    {
+      "type": "effect",
+      "effect": "minecraft:hunger",
+      "amount": 1,
+      "seconds": 1800
+    }
+  ],
+  "penaltySeconds": 0
+}

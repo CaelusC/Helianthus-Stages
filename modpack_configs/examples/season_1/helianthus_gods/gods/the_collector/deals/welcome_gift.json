@@ -24,6 +24,5 @@
       "amount": 12
     }
   ],
-  "durationSeconds": 0,
-  "cooldownSeconds": 14400
+  "durationSeconds": 0
 }
