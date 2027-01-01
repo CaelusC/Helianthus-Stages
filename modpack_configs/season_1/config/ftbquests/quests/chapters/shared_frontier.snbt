@@ -1,0 +1,276 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "shared_frontier"
+	group: ""
+	icon: "minecraft:compass"
+	id: "4E17020000000000"
+	order_index: 1
+	progression_mode: "flexible"
+	quests: [
+		{
+			description: [
+				"&6What to do:&r Pack a shield, torches and food, explore an old dungeon and bring home some mossy cobblestone."
+				""
+				"&6Why it matters:&r YUNG's dungeons are bigger than the ones you know and hide more loot, but also more traps and dead ends."
+				""
+				"&6Co-op tip:&r Place torches only on the right wall. To get out, keep them on your left."
+			]
+			icon: "minecraft:mossy_cobblestone"
+			id: "4E17020100000000"
+			rewards: [
+				{ id: "4E17020100002001", type: "item", item: "minecraft:arrow", count: 16 }
+			]
+			tasks: [
+				{ id: "4E17020100001001", type: "item", item: "minecraft:mossy_cobblestone", count: 8L }
+			]
+			title: "Old Stones"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17020100000000"]
+			description: [
+				"&6What to do:&r Find a desert or jungle temple, or another large ruin, and explore it to the end."
+				""
+				"&6Why it matters:&r YUNG's temples are full buildings with puzzles and guards. They are good practice for the fortresses that come later."
+				""
+				"&6Co-op tip:&r Keep one player at the entrance with spare food. They can start a rescue if the others go down."
+			]
+			icon: "minecraft:chiseled_sandstone"
+			id: "4E17020200000000"
+			rewards: [
+				{ id: "4E17020200002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17020200001001", type: "checkmark", title: "We explored a temple" }
+			]
+			title: "Temple Run"
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4E17020100000000"]
+			description: [
+				"&6What to do:&r Bring an iron sword, a bow and a shield, then practise fighting pillagers and creepers outside your base."
+				""
+				"&6Why it matters:&r Savage and Ravage makes raiders smarter and adds new ones. Learn their tricks before a raid reaches your village."
+				""
+				"&6Co-op tip:&r Give everyone a job: one shield in front, one bow behind, one player to rescue."
+			]
+			icon: "minecraft:crossbow"
+			id: "4E17020300000000"
+			rewards: [
+				{ id: "4E17020300002001", type: "item", item: "minecraft:arrow", count: 32 }
+			]
+			tasks: [
+				{ id: "4E17020300001001", type: "item", item: "minecraft:iron_sword", count: 1L }
+				{ id: "4E17020300001002", type: "item", item: "minecraft:bow", count: 1L }
+				{ id: "4E17020300001003", type: "item", item: "minecraft:shield", count: 1L }
+			]
+			title: "Savage Company"
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E17020200000000", "4E17020300000000"]
+			description: [
+				"&6What to do:&r After the Apprentice ceremony, build a portal and step into the Nether."
+				""
+				"&6Why it matters:&r The Nether stays sealed until all three houses reach Apprentice. Incendium fills it with new biomes, castles and much stronger enemies."
+				""
+				"&6Co-op tip:&r Go in together and wall off the portal first. A safe way home is worth more than the first chest."
+			]
+			icon: "minecraft:netherrack"
+			id: "4E17020400000000"
+			rewards: [
+				{ id: "4E17020400002001", type: "item", item: "minecraft:golden_carrot", count: 8 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17020400001001", type: "dimension", dimension: "minecraft:the_nether", title: "Enter the Nether" }
+			]
+			title: "Nether Gate"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17020400000000"]
+			description: [
+				"&6What to do:&r Find a Nether fortress and take blaze rods from its guards."
+				""
+				"&6Why it matters:&r YUNG's fortresses are long and easy to get lost in. Blaze rods lead to brewing, and potions make every later boss easier."
+				""
+				"&6Co-op tip:&r Bring blocks to build cover on the bridges. One player draws the fireballs while the others close in."
+			]
+			icon: "minecraft:blaze_rod"
+			id: "4E17020500000000"
+			rewards: [
+				{ id: "4E17020500002001", type: "xp", xp: 50 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17020500001001", type: "item", item: "minecraft:blaze_rod", count: 4L }
+			]
+			title: "Fortress Breakers"
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4E17020400000000"]
+			description: [
+				"&6What to do:&r Wear a piece of gold armor and barter with piglins until you get some crying obsidian."
+				""
+				"&6Why it matters:&r Piglin Proliferation adds new kinds of piglin with their own roles. Gold armor keeps most of them calm, but opening chests near them does not."
+				""
+				"&6Co-op tip:&r Let one player trade while the others keep watch. Nobody mines gold until the trader is done."
+			]
+			icon: "minecraft:gold_ingot"
+			id: "4E17020600000000"
+			rewards: [
+				{ id: "4E17020600002001", type: "xp", xp: 50 }
+			]
+			tags: ["apprentice_tier"]
+			tasks: [
+				{ id: "4E17020600001001", type: "item", item: "minecraft:crying_obsidian", count: 1L }
+			]
+			title: "Gold Talks"
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E17020500000000", "4E17020600000000"]
+			description: [
+				"&6What to do:&r After the Master ceremony, dig a small pool, surround it with flowers, and throw in a diamond. Stand back, then jump in."
+				""
+				"&6Why it matters:&r The Twilight Forest opens when all three houses reach Master. Its bosses have an order, and the land itself holds you back if you skip ahead."
+				""
+				"&6Co-op tip:&r Build the portal at a shared spot so every house can use it."
+			]
+			icon: "minecraft:oak_sapling"
+			id: "4E17020700000000"
+			rewards: [
+				{ id: "4E17020700002001", type: "xp", xp: 50 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17020700001001", type: "dimension", dimension: "twilightforest:twilight_forest", title: "Enter the Twilight Forest" }
+			]
+			title: "Twilight Gate"
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17020700000000"]
+			description: [
+				"&6What to do:&r Hunt and gather in the Twilight Forest, then cook a meal you cannot make anywhere else."
+				""
+				"&6Why it matters:&r Twilight's Flavors and Delight turns forest finds into strong meals. New foods are an easy way to get more hearts before a boss."
+				""
+				"&6Co-op tip:&r Cook one big batch before each boss and give every fighter a share."
+			]
+			icon: "minecraft:cooked_mutton"
+			id: "4E17020800000000"
+			rewards: [
+				{ id: "4E17020800002001", type: "xp", xp: 50 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17020800001001", type: "checkmark", title: "We cooked a twilight meal" }
+			]
+			title: "A Twilight Feast"
+			x: 10.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4E17020700000000"]
+			description: [
+				"&6What to do:&r Use the magic map to find the first boss of the forest and defeat it. Then follow the path it opens."
+				""
+				"&6Why it matters:&r Each boss removes a barrier to the next area. Fighting them in order is the only way through."
+				""
+				"&6Co-op tip:&r Plan a weekly boss night. Players who missed one can catch up with the group."
+			]
+			icon: "minecraft:shield"
+			id: "4E17020900000000"
+			rewards: [
+				{ id: "4E17020900002001", type: "xp", xp: 100 }
+			]
+			tags: ["master_tier"]
+			tasks: [
+				{ id: "4E17020900001001", type: "checkmark", title: "We beat our first Twilight boss" }
+			]
+			title: "One Boss at a Time"
+			x: 10.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4E17020800000000", "4E17020900000000"]
+			description: [
+				"&6What to do:&r After the Grandmaster ceremony, collect the eyes of End Remastered, fill the portal frame and enter the End."
+				""
+				"&6Why it matters:&r Normal eyes of ender do not open this portal. Each special eye comes from a different place or challenge, so the whole world is part of the hunt."
+				""
+				"&6Co-op tip:&r Divide the eyes between the houses and keep a shared list. Nobody has to find them all alone."
+			]
+			icon: "minecraft:end_stone"
+			id: "4E17021000000000"
+			rewards: [
+				{ id: "4E17021000002001", type: "xp", xp: 100 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17021000001001", type: "dimension", dimension: "minecraft:the_end", title: "Enter the End" }
+			]
+			title: "End Convergence"
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17021000000000"]
+			description: [
+				"&6What to do:&r Gather everyone who wants to come, and face the dragon together."
+				""
+				"&6Why it matters:&r True Ending makes this a fight with new attacks and phases. Old tricks will not finish it quickly."
+				""
+				"&6Co-op tip:&r Agree on who breaks crystals, who rescues and who keeps the dragon busy before you go in."
+			]
+			icon: "minecraft:dragon_head"
+			id: "4E17021100000000"
+			rewards: [
+				{ id: "4E17021100002001", type: "xp", xp: 200 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17021100001001", type: "checkmark", title: "We have faced the dragon" }
+			]
+			title: "The True Ending"
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17021100000000"]
+			description: [
+				"&6What to do:&r Cross to the outer islands, explore the structures there and bring back some chorus fruit."
+				""
+				"&6Why it matters:&r Moog's End Structures adds new ruins to the islands, with some of the best loot of the season."
+				""
+				"&6Co-op tip:&r Carry spare blocks and travel in pairs. A fall into the void cannot be rescued."
+			]
+			icon: "minecraft:chorus_fruit"
+			id: "4E17021200000000"
+			rewards: [
+				{ id: "4E17021200002001", type: "xp", xp: 200 }
+			]
+			tags: ["grandmaster_tier"]
+			tasks: [
+				{ id: "4E17021200001001", type: "item", item: "minecraft:chorus_fruit", count: 4L }
+			]
+			title: "Beyond the Dragon"
+			x: 16.0d
+			y: 0.0d
+		}
+	]
+	subtitle: ["Ruins, sealed dimensions and their bosses"]
+	title: "Frontier"
+}

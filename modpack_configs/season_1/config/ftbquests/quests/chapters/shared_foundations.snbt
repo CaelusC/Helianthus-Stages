@@ -1,0 +1,334 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "shared_foundations"
+	group: ""
+	icon: "minecraft:campfire"
+	id: "4E17010000000000"
+	order_index: 0
+	progression_mode: "flexible"
+	quests: [
+		{
+			description: [
+				"&6What to do:&r Dig gravel for flint, then use the flint on bare stone to chip it into shards. Make a flint knife, cut tall grass for plant fiber, and build a flint axe."
+				""
+				"&6Why it matters:&r Bare hands cannot chop trees here. The knife gives you fiber and the axe gives you wood, so these two tools start everything else."
+				""
+				"&6Co-op tip:&r One player digs gravel while another cuts grass. Two sets of tools take barely longer than one."
+			]
+			icon: "notreepunching:flint_knife"
+			id: "4E17010100000000"
+			rewards: [
+				{ id: "4E17010100002001", type: "item", item: "minecraft:bread", count: 4 }
+			]
+			tasks: [
+				{ id: "4E17010100001001", type: "item", item: "notreepunching:flint_knife", count: 1L }
+				{ id: "4E17010100001002", type: "item", item: "notreepunching:flint_axe", count: 1L }
+			]
+			title: "Flint First"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17010100000000"]
+			description: [
+				"&6What to do:&r Craft a campfire, light it and take a seat next to it."
+				""
+				"&6Why it matters:&r Comfortable Campfires slowly heals everyone near a lit fire. It also cooks food without using fuel."
+				""
+				"&6Co-op tip:&r Put the fire in the middle of camp. One fire heals the whole group after a bad fight."
+			]
+			icon: "minecraft:campfire"
+			id: "4E17010200000000"
+			rewards: [
+				{ id: "4E17010200002001", type: "item", item: "minecraft:torch", count: 8 }
+			]
+			tasks: [
+				{ id: "4E17010200001001", type: "item", item: "minecraft:campfire", count: 1L }
+			]
+			title: "A Warm Hearth"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17010200000000"]
+			description: [
+				"&6What to do:&r Build a small closed shelter with a chest and some torches, and sleep through your first night."
+				""
+				"&6Why it matters:&r Light keeps monsters from spawning indoors, and a bed moves your respawn point close to your things."
+				""
+				"&6Co-op tip:&r Share one chest for building supplies so nobody has to gather the same wood twice."
+			]
+			icon: "minecraft:chest"
+			id: "4E17010300000000"
+			rewards: [
+				{ id: "4E17010300002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17010300001001", type: "item", item: "minecraft:chest", count: 1L }
+				{ id: "4E17010300001002", type: "item", item: "minecraft:torch", count: 8L }
+				{ id: "4E17010300001003", type: "checkmark", title: "We have a safe place to sleep" }
+			]
+			title: "Four Walls"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17010300000000"]
+			description: [
+				"&6What to do:&r Mine iron, smelt it, and make an iron pickaxe and a shield."
+				""
+				"&6Why it matters:&r Iron gear is open from the first day. Raise the shield just before a hit and it blocks nearly all of it."
+				""
+				"&6Co-op tip:&r Equip whoever goes in front first. One shield at the tunnel mouth protects everyone behind it."
+			]
+			icon: "minecraft:shield"
+			id: "4E17010400000000"
+			rewards: [
+				{ id: "4E17010400002001", type: "item", item: "minecraft:torch", count: 16 }
+			]
+			tasks: [
+				{ id: "4E17010400001001", type: "item", item: "minecraft:iron_pickaxe", count: 1L }
+				{ id: "4E17010400001002", type: "item", item: "minecraft:shield", count: 1L }
+			]
+			title: "Iron and Oak"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17010400000000"]
+			description: [
+				"&6What to do:&r Fill in a map, then combine it with a book and something sticky, such as a slimeball, to make an atlas."
+				""
+				"&6Why it matters:&r An atlas holds many maps in one item and keeps growing while you explore, as long as you feed it empty maps."
+				""
+				"&6Co-op tip:&r Explore in different directions, then compare atlases at camp to choose where the season's towns should go."
+			]
+			icon: "map_atlases:atlas"
+			id: "4E17010500000000"
+			rewards: [
+				{ id: "4E17010500002001", type: "item", item: "minecraft:paper", count: 8 }
+			]
+			tasks: [
+				{ id: "4E17010500001001", type: "item", item: "map_atlases:atlas", count: 1L }
+			]
+			title: "Know Your Way Home"
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4E17010200000000"]
+			description: [
+				"&6What to do:&r Cook some food and eat three different meals, so that all three food slots are filled."
+				""
+				"&6Why it matters:&r There is no normal hunger bar. Each food gives you hearts and healing for a while, and eating the same thing twice does not fill another slot."
+				""
+				"&6Co-op tip:&r Let everyone bring a different food. Trade at the fire and the whole group leaves with three."
+			]
+			icon: "minecraft:cooked_beef"
+			id: "4E17010600000000"
+			rewards: [
+				{ id: "4E17010600002001", type: "item", item: "minecraft:baked_potato", count: 4 }
+			]
+			tasks: [
+				{ id: "4E17010600001001", type: "item", item: "minecraft:bread", count: 1L }
+				{ id: "4E17010600001002", type: "checkmark", title: "All three of my food slots are filled" }
+			]
+			title: "Three Good Meals"
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17010600000000"]
+			description: [
+				"&6What to do:&r Find out which season it is and which crops grow in it, then harvest some wheat."
+				""
+				"&6Why it matters:&r With Serene Seasons every crop has its own growing seasons, and winter stops most open fields. A full pantry before the cold beats hunting in the snow."
+				""
+				"&6Co-op tip:&r Give each farmer a different crop so one bad season never empties the whole pantry."
+			]
+			icon: "minecraft:wheat"
+			id: "4E17010700000000"
+			rewards: [
+				{ id: "4E17010700002001", type: "item", item: "minecraft:bone_meal", count: 8 }
+			]
+			tasks: [
+				{ id: "4E17010700001001", type: "item", item: "minecraft:wheat", count: 16L }
+			]
+			title: "Read the Seasons"
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4E17010600000000"]
+			description: [
+				"&6What to do:&r Agree on a rescue plan. When a teammate is knocked out, stand next to them and hold the use key until they are back up."
+				""
+				"&6Why it matters:&r Hardcore Revival knocks you out first instead of killing you at once. Help must arrive before the timer on the screen ends."
+				""
+				"&6Co-op tip:&r Clear the monsters first, then rescue. If you are alone you can wait for help or accept your fate, so travel in pairs."
+			]
+			icon: "minecraft:golden_carrot"
+			id: "4E17010800000000"
+			rewards: [
+				{ id: "4E17010800002001", type: "item", item: "minecraft:cooked_beef", count: 4 }
+			]
+			tasks: [
+				{ id: "4E17010800001001", type: "checkmark", title: "We know how to rescue each other" }
+			]
+			title: "Nobody Left Behind"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17010300000000"]
+			description: [
+				"&6What to do:&r Read a Delivery Agreement from Wares. Pack the goods it asks for, and send them from a delivery table before it expires."
+				""
+				"&6Why it matters:&r An agreement lists exactly what is wanted and what you get for it. Check the items closely, because a similar item does not count."
+				""
+				"&6Co-op tip:&r Split a big order between you. One player gathers, one packs and one watches the deadline."
+			]
+			icon: "minecraft:paper"
+			id: "4E17010900000000"
+			rewards: [
+				{ id: "4E17010900002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17010900001001", type: "checkmark", title: "I know how to read an agreement" }
+			]
+			title: "Signed and Delivered"
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4E17010900000000"]
+			description: [
+				"&6What to do:&r Look at the coins of this world and agree on a fair price for one common item, like a stack of logs."
+				""
+				"&6Why it matters:&r Coins keep their value for everyone, so you can sell today and buy later. Emeralds only open with the Novice tier, so coins come first."
+				""
+				"&6Co-op tip:&r Write your prices on a sign at camp. Visitors trade more when they do not have to ask."
+			]
+			icon: "minecraft:gold_nugget"
+			id: "4E17011000000000"
+			rewards: [
+				{ id: "4E17011000002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17011000001001", type: "checkmark", title: "We agreed on our first price" }
+			]
+			title: "Pocket Change"
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4E17010900000000"]
+			description: [
+				"&6What to do:&r Visit a village and talk to the people there. Look for named characters with something to say, too."
+				""
+				"&6Why it matters:&r MCA Reborn gives villagers names, moods and families, and they remember how you treat them. Named characters can have stories or work for you."
+				""
+				"&6Co-op tip:&r Protect the village at night. A living village is a shop for every player on the server."
+			]
+			icon: "minecraft:oak_door"
+			id: "4E17011100000000"
+			rewards: [
+				{ id: "4E17011100002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17011100001001", type: "checkmark", title: "I have talked to a villager" }
+			]
+			title: "Meet the Locals"
+			x: 6.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4E17010400000000"]
+			description: [
+				"&6What to do:&r Find the Helianthus Altar, stand close to it and read what it is waiting for."
+				""
+				"&6Why it matters:&r The altar opens each new tier for the whole server. It cannot be broken, and it shows when a house is still missing."
+				""
+				"&6Co-op tip:&r Mark the altar in your atlas and build a path to it. Everyone will come back here at every tier."
+			]
+			icon: "helianthus_stages:helianthus_altar"
+			id: "4E17011200000000"
+			rewards: [
+				{ id: "4E17011200002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17011200001001", type: "checkmark", title: "I have found the altar" }
+			]
+			title: "The Helianthus Altar"
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17011200000000"]
+			description: [
+				"&6What to do:&r Type /god speak and choose a god, for example the_collector. Read the whole offer before you accept or decline."
+				""
+				"&6Why it matters:&r Gods give real help but they ask for something back, and some deals leave you in debt. You can speak to them without a house."
+				""
+				"&6Co-op tip:&r Read offers out loud to your group first. A second pair of eyes often finds the catch."
+			]
+			icon: "minecraft:sunflower"
+			id: "4E17011300000000"
+			rewards: [
+				{ id: "4E17011300002001", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "4E17011300001001", type: "checkmark", title: "I have heard an offer" }
+			]
+			title: "Speak to the Gods"
+			x: 8.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4E17011200000000"]
+			description: [
+				"&6What to do:&r Invite all three houses to the altar and stay near it together until the ceremony ends."
+				""
+				"&6Why it matters:&r This opens the Novice tier for everyone: workshops, kitchens, diamonds, hired workers and the first spellbook."
+				""
+				"&6Co-op tip:&r Pick a time when every house has enough players online. If someone walks away during the countdown, it stops and you can try again."
+			]
+			icon: "minecraft:stonecutter"
+			id: "4E17011400000000"
+			rewards: [
+				{ id: "4E17011400002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17011400001001", type: "checkmark", title: "The Novice tier is open" }
+			]
+			title: "The First Ceremony"
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17011400000000"]
+			description: [
+				"&6What to do:&r Finish your house's Novice quests and claim the last reward. It reports your house as ready for Apprentice. No house yet? Help one finish its work."
+				""
+				"&6Why it matters:&r You always finish the work of the current tier to get ready for the next. All three houses must be ready or present, then one player at the altar can start the ceremony that opens the Nether."
+				""
+				"&6Co-op tip:&r Ask the other houses what they still need. The slowest house sets the pace, so helping it helps you."
+			]
+			icon: "minecraft:netherrack"
+			id: "4E17011500000000"
+			rewards: [
+				{ id: "4E17011500002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17011500001001", type: "checkmark", title: "I know what my group still has to do" }
+			]
+			title: "Ready for Apprentice"
+			x: 12.0d
+			y: 0.0d
+		}
+	]
+	subtitle: ["From the first flint to the first ceremony"]
+	title: "Foundations"
+}

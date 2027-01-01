@@ -1,0 +1,138 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "shared_commons"
+	group: ""
+	icon: "minecraft:barrel"
+	id: "4E17030000000000"
+	order_index: 2
+	progression_mode: "flexible"
+	quests: [
+		{
+			description: [
+				"&6What to do:&r Craft a backpack from leather, string and a wooden chest, and wear it on your next trip."
+				""
+				"&6Why it matters:&r Sophisticated Backpacks keeps its contents when you move it, so you can carry a whole camp in one slot."
+				""
+				"&6Co-op tip:&r Pick a color for each job, like food, building or loot, so anyone can grab the right one."
+			]
+			icon: "minecraft:leather"
+			id: "4E17030100000000"
+			rewards: [
+				{ id: "4E17030100002001", type: "item", item: "minecraft:string", count: 4 }
+			]
+			tasks: [
+				{ id: "4E17030100001001", type: "checkmark", title: "I have a backpack" }
+			]
+			title: "Pack Light"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4E17030100000000"]
+			description: [
+				"&6What to do:&r Improve your backpack with iron and then gold. After the Novice ceremony, collect the diamonds for the next size."
+				""
+				"&6Why it matters:&r Every size adds space and upgrade slots. Iron and gold work from day one, diamond waits for Novice and netherite for Master."
+				""
+				"&6Co-op tip:&r Upgrade the pack of your main explorer first. The extra loot pays for the others."
+			]
+			icon: "minecraft:diamond"
+			id: "4E17030200000000"
+			rewards: [
+				{ id: "4E17030200002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17030200001001", type: "item", item: "minecraft:diamond", count: 8L }
+			]
+			title: "Room to Grow"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			description: [
+				"&6What to do:&r Find a saddle in a chest or while fishing, tame a horse and ride it."
+				""
+				"&6Why it matters:&r Horseman makes riding smoother. Put a lead in the extra slot of your horse, then click a fence while mounted to hitch it."
+				""
+				"&6Co-op tip:&r Build a hitching fence at every camp. Guests will thank you."
+			]
+			icon: "minecraft:saddle"
+			id: "4E17030300000000"
+			rewards: [
+				{ id: "4E17030300002001", type: "item", item: "minecraft:lead", count: 2 }
+			]
+			tasks: [
+				{ id: "4E17030300001001", type: "item", item: "minecraft:saddle", count: 1L }
+			]
+			title: "Saddle Up"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			description: [
+				"&6What to do:&r Right-click fully grown crops to harvest them. You do not need to break and replant them."
+				""
+				"&6Why it matters:&r The crop goes back to its first stage and you keep the harvest, so fields are never left empty by mistake."
+				""
+				"&6Co-op tip:&r You can help on a friend's field without ruining it. Ask first, then leave the harvest in their chest."
+			]
+			icon: "minecraft:wheat_seeds"
+			id: "4E17030400000000"
+			rewards: [
+				{ id: "4E17030400002001", type: "item", item: "minecraft:bone_meal", count: 8 }
+			]
+			tasks: [
+				{ id: "4E17030400001001", type: "item", item: "minecraft:carrot", count: 8L }
+			]
+			title: "One Click Harvest"
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			description: [
+				"&6What to do:&r After the Novice ceremony, craft a stonecutter and look through its new recipes."
+				""
+				"&6Why it matters:&r MasterCutter lets it cut wood as well as stone, and turn many finished blocks back into material. You waste less than at a crafting table."
+				""
+				"&6Co-op tip:&r Put one in a shared workshop, with a chest for leftovers that others can recycle."
+			]
+			icon: "minecraft:stonecutter"
+			id: "4E17030500000000"
+			rewards: [
+				{ id: "4E17030500002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17030500001001", type: "item", item: "minecraft:stonecutter", count: 1L }
+			]
+			title: "The Master Cutter"
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			description: [
+				"&6What to do:&r After the Novice ceremony, save some emeralds and find a worker to hire. Show them where to work and where the chest is."
+				""
+				"&6Why it matters:&r Villager Workers can farm, mine, chop wood and more while you explore. Hiring costs emeralds, and workers need food and a bed."
+				""
+				"&6Co-op tip:&r Share the cost of a first farmer with your neighbours and split the harvest."
+			]
+			icon: "minecraft:emerald"
+			id: "4E17030600000000"
+			rewards: [
+				{ id: "4E17030600002001", type: "xp", xp: 50 }
+			]
+			tags: ["novice_tier"]
+			tasks: [
+				{ id: "4E17030600001001", type: "item", item: "minecraft:emerald", count: 8L }
+			]
+			title: "Helping Hands"
+			x: 4.0d
+			y: 4.0d
+		}
+	]
+	subtitle: ["Comforts for every player, with or without a house"]
+	title: "Commons"
+}
