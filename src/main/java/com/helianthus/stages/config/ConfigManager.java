@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static com.helianthus.core.config.InvalidConfigException.require;
@@ -61,6 +62,12 @@ public final class ConfigManager
         return lastErrors;
     }
 
+    // True while the active houses are a fallback for a houses.json that was rejected
+    public static boolean isHousesFileBroken()
+    {
+        return lastErrors.stream().anyMatch(error -> error.startsWith(HOUSES_FILE + ":"));
+    }
+
     public static synchronized void load(Path directory)
     {
         List<String> errors = new ArrayList<>();
@@ -100,7 +107,7 @@ public final class ConfigManager
             requireText(house.team(), path + ".team");
             requireText(house.color(), path + ".color");
             require(house.quorumOr(0) >= 0, path + ".quorum", "must not be negative");
-            require(teams.add(house.team()), path + ".team", "duplicate team '" + house.team() + "'");
+            require(teams.add(house.team().toLowerCase(Locale.ROOT)), path + ".team", "duplicate team '" + house.team() + "'");
         }
         return List.copyOf(list);
     }

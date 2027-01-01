@@ -66,7 +66,8 @@ public final class TeamsBridge implements TeamBridge<ServerPlayer>
         @Override
         public Optional<String> teamShortName(ServerPlayer player)
         {
-            return FTBTeamsAPI.api().getManager().getTeamForPlayer(player).map(Team::getShortName);
+            // Without a party this is the player's own team, named after them, so a player named like a house would pass as its member
+            return FTBTeamsAPI.api().getManager().getTeamForPlayer(player).filter(Team::isPartyTeam).map(Team::getShortName);
         }
     }
 }

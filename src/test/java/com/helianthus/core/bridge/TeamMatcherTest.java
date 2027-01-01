@@ -23,6 +23,15 @@ class TeamMatcherTest
     }
 
     @Test
+    void ignoresCaseUnlessThatIsAmbiguous()
+    {
+        assertEquals(Optional.of("sun"), find("Sun#1a2b3c4d", "moon", "sun"));
+        assertEquals(Optional.of("sun#1a2b3c4d"), find("SUN#1A2B3C4D", "sun", "sun#1a2b3c4d"));
+        assertEquals(Optional.of("Sun"), find("Sun#1a2b3c4d", "sun", "Sun"));
+        assertEquals(Optional.empty(), find("SUN#1a2b3c4d", "sun", "Sun"));
+    }
+
+    @Test
     void doesNotMatchOtherTeams()
     {
         for (String other : List.of("stars#1a2b3c4d", "sunny#1a2b3c4d", "sun_2#1a2b3c4d", "su", "", "#1a2b3c4d"))

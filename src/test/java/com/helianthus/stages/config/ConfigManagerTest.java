@@ -11,6 +11,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigManagerTest
@@ -158,13 +159,18 @@ class ConfigManagerTest
         Files.writeString(tempDir.resolve(ConfigManager.HOUSES_FILE), """
                 [
                   {"name": "Sun", "team": "sun", "color": "gold"},
-                  {"name": "Other Sun", "team": "sun", "color": "yellow"}
+                  {"name": "Other Sun", "team": "Sun", "color": "yellow"}
                 ]
                 """);
         ConfigManager.load(tempDir);
 
         assertEquals(previous, ConfigManager.getHouses());
-        assertEquals(List.of("houses.json: $[1].team: duplicate team 'sun'"), ConfigManager.getLastErrors());
+        assertEquals(List.of("houses.json: $[1].team: duplicate team 'Sun'"), ConfigManager.getLastErrors());
+        assertTrue(ConfigManager.isHousesFileBroken());
+
+        Files.delete(tempDir.resolve(ConfigManager.HOUSES_FILE));
+        ConfigManager.load(tempDir);
+        assertFalse(ConfigManager.isHousesFileBroken());
     }
 
     @Test
