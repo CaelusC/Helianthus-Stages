@@ -26,7 +26,11 @@ The [Season 1 mock pack](mock-pack.md) has a quest or config for the house, quor
 - [ ] **Global request**: `/god global trigger` shows the chat message and the boss bar, also after a relog and a respawn. Handing in on the Request tab moves the bar, and the full tribute ends it. `/god global clear` removes it.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
 - [ ] **Curses**: accept a deal with a status effect, then drink milk, die and restart the server. The effect is back each time with less time left.
-- [ ] **Debt limit**: go above a god's cap. The penalty, the HUD warning and `/god status` agree. Pay tithes on the Debts tab until the warning is gone.
+- [ ] **Debt limit**: go above a god's cap. The penalty, the HUD warning and `/god status` agree. Pay a tithe on the Debts tab. A second one on the same day is refused, and the next one costs more.
+- [ ] **Debt tiers**: get into each tier. The HUD and the Debts tab show the same upside and downside, and they work, above all mining speed. Die, drink milk, restart and leave the tier and return: they stay the same until midnight UTC.
+- [ ] **Forsaken**: with 45 debt there are three hearts less, no deals, and interest after the next reset. A tithe still works.
+- [ ] **Taking over debt**: with two players, ask, refuse, let a request run out and accept one. The debts move only on accept, and the receiver cannot pass them on.
+- [ ] **Ledger Plaque**: it looks right on all four walls, cannot be broken in survival, and opens without a chat message. The trim glows while someone is forsaken.
 - [ ] **HUD**: the line in the top left corner does not cover a minimap or another mod's HUD.
 
 ### Season 1 balance

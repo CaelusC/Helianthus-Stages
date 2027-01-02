@@ -192,7 +192,7 @@ The file has more settings, see [Daily deals](#daily-deals) and [Global requests
 
 With `true`, the default, `/god speak` only works for operators, and events with `offer: true`, such as login greetings, are dropped together with their text. Events without an offer, such as debt reminders, still show. With `false` both work for everyone. Run `/god reload` after a change.
 
-The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `unbound`, `open`, `denied`, `suppressed`, `mismatch`, `rotation`, `duplicate_deal` and the `global_*` events. The `detail` of a denial is `altar_required`, `not_an_altar`, `unbound`, `unknown_god`, `not_operator`, `too_far` or `not_bound`.
+The log has a `[helianthus/gods]` line for each `bind`, `unbind`, `unbound`, `open`, `denied`, `suppressed`, `mismatch`, `rotation`, `duplicate_deal`, `debt_penalty`, `tithe`, `debt_tier` and `tier_interest`, and for the `global_*` and `debt_transfer_*` events. The `detail` of a denial is `altar_required`, `not_an_altar`, `unbound`, `unknown_god`, `not_operator`, `too_far` or `not_bound`.
 
 Opening an altar writes nothing to the chat, and neither does accepting or declining there. Only errors do. `/god speak` still shows the offer in the chat as well.
 
@@ -231,7 +231,10 @@ Both are optional in `god.json`. Every Season 1 god has them, the sample gods do
   "cap": 40, "repaymentHours": 168, "interestPercent": 10, "repeatHours": 24, "maxStep": 3, "lockoutStep": 2,
   "penalty": [{"type": "max_health", "amount": 2}]
 },
-"tithe": {"item": "minecraft:gold_ingot", "amount": 16, "debt": 5}
+"tithe": {
+  "item": "minecraft:gold_ingot", "amount": 32, "debt": 5,
+  "surchargePercent": 25, "maxSurchargePercent": 150, "decayDays": 3, "perDay": 1
+}
 ```
 
 | `debtLimit` | Default | Meaning |
@@ -243,12 +246,52 @@ Both are optional in `god.json`. Every Season 1 god has them, the sample gods do
 | `maxStep` | `3` | The `penalty` is multiplied by the step: once, twice, and so on up to this |
 | `lockoutStep` | `2` | From this step on the god makes no deals. `0` never locks |
 
-- It ends when the debt is at or below the cap and not past its time. A debt past its time has to be paid in full.
+- It ends when the debt is at or below the cap and not past its time, and the last penalty has run its `repeatHours`. Paying does not cut that short, only paying everything does. A debt past its time has to be paid in full.
 - Penalties are only charged while the player is online and alive, and missed ones do not add up.
 - Debts from before the update get the full time from the next login.
-- **Tithe**: the button on the Debts tab of that god's altar takes the items and lowers the debt. It always works, also during a lockout, and gives nothing else. A god with a `debtLimit` needs one. Choose an item that is open from the first tier.
-- The top left corner shows a player's total debt, a warning from 80% of a cap or 24 hours before the time is up, and the time left for a global request.
+- **Tithe**: the button on the Debts tab of that god's altar takes the items and lowers the debt, also during a lockout. It gives nothing else, and the time to repay keeps running. A god with a `debtLimit` needs one. Choose an item that is open from the first tier.
+- **Tithe price**: each tithe makes the next one to that god `surchargePercent` more expensive, up to `maxSurchargePercent`. One such step wears off for every `decayDays` without a tithe. A god takes `perDay` tithes between two daily resets. The values above are the defaults.
+- The top left corner shows a player's total debt and debt tier, a warning from 80% of a cap or 24 hours before the time is up, and the time left for a global request.
 - `/god stats` shows every player the debt of each house and the items it gave to global requests. Players count for the house they were last seen in.
+
+### Debt tiers
+
+`config/helianthus_gods/debt_tiers.json` turns the debt to all gods together into a curse. It is created with these tiers, also in existing worlds. An empty list `[]` turns them off.
+
+| Tier | Debt | One upside a day | One downside a day |
+|---|---|---|---|
+| Marked | 1 | 10% XP, 10% ore and mob drops, 8% move speed | Hunger, particles, 10% less natural healing |
+| Indebted | 15 | 20% XP, 15% from deals, 10% mining speed | 1 heart, 15% fall and fire damage, half the saturation from food |
+| Cursed | 30 | 15% damage, rare deals twice as often, 20% crits and boss loot | 2 hearts, 25% damage taken, no natural healing above half hunger |
+| Forsaken | 45 | none | Always: 3 hearts, no deals from any god, 10% interest a day |
+
+- Each player draws one entry of `upsides` and one of `downsides` per tier and day, at the same reset as the daily deals. The draw depends only on the player, the day and the tier and is saved, so neither death, milk, a restart nor leaving the tier changes it. `fixed` entries always count.
+- Each entry has a `type`, a `text` that players read, and an `amount` in percent. For `max_health` it is half hearts, and `particles` and `no_regen` have none.
+- Upsides: `xp`, `luck` (chance to get each ore or mob drop twice), `speed`, `deal_payout` (not for paid back debt), `mining_speed`, `damage`, `rare_deals` (`100` is twice as often, rare is a weight below the god's average), `crit_and_boss_loot`.
+- Downsides: `hunger` (percent of the vanilla Hunger effect), `particles`, `slow_regen`, `max_health`, `fall_and_fire`, `less_saturation`, `damage_taken`, `no_regen`.
+- The last tier can have `forsaken: true` and an `interestPercent`. The interest comes at each daily reset for gods with a `debtLimit`, up to twice their cap. A god that already charges its own interest adds none, and missed days do not add up.
+- A god without a tithe still makes deals with a forsaken player, as its debt could not be paid otherwise.
+- The caps and deadlines of the gods work as before, next to the tiers.
+
+### Taking over debt
+
+On the Debts tab a player with enough debt to that god can pick another player and an amount and ask them to take it over. The other player gets a chat message with two buttons, and the same buttons on their own Debts tab. Nothing moves before they accept. The settings are in `debt_transfer` of `settings.json`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `discount_percent` | `10` | Part that is forgiven, rounded down but at least 1 debt |
+| `min_amount` | `10` | Smallest amount, at least 2. Low values let players erase debt in small pieces |
+| `lock_hours` | `48` | Debt that was taken over cannot be passed on for this long |
+| `min_hours_since_join` | `24` | The receiver first joined at least this long ago |
+| `expiry_seconds` | `60` | Time to answer |
+
+- Both players have to be online, and a player can have one open request on each side.
+- It is refused if the receiver would be above the cap of the god or reach the forsaken tier.
+- The older of the two deadlines counts for the receiver.
+
+### Ledger Plaque
+
+`helianthus_stages:ledger_plaque` is an unbreakable plaque for a wall, two blocks wide and placed by operators in creative mode or with `/setblock`. Leave the blocks around it free. Right-clicking it shows everyone the debt, average and tributes of each house, the three players with the most debt and what each god is owed. The list is up to 10 seconds old, like the one of `/god stats`. Its trim glows red while any player, online or not, is forsaken.
 
 ### Global requests
 

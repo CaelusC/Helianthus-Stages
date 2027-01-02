@@ -32,12 +32,15 @@
 - **Devil's bargains**: deals can use two new effects, `food` and `effect` (a status effect). The Season 1 gods now have 11 or 12 deals each, all with a drawback.
 - **Lasting curses**: status effects from deals and missed global requests are now in the world save. They come back after death and a restart and end at a fixed real time.
 - **Debt limits**: a god can have a debt cap and a time to repay. Beyond them come interest, penalties that grow each day, and no more deals. All Season 1 gods have them, and debts from before the update get a full week.
-- **Tithe**: the Debts tab at a Godly Altar takes items against debt, as often as you like.
+- **Tithe**: the Debts tab at a Godly Altar takes items against debt, once per god and day. Each tithe makes the next one 25% more expensive, up to 150%, and one step wears off every 3 days. It does not stop the time to repay or a running penalty. Season 1 asks for 32 gold, 96 bread or 24 paintings per 5 debt.
+- **Debt tiers**: the debt to all gods together puts a player into one of four tiers with a random upside and downside each day. From 45 debt on there are only drawbacks: three hearts less, no deals and daily interest. The tiers are in the new `helianthus_gods/debt_tiers.json`, which is also created in existing installs.
+- **Taking over debt**: a player can ask another one to take over debt at a Godly Altar. A tenth is forgiven, and the other player has to accept.
+- **Ledger Plaque**: a new unbreakable block that shows the debts of the houses, the three players who owe the most and what each god is owed.
 - **Scaled global requests**: the tribute can depend on the players of the last 7 days, within a minimum and maximum. All Season 1 requests do.
 - **Debt HUD**: a small line in the top left corner with your debt, a warning near a limit and the time left for a global request.
 - **`/god stats`**: debt and tribute of each house, for everyone.
 - **Season 1 quests**: three hints to the temples of the gods, and food for the first day.
-- **Network**: the protocol changed, so update the server and all clients together.
+- **Network**: the protocol changed to 7, so update the server and all clients together.
 
 ## 1.2.0
 
