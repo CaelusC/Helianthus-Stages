@@ -35,7 +35,11 @@
   },
   "tithe": {
     "item": "minecraft:painting",
-    "amount": 12,
-    "debt": 5
+    "amount": 24,
+    "debt": 5,
+    "surchargePercent": 25,
+    "maxSurchargePercent": 150,
+    "decayDays": 3,
+    "perDay": 1
   }
 }

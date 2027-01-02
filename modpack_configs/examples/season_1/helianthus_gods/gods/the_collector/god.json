@@ -35,7 +35,11 @@
   },
   "tithe": {
     "item": "minecraft:gold_ingot",
-    "amount": 16,
-    "debt": 5
+    "amount": 32,
+    "debt": 5,
+    "surchargePercent": 25,
+    "maxSurchargePercent": 150,
+    "decayDays": 3,
+    "perDay": 1
   }
 }
