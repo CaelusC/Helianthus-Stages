@@ -27,13 +27,28 @@ public record GodHudPacket(GodHud hud)
             out.writeUtf(request.color());
             out.writeVarLong(request.at());
         });
+        buf.writeOptional(hud.curse(), GodHudPacket::writeCurse);
+    }
+
+    static void writeCurse(FriendlyByteBuf buf, GodHud.CurseLine curse)
+    {
+        buf.writeVarInt(curse.tier());
+        buf.writeUtf(curse.name());
+        buf.writeUtf(curse.upside());
+        buf.writeUtf(curse.downside());
+        buf.writeVarInt(curse.miningSpeed());
+    }
+
+    static GodHud.CurseLine readCurse(FriendlyByteBuf buf)
+    {
+        return new GodHud.CurseLine(buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt());
     }
 
     public static GodHudPacket decode(FriendlyByteBuf buf)
     {
         return new GodHudPacket(new GodHud(buf.readVarInt(),
                 buf.readOptional(in -> new GodHud.Warning(in.readUtf(), in.readUtf(), in.readVarInt(), in.readVarInt(), in.readVarLong(), in.readBoolean())),
-                buf.readOptional(in -> new GodHud.Timer(in.readUtf(), in.readUtf(), in.readVarLong()))));
+                buf.readOptional(in -> new GodHud.Timer(in.readUtf(), in.readUtf(), in.readVarLong())), buf.readOptional(GodHudPacket::readCurse)));
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx)

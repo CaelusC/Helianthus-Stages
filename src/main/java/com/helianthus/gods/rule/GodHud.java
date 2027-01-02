@@ -1,8 +1,10 @@
 package com.helianthus.gods.rule;
 
+import com.helianthus.gods.config.Affix;
 import com.helianthus.gods.config.DebtLimit;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodsConfig;
+import com.helianthus.gods.state.Curse;
 import com.helianthus.gods.state.DebtClock;
 import com.helianthus.gods.state.GlobalRequest;
 import com.helianthus.gods.state.PlayerGodState;
@@ -14,11 +16,26 @@ import java.util.Optional;
  * The small line in the corner of the screen: the debt to all gods together, the most urgent limit when one is close, and the
  * running request. Holds points in time, so it only changes when there is something new; the client gets durations.
  */
-public record GodHud(int debt, Optional<Warning> warning, Optional<Timer> request)
+public record GodHud(int debt, Optional<Warning> warning, Optional<Timer> request, Optional<CurseLine> curse)
 {
     public static final GodHud EMPTY = new GodHud(0, Optional.empty(), Optional.empty());
 
     private static final long CLOSE_MS = 24 * 3_600_000L;
+
+    // The debt tier. The client needs miningSpeed to break blocks as fast as the server expects
+    public record CurseLine(int tier, String name, String upside, String downside, int miningSpeed)
+    {
+        public static Optional<CurseLine> of(Curse curse)
+        {
+            return curse.tier() == 0 ? Optional.empty() : Optional.of(new CurseLine(curse.tier(), curse.name(), Curse.text(curse.upsides()),
+                    Curse.text(curse.downsides()), curse.amount(Affix.MINING_SPEED)));
+        }
+    }
+
+    public GodHud(int debt, Optional<Warning> warning, Optional<Timer> request)
+    {
+        this(debt, warning, request, Optional.empty());
+    }
 
     // at is an epoch time on the server and a duration on the wire
     public record Warning(String godName, String color, int amount, int cap, long at, boolean overdue)
@@ -36,7 +53,7 @@ public record GodHud(int debt, Optional<Warning> warning, Optional<Timer> reques
                 .min(Comparator.comparing((Warning close) -> !close.overdue()).thenComparingLong(Warning::at));
         return new GodHud(debt, warning, request.map(active -> new Timer(
                 config.god(active.god()).map(god -> god.def().name()).orElse(active.god()),
-                config.god(active.god()).map(god -> god.def().color()).orElse("white"), active.deadlineEpochMs())));
+                config.god(active.god()).map(god -> god.def().color()).orElse("white"), active.deadlineEpochMs())), CurseLine.of(state.curse()));
     }
 
     private static Optional<Warning> warning(God god, PlayerGodState state, long nowEpochMs)
@@ -58,6 +75,6 @@ public record GodHud(int debt, Optional<Warning> warning, Optional<Timer> reques
     {
         return new GodHud(debt,
                 warning.map(close -> new Warning(close.godName(), close.color(), close.amount(), close.cap(), Math.max(0, close.at() - nowEpochMs), close.overdue())),
-                request.map(timer -> new Timer(timer.godName(), timer.color(), Math.max(0, timer.at() - nowEpochMs))));
+                request.map(timer -> new Timer(timer.godName(), timer.color(), Math.max(0, timer.at() - nowEpochMs))), curse);
     }
 }

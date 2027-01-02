@@ -58,7 +58,21 @@ public record GodScreenPacket(GodView view, boolean open)
         buf.writeOptional(view.tithe(), (out, tithe) -> {
             out.writeUtf(tithe.cost());
             out.writeVarInt(tithe.debt());
+            out.writeVarInt(tithe.surchargePercent());
+            out.writeVarLong(tithe.millisLeft());
         });
+        buf.writeOptional(view.curse(), GodHudPacket::writeCurse);
+        buf.writeOptional(view.transfer(), (out, transfer) -> {
+            out.writeUtf(transfer.token());
+            out.writeUtf(transfer.fromName());
+            out.writeUtf(transfer.godName());
+            out.writeUtf(transfer.color());
+            out.writeVarInt(transfer.amount());
+            out.writeVarInt(transfer.added());
+            out.writeVarLong(transfer.millisLeft());
+            out.writeVarLong(transfer.millisDue());
+        });
+        buf.writeVarInt(view.transferMin());
     }
 
     public static GodScreenPacket decode(FriendlyByteBuf buf)
@@ -71,7 +85,10 @@ public record GodScreenPacket(GodView view, boolean open)
                 buf.readList(in -> new GodView.Debt(in.readUtf(), in.readUtf(), in.readVarInt(), in.readVarInt(), in.readVarLong())),
                 buf.readOptional(in -> new GodView.Request(in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(),
                         in.readUtf(), in.readVarInt(), in.readVarInt(), in.readVarLong())),
-                buf.readOptional(in -> new GodView.Tithe(in.readUtf(), in.readVarInt()))), open);
+                buf.readOptional(in -> new GodView.Tithe(in.readUtf(), in.readVarInt(), in.readVarInt(), in.readVarLong())),
+                buf.readOptional(GodHudPacket::readCurse),
+                buf.readOptional(in -> new GodView.Transfer(in.readUtf(), in.readUtf(), in.readUtf(), in.readUtf(), in.readVarInt(), in.readVarInt(),
+                        in.readVarLong(), in.readVarLong())), buf.readVarInt()), open);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx)

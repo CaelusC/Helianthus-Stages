@@ -15,11 +15,22 @@ public final class DailyRotation
     {
     }
 
-    public static DailyPool roll(List<DealDef> deals, GodsSettings settings, long nowEpochMs, RandomGenerator random)
+    // The last reset. The affixes of the debt tiers and the tithe limit use the same ones as the deals
+    public static long start(GodsSettings settings, long nowEpochMs)
     {
         long length = settings.rotationHours() * 3_600_000L;
         long offset = settings.rotationOffsetMinutes() * 60_000L;
-        long from = Math.floorDiv(nowEpochMs - offset, length) * length + offset;
+        return Math.floorDiv(nowEpochMs - offset, length) * length + offset;
+    }
+
+    public static long end(GodsSettings settings, long nowEpochMs)
+    {
+        return start(settings, nowEpochMs) + settings.rotationHours() * 3_600_000L;
+    }
+
+    public static DailyPool roll(List<DealDef> deals, GodsSettings settings, long nowEpochMs, RandomGenerator random)
+    {
+        long from = start(settings, nowEpochMs);
         List<DealDef> left = new ArrayList<>(deals);
         List<String> drawn = new ArrayList<>();
         while (!left.isEmpty() && drawn.size() < settings.dealsPerDay())
@@ -28,6 +39,6 @@ public final class DailyRotation
             left.remove(deal);
             drawn.add(deal.id());
         }
-        return new DailyPool(from, from + length, List.copyOf(drawn));
+        return new DailyPool(from, end(settings, nowEpochMs), List.copyOf(drawn));
     }
 }

@@ -6,6 +6,7 @@ import com.helianthus.gods.command.GodCommand;
 import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,9 +40,11 @@ public final class GodsModule
     private final GodsService service;
     private final GodShrines shrines;
     private final GlobalRequests requests;
+    private final DebtTransfers transfers;
 
-    private GodsModule(GodsService service, GodShrines shrines, GlobalRequests requests)
+    private GodsModule(GodsService service, GodShrines shrines, GlobalRequests requests, DebtTransfers transfers)
     {
+        this.transfers = transfers;
         this.requests = requests;
         this.service = service;
         this.shrines = shrines;
@@ -55,8 +58,9 @@ public final class GodsModule
         GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem, GodsModule::isKnownEffect), teams, stages, clock,
                 new Random(), screens);
         GodsModule module = new GodsModule(service, new GodShrines(service, bindScreens),
-                new GlobalRequests(service, clock, new Random(), unlockedStages));
+                new GlobalRequests(service, clock, new Random(), unlockedStages), new DebtTransfers(service, clock));
         MinecraftForge.EVENT_BUS.register(module);
+        MinecraftForge.EVENT_BUS.register(new CurseEffects());
         return module;
     }
 
@@ -73,6 +77,11 @@ public final class GodsModule
     public GlobalRequests requests()
     {
         return requests;
+    }
+
+    public DebtTransfers transfers()
+    {
+        return transfers;
     }
 
     public static Path configDirectory()
@@ -108,7 +117,7 @@ public final class GodsModule
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event)
     {
-        GodCommand.register(event.getDispatcher(), service, shrines, requests, GodsModule::configDirectory);
+        GodCommand.register(event.getDispatcher(), service, shrines, requests, transfers, GodsModule::configDirectory);
     }
 
     @SubscribeEvent
@@ -133,14 +142,23 @@ public final class GodsModule
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event)
     {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !GodShrines.isAltar(player.serverLevel(), event.getPos()))
+        if (!(event.getEntity() instanceof ServerPlayer player) || !GodShrines.isAltar(player.serverLevel(), event.getPos()) && !isPlaque(player, event.getPos()))
             return;
         if (player.isSecondaryUseActive() && !(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()))
             return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getHand() == InteractionHand.MAIN_HAND)
+        if (event.getHand() != InteractionHand.MAIN_HAND)
+            return;
+        if (isPlaque(player, event.getPos()))
+            service.showLedger(player);
+        else
             shrines.open(player, event.getPos());
+    }
+
+    private static boolean isPlaque(ServerPlayer player, BlockPos pos)
+    {
+        return player.serverLevel().getBlockEntity(pos) instanceof LedgerPlaque;
     }
 
     // Last, so a placement that another mod cancels does not ask for a god
@@ -178,5 +196,7 @@ public final class GodsModule
             return;
         event.getServer().getPlayerList().getPlayers().forEach(service::tick);
         requests.tick(event.getServer());
+        // Keeps the trim of the plaques up to date
+        service.ledger(event.getServer());
     }
 }

@@ -12,9 +12,10 @@ public record GodsSettings(@SerializedName("require_altar_for_gods") Boolean req
                            @SerializedName("global_request_deadline_hours") Integer globalDeadlineHours,
                            @SerializedName("global_request_boss_bar_hours") Integer globalBossBarHours,
                            @SerializedName("global_request_stalled_days") Integer globalStalledDays,
-                           @SerializedName("global_request_active_days") Integer globalActiveDays)
+                           @SerializedName("global_request_active_days") Integer globalActiveDays,
+                           @SerializedName("debt_transfer") TransferSettings transfer)
 {
-    public static final GodsSettings DEFAULT = new GodsSettings(null, null, null, null, null, null, null, null, null, null);
+    public static final GodsSettings DEFAULT = new GodsSettings(null, null, null, null, null, null, null, null, null, null, null);
 
     public GodsSettings
     {
@@ -28,5 +29,6 @@ public record GodsSettings(@SerializedName("require_altar_for_gods") Boolean req
         globalBossBarHours = globalBossBarHours == null ? 4 : globalBossBarHours;
         globalStalledDays = globalStalledDays == null ? 7 : globalStalledDays;
         globalActiveDays = globalActiveDays == null ? 7 : globalActiveDays;
+        transfer = transfer == null ? new TransferSettings(null, null, null, null, null) : transfer;
     }
 }

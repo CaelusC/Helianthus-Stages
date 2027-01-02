@@ -3,6 +3,7 @@ package com.helianthus.stages.client;
 import com.helianthus.core.time.Clock;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.network.DebtTransferPacket;
 import com.helianthus.stages.network.GodAnswerPacket;
 import com.helianthus.stages.network.GodTithePacket;
 import com.helianthus.stages.network.GodTributePacket;
@@ -12,11 +13,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * A god's offer, and the player's active pacts and debts, and the request to the server, in four tabs. The server decides everything; this only shows it.
@@ -37,6 +42,7 @@ public final class GodScreen extends Screen
     private static final int PADDING = 8;
     private static final int BUTTON_HEIGHT = 20;
     private static final int ROW_HEIGHT = 12;
+    private static final int AMOUNT_STEP = 5;
     private static final int BACKGROUND = 0xE0101010;
     private static final int TEXT_COLOR = 0xFFFFFF;
     private static final int MUTED_COLOR = 0xAAAAAA;
@@ -50,6 +56,10 @@ public final class GodScreen extends Screen
     private int top;
     private Button accept;
     private Button decline;
+    private Button tithe;
+    // The choice for a debt transfer
+    private UUID helper;
+    private int amount;
 
     private GodScreen(GodView view)
     {
@@ -95,13 +105,67 @@ public final class GodScreen extends Screen
                         .bounds(left + PADDING + inner / 2 + 2, y, inner / 2 - 2, BUTTON_HEIGHT).build());
                 updateButtons();
             });
+        tithe = null;
         if (tab == Tab.DEBTS)
-            state.view().tithe().ifPresent(tithe -> addRenderableWidget(Button.builder(text("debts.tithe", tithe.cost(), tithe.debt()),
+        {
+            state.view().tithe().ifPresent(price -> tithe = addRenderableWidget(Button.builder(text("debts.tithe", price.cost(), price.debt()),
                     pressed -> HelianthusNetwork.CHANNEL.sendToServer(new GodTithePacket()))
                     .bounds(left + PADDING, top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT, inner, BUTTON_HEIGHT).build()));
+            addTransferButtons(inner);
+            updateButtons();
+        }
         if (tab == Tab.REQUEST && state.view().request().isPresent())
             addRenderableWidget(Button.builder(text("request.give"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(new GodTributePacket()))
                     .bounds(left + PADDING, top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT, inner, BUTTON_HEIGHT).build());
+    }
+
+    // Above the tithe: the answer to a request of another player, or a request of one's own
+    private void addTransferButtons(int inner)
+    {
+        int y = transferTop();
+        if (state.view().transfer().isPresent())
+        {
+            String token = state.view().transfer().get().token();
+            addRenderableWidget(Button.builder(text("transfer.accept"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(DebtTransferPacket.answer(token, true)))
+                    .bounds(left + PADDING, y, inner / 2 - 2, BUTTON_HEIGHT).build());
+            addRenderableWidget(Button.builder(text("transfer.decline"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(DebtTransferPacket.answer(token, false)))
+                    .bounds(left + PADDING + inner / 2 + 2, y, inner / 2 - 2, BUTTON_HEIGHT).build());
+            return;
+        }
+        List<PlayerInfo> others = others();
+        int min = state.view().transferMin();
+        if (others.isEmpty() || owed() < min)
+            return;
+        PlayerInfo target = others.stream().filter(other -> other.getProfile().getId().equals(helper)).findFirst().orElse(others.get(0));
+        helper = target.getProfile().getId();
+        amount = Mth.clamp(amount, min, owed());
+        addRenderableWidget(Button.builder(Component.literal(target.getProfile().getName()), pressed -> {
+            helper = others.get((others.indexOf(target) + 1) % others.size()).getProfile().getId();
+            rebuildWidgets();
+        }).bounds(left + PADDING, y, 92, BUTTON_HEIGHT).build());
+        addRenderableWidget(Button.builder(text("transfer.amount", amount), pressed -> {
+            amount = amount >= owed() ? min : Math.min(owed(), amount + AMOUNT_STEP);
+            rebuildWidgets();
+        }).bounds(left + PADDING + 94, y, 56, BUTTON_HEIGHT).build());
+        addRenderableWidget(Button.builder(text("transfer.ask"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(DebtTransferPacket.offer(helper, amount)))
+                .bounds(left + PADDING + 152, y, inner - 152, BUTTON_HEIGHT).build());
+    }
+
+    // The debt to the god of this altar
+    private int owed()
+    {
+        return state.view().debts().stream().filter(debt -> debt.godName().equals(state.view().godName())).mapToInt(GodView.Debt::amount).findFirst().orElse(0);
+    }
+
+    private List<PlayerInfo> others()
+    {
+        return minecraft.getConnection().getOnlinePlayers().stream().filter(other -> !other.getProfile().getId().equals(minecraft.player.getUUID()))
+                .sorted(Comparator.comparing(other -> other.getProfile().getName())).toList();
+    }
+
+    private int transferTop()
+    {
+        return top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT - (state.view().tithe().isPresent() ? BUTTON_HEIGHT + 2 : 0);
     }
 
     private Component debt(GodView.Debt debt)
@@ -131,6 +195,8 @@ public final class GodScreen extends Screen
     {
         if (accept != null)
             accept.active = decline.active = state.canAnswer();
+        if (tithe != null)
+            tithe.active = owed() > 0 && state.view().tithe().filter(price -> state.secondsLeft(price.millisLeft()) == 0).isPresent();
     }
 
     @Override
@@ -234,8 +300,32 @@ public final class GodScreen extends Screen
             case OFFER, REQUEST -> List.of();
             case PACTS -> state.view().pacts().stream().map(pact -> new Row(pact.godName() + ": " + pact.dealName(), pact.color(),
                     text("pacts.left", time(state.secondsLeft(pact.millisLeft()))))).toList();
-            case DEBTS -> state.view().debts().stream().map(debt -> new Row(debt.godName(), debt.color(), debt(debt))).toList();
+            case DEBTS -> debtRows(state.view());
         };
+    }
+
+    private List<Row> debtRows(GodView view)
+    {
+        List<Row> rows = new ArrayList<>();
+        view.transfer().filter(transfer -> state.secondsLeft(transfer.millisLeft()) > 0).ifPresent(transfer -> {
+            rows.add(new Row(transfer.fromName() + ": " + transfer.amount() + " / " + transfer.godName(), transfer.color(),
+                    text("transfer.left", time(state.secondsLeft(transfer.millisLeft())))));
+            rows.add(new Row("", "white", transfer.millisDue() > 0 ? text("transfer.added_due", transfer.added(), time(state.secondsLeft(transfer.millisDue())))
+                    : text("transfer.added", transfer.added())));
+        });
+        view.debts().forEach(debt -> rows.add(new Row(debt.godName(), debt.color(), debt(debt))));
+        view.curse().ifPresent(curse -> {
+            String color = LedgerPlaqueScreen.tierColor(curse.tier()).getName();
+            rows.add(new Row(curse.name(), color, Component.literal(curse.upside()).withStyle(ChatFormatting.GREEN)));
+            rows.add(new Row("", color, Component.literal(curse.downside()).withStyle(ChatFormatting.RED)));
+        });
+        view.tithe().ifPresent(price -> {
+            long wait = state.secondsLeft(price.millisLeft());
+            if (wait > 0 || price.surchargePercent() > 0)
+                rows.add(new Row(text("debts.surcharge", price.surchargePercent()).getString(), "gray",
+                        wait > 0 ? text("debts.tithe_wait", time(wait)) : Component.empty()));
+        });
+        return rows;
     }
 
     private int paragraph(GuiGraphics graphics, Component content, int y, int color)
@@ -252,8 +342,8 @@ public final class GodScreen extends Screen
 
     private int visibleRows()
     {
-        int button = tab == Tab.DEBTS && state.view().tithe().isPresent() ? BUTTON_HEIGHT + PADDING : 0;
-        return (top + PANEL_HEIGHT - PADDING - button - contentTop()) / ROW_HEIGHT;
+        int bottom = tab == Tab.DEBTS ? transferTop() : top + PANEL_HEIGHT - PADDING;
+        return (bottom - contentTop()) / ROW_HEIGHT;
     }
 
     private static int color(String name)

@@ -64,6 +64,7 @@ public class HelianthusStages
         {
             event.accept(HelianthusRegistry.ALTAR_ITEM);
             event.accept(HelianthusRegistry.GODLY_ALTAR_ITEM);
+            event.accept(HelianthusRegistry.LEDGER_PLAQUE_ITEM);
         }
     }
 }

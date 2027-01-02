@@ -1,5 +1,7 @@
 package com.helianthus.gods.state;
 
+import com.helianthus.gods.config.Affix;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,6 +28,13 @@ public final class PlayerGodState
     private int permanentHealth;
     private String house = "";
     private long lastSeenEpochMs;
+    private long firstSeenEpochMs;
+    private String name = "";
+    private Curse curse = Curse.NONE;
+    private final Map<Integer, AffixRoll> rolls = new TreeMap<>();
+    private long interestDay;
+    private final Map<String, TitheRecord> tithes = new TreeMap<>();
+    private final List<AbsorbedDebt> absorbed = new ArrayList<>();
 
     public int debt(String god)
     {
@@ -138,6 +147,7 @@ public final class PlayerGodState
         List<ActiveDeal> expired = activeDeals.stream().filter(deal -> deal.expiresAtEpochMs() <= nowEpochMs).toList();
         activeDeals.removeAll(expired);
         timedEffects.removeIf(effect -> effect.expiresAtEpochMs() <= nowEpochMs);
+        absorbed.removeIf(debt -> debt.lockedUntilEpochMs() <= nowEpochMs);
         return expired;
     }
 
@@ -198,6 +208,100 @@ public final class PlayerGodState
     public void setLastSeen(long epochMs)
     {
         lastSeenEpochMs = epochMs;
+        // Worlds from before this was saved only know the last time
+        if (firstSeenEpochMs == 0)
+            firstSeenEpochMs = epochMs;
+    }
+
+    public long firstSeenEpochMs()
+    {
+        return firstSeenEpochMs;
+    }
+
+    public void setFirstSeen(long epochMs)
+    {
+        firstSeenEpochMs = epochMs;
+    }
+
+    // Empty until the player was online
+    public String name()
+    {
+        return name;
+    }
+
+    public void setName(String name)
+    {
+        this.name = name;
+    }
+
+    public Curse curse()
+    {
+        return curse;
+    }
+
+    public void setCurse(Curse curse)
+    {
+        this.curse = curse;
+    }
+
+    // The draws per tier, also of tiers the player has left
+    public Map<Integer, AffixRoll> rolls()
+    {
+        return Collections.unmodifiableMap(rolls);
+    }
+
+    // Null before the first draw
+    public AffixRoll roll(int tier)
+    {
+        return rolls.get(tier);
+    }
+
+    public void setRoll(int tier, AffixRoll roll)
+    {
+        rolls.put(tier, roll);
+    }
+
+    // The start of the last day that is done with the interest of the worst tier
+    public long interestDay()
+    {
+        return interestDay;
+    }
+
+    public void setInterestDay(long dayEpochMs)
+    {
+        interestDay = dayEpochMs;
+    }
+
+    public Map<String, TitheRecord> tithes()
+    {
+        return Collections.unmodifiableMap(tithes);
+    }
+
+    // Null before the first tithe
+    public TitheRecord tithe(String god)
+    {
+        return tithes.get(god);
+    }
+
+    public void setTithe(String god, TitheRecord tithe)
+    {
+        tithes.put(god, tithe);
+    }
+
+    public List<AbsorbedDebt> absorbed()
+    {
+        return Collections.unmodifiableList(absorbed);
+    }
+
+    public void addAbsorbed(AbsorbedDebt debt)
+    {
+        absorbed.add(debt);
+    }
+
+    // The debt that the player took over and cannot pass on yet
+    public int lockedDebt(String god, long nowEpochMs)
+    {
+        return absorbed.stream().filter(debt -> debt.god().equals(god) && debt.lockedUntilEpochMs() > nowEpochMs).mapToInt(AbsorbedDebt::amount).sum();
     }
 
     public int permanentHealth()
@@ -213,7 +317,7 @@ public final class PlayerGodState
     // The max health change to apply right now, in half hearts
     public int healthDelta()
     {
-        int total = permanentHealth + activeDeals.stream().mapToInt(ActiveDeal::healthDelta).sum();
+        int total = permanentHealth + activeDeals.stream().mapToInt(ActiveDeal::healthDelta).sum() - curse.amount(Affix.MAX_HEALTH);
         return Math.max(MIN_HEALTH_DELTA, Math.min(MAX_HEALTH_DELTA, total));
     }
 }

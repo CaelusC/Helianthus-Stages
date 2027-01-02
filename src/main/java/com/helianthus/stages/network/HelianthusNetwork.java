@@ -5,6 +5,7 @@ import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.rule.GodHud;
 import com.helianthus.gods.rule.GodView;
+import com.helianthus.gods.rule.Ledger;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
 import com.helianthus.stages.registry.HelianthusRegistry;
@@ -28,12 +29,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Server -> client sync of unlocked stages, altar ceremonies and the god screens, and client -> server answers to god offers, tributes and altar bindings.
+ * Server -> client sync of unlocked stages, altar ceremonies and the god screens, and client -> server answers to god offers, tributes, debt transfers and altar bindings.
  */
 public final class HelianthusNetwork
 {
-    // 6 added debt limits and the tithe to the god screen, the tithe packet and the god HUD. Bump on every wire change; client and server must match
-    public static final String PROTOCOL_VERSION = "6";
+    // 7 added the debt tier, debt transfers and the ledger. Bump on every wire change; client and server must match
+    public static final String PROTOCOL_VERSION = "7";
 
     // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
     public static final int HEARTBEAT_TICKS = 40;
@@ -47,6 +48,8 @@ public final class HelianthusNetwork
     public static final int GOD_TRIBUTE_ID = 6;
     public static final int GOD_TITHE_ID = 7;
     public static final int GOD_HUD_ID = 8;
+    public static final int DEBT_TRANSFER_ID = 9;
+    public static final int LEDGER_ID = 10;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HelianthusStages.MODID, "main"),
@@ -74,6 +77,10 @@ public final class HelianthusNetwork
                 (packet, ctx) -> packet.handle(ctx, gods.service()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(GOD_HUD_ID, GodHudPacket.class, GodHudPacket::encode, GodHudPacket::decode,
                 GodHudPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(DEBT_TRANSFER_ID, DebtTransferPacket.class, DebtTransferPacket::encode, DebtTransferPacket::decode,
+                (packet, ctx) -> packet.handle(ctx, gods.transfers()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(LEDGER_ID, LedgerPacket.class, LedgerPacket::encode, LedgerPacket::decode,
+                LedgerPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
     }
@@ -130,6 +137,12 @@ public final class HelianthusNetwork
             public void showHud(ServerPlayer player, GodHud hud)
             {
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GodHudPacket(hud));
+            }
+
+            @Override
+            public void showLedger(ServerPlayer player, Ledger ledger)
+            {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LedgerPacket(ledger));
             }
         };
     }

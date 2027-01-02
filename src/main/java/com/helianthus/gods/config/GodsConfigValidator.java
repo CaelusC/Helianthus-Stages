@@ -21,6 +21,10 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
     private static final Set<String> DISPLAYS = Set.of(EventDef.CHAT, EventDef.TITLE);
     private static final Set<String> EFFECTS = Set.of(Effect.LEVELS, Effect.ITEM, Effect.MAX_HEALTH, Effect.DEBT, Effect.FOOD, Effect.EFFECT);
     private static final Set<String> REASONS = Set.of(RequestDef.DEBT, RequestDef.STALLED, RequestDef.IMPATIENCE);
+    private static final Set<String> UPSIDES = Set.of(Affix.XP, Affix.LUCK, Affix.SPEED, Affix.DEAL_PAYOUT, Affix.MINING_SPEED, Affix.DAMAGE,
+            Affix.RARE_DEALS, Affix.CRIT_AND_BOSS_LOOT);
+    private static final Set<String> DOWNSIDES = Set.of(Affix.HUNGER, Affix.PARTICLES, Affix.SLOW_REGEN, Affix.MAX_HEALTH, Affix.FALL_AND_FIRE,
+            Affix.LESS_SATURATION, Affix.DAMAGE_TAKEN, Affix.NO_REGEN);
     private static final int MIN_GLOBAL_COOLDOWN_DAYS = 7;
 
     List<HouseDef> houses(List<HouseDef> houses) throws InvalidConfigException
@@ -146,7 +150,48 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
                 "$.global_request_boss_bar_hours", "must be between 0 and the deadline");
         require(settings.globalStalledDays() > 0, "$.global_request_stalled_days", "must be greater than 0");
         require(settings.globalActiveDays() > 0, "$.global_request_active_days", "must be greater than 0");
+        TransferSettings transfer = settings.transfer();
+        require(transfer.discountPercent() >= 0 && transfer.discountPercent() <= 100, "$.debt_transfer.discount_percent", "must be between 0 and 100");
+        // 1 debt would vanish, as at least 1 is always forgiven
+        require(transfer.minAmount() >= 2, "$.debt_transfer.min_amount", "must be at least 2");
+        require(transfer.lockHours() >= 0, "$.debt_transfer.lock_hours", "must not be negative");
+        require(transfer.minHoursSinceJoin() >= 0, "$.debt_transfer.min_hours_since_join", "must not be negative");
+        require(transfer.expirySeconds() > 0, "$.debt_transfer.expiry_seconds", "must be greater than 0");
         return settings;
+    }
+
+    List<TierDef> tiers(List<TierDef> tiers) throws InvalidConfigException
+    {
+        int debt = 0;
+        for (int i = 0; i < tiers.size(); i++)
+        {
+            TierDef tier = tiers.get(i);
+            String path = "$[" + i + "]";
+            require(tier != null, path, "must be an object");
+            requireText(tier.name(), path + ".name");
+            require(tier.minDebt() > debt, path + ".minDebt", "must be greater than " + debt);
+            debt = tier.minDebt();
+            affixes(tier.upsides(), UPSIDES, path + ".upsides");
+            affixes(tier.downsides(), DOWNSIDES, path + ".downsides");
+            affixes(tier.fixed(), DOWNSIDES, path + ".fixed");
+            require(!tier.forsaken() || i == tiers.size() - 1, path + ".forsaken", "is only allowed for the last tier");
+            require(tier.interestPercent() >= 0 && tier.interestPercent() <= 100, path + ".interestPercent", "must be between 0 and 100");
+            require(tier.forsaken() || tier.interestPercent() == 0, path + ".interestPercent", "is only allowed with forsaken");
+        }
+        return List.copyOf(tiers);
+    }
+
+    private static void affixes(List<Affix> affixes, Set<String> types, String listPath) throws InvalidConfigException
+    {
+        for (int i = 0; i < affixes.size(); i++)
+        {
+            Affix affix = affixes.get(i);
+            String path = listPath + "[" + i + "]";
+            requireOneOf(affix.type(), types, path + ".type");
+            requireText(affix.text(), path + ".text");
+            boolean hasAmount = !affix.type().equals(Affix.PARTICLES) && !affix.type().equals(Affix.NO_REGEN);
+            require(!hasAmount || affix.amount() > 0 && affix.amount() <= 1000, path + ".amount", "must be between 1 and 1000");
+        }
     }
 
     private void debtLimit(DebtLimit limit) throws InvalidConfigException
@@ -165,6 +210,10 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
         require(tithe.item() != null && knownItem.test(tithe.item()), "$.tithe.item", "unknown item '" + tithe.item() + "'");
         require(tithe.amount() > 0 && tithe.amount() <= MAX_AMOUNT, "$.tithe.amount", "must be between 1 and " + MAX_AMOUNT);
         require(tithe.debt() > 0 && tithe.debt() <= MAX_AMOUNT, "$.tithe.debt", "must be between 1 and " + MAX_AMOUNT);
+        require(tithe.surchargePercent() >= 0 && tithe.surchargePercent() <= 1000, "$.tithe.surchargePercent", "must be between 0 and 1000");
+        require(tithe.maxSurchargePercent() >= 0 && tithe.maxSurchargePercent() <= 1000, "$.tithe.maxSurchargePercent", "must be between 0 and 1000");
+        require(tithe.decayDays() > 0, "$.tithe.decayDays", "must be greater than 0");
+        require(tithe.perDay() > 0, "$.tithe.perDay", "must be greater than 0");
     }
 
     private void effects(List<Effect> effects, String listPath) throws InvalidConfigException

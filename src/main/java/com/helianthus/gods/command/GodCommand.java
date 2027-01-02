@@ -1,5 +1,6 @@
 package com.helianthus.gods.command;
 
+import com.helianthus.gods.DebtTransfers;
 import com.helianthus.gods.GlobalRequests;
 import com.helianthus.gods.GodShrines;
 import com.helianthus.gods.GodsService;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-// /god: accept, decline, status and stats for players, bind, unbind, global, reload and debug for operators.
+// /god: accept, decline, absorb, status and stats for players, bind, unbind, global, reload and debug for operators.
 // speak is for everyone, or only for operators while the gods need an altar.
 public final class GodCommand
 {
@@ -34,7 +35,7 @@ public final class GodCommand
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, GodsService service, GodShrines shrines, GlobalRequests requests,
-                                Supplier<Path> directory)
+                                DebtTransfers transfers, Supplier<Path> directory)
     {
         dispatcher.register(Commands.literal("god")
                 .then(Commands.literal("speak").then(god(service)
@@ -52,6 +53,9 @@ public final class GodCommand
                         .executes(ctx -> result(service.accept(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "offer"))))))
                 .then(Commands.literal("decline").then(word("offer")
                         .executes(ctx -> result(service.decline(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "offer"))))))
+                .then(Commands.literal("absorb")
+                        .then(Commands.literal("accept").then(word("request").executes(ctx -> absorb(ctx, transfers, true))))
+                        .then(Commands.literal("decline").then(word("request").executes(ctx -> absorb(ctx, transfers, false)))))
                 .then(Commands.literal("status")
                         .executes(ctx -> send(ctx.getSource(), service.statusLines(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("stats")
@@ -68,6 +72,12 @@ public final class GodCommand
                         .then(Commands.literal("clear").executes(ctx -> clear(ctx.getSource(), requests))))
                 .then(Commands.literal("reload").requires(GodCommand::isOperator)
                         .executes(ctx -> reload(ctx.getSource(), service, directory.get()))));
+    }
+
+    private static int absorb(CommandContext<CommandSourceStack> ctx, DebtTransfers transfers, boolean accepted) throws CommandSyntaxException
+    {
+        return result(transfers.answer(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "request"), accepted,
+                ctx.getSource().getServer().getPlayerList()::getPlayer));
     }
 
     private static int reload(CommandSourceStack source, GodsService service, Path directory)

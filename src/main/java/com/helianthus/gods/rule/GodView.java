@@ -17,7 +17,7 @@ import java.util.Optional;
  * out on purpose, so a modified client cannot read them either. Times are durations, as the client clock may differ.
  */
 public record GodView(String godName, String color, Notice notice, String detail, Optional<Offer> offer, List<Pact> pacts, List<Debt> debts,
-                      Optional<Request> request, Optional<Tithe> tithe)
+                      Optional<Request> request, Optional<Tithe> tithe, Optional<GodHud.CurseLine> curse, Optional<Transfer> transfer, int transferMin)
 {
     // detail is only set for REFUSED
     public enum Notice
@@ -45,8 +45,13 @@ public record GodView(String godName, String color, Notice notice, String detail
     {
     }
 
-    // What the god of this screen takes against debt
-    public record Tithe(String cost, int debt)
+    // What the god of this screen takes against debt, with what that is above the usual price, and how long until it takes some again
+    public record Tithe(String cost, int debt, int surchargePercent, long millisLeft)
+    {
+    }
+
+    // Another player asks this one to take over debt. millisDue is 0 for a god without a limit
+    public record Transfer(String token, String fromName, String godName, String color, int amount, int added, long millisLeft, long millisDue)
     {
     }
 
@@ -59,6 +64,12 @@ public record GodView(String godName, String color, Notice notice, String detail
     public static GodView of(String godId, Notice notice, String detail, Optional<Offer> offer, GodsConfig config, PlayerGodState state,
                              Optional<GlobalRequest> request, long nowEpochMs)
     {
+        return of(godId, notice, detail, offer, config, state, request, Optional.empty(), nowEpochMs);
+    }
+
+    public static GodView of(String godId, Notice notice, String detail, Optional<Offer> offer, GodsConfig config, PlayerGodState state,
+                             Optional<GlobalRequest> request, Optional<Transfer> transfer, long nowEpochMs)
+    {
         List<Pact> pacts = state.activeDeals().stream()
                 .map(active -> new Pact(name(config, active.god()), color(config, active.god()),
                         config.god(active.god()).stream().flatMap(god -> god.deals().stream())
@@ -70,7 +81,10 @@ public record GodView(String godName, String color, Notice notice, String detail
                 name(config, active.god()), color(config, active.god()), active.def().name(), active.def().text(),
                 DealText.describe(new Effect(Effect.ITEM, active.def().amount(), active.def().item())), DealText.join(active.def().penalty()),
                 active.given(), active.def().amount(), Math.max(0, active.deadlineEpochMs() - nowEpochMs))),
-                config.god(godId).map(god -> god.def().tithe()).map(tithe -> new Tithe(DebtRules.cost(tithe), tithe.debt())));
+                config.god(godId).filter(god -> god.def().tithe() != null).map(god -> new Tithe(
+                        DebtRules.cost(god.def().tithe(), DebtRules.titheAmount(god, state, nowEpochMs)), god.def().tithe().debt(),
+                        DebtRules.surcharge(god, state, nowEpochMs), DebtRules.titheWait(god, state, config.settings(), nowEpochMs))),
+                GodHud.CurseLine.of(state.curse()), transfer, config.settings().transfer().minAmount());
     }
 
     private static Debt debt(God god, PlayerGodState state, long nowEpochMs)

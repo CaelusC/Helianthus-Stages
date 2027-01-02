@@ -12,6 +12,7 @@ import com.helianthus.gods.state.TimedEffect;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 public final class DealRules
 {
@@ -52,9 +53,24 @@ public final class DealRules
 
     public static Quote quote(God god, DealDef deal, String house)
     {
+        return quote(god, deal, house, 0);
+    }
+
+    // The bonus raises everything the player gets, except for debt that is paid back
+    public static Quote quote(God god, DealDef deal, String house, int bonusPercent)
+    {
         Weighting weighting = isHome(god, house) ? god.def().homeHouse() : god.def().offHouse();
-        return new Quote(god.id(), deal, scale(deal.gain(), weighting.gain()), scale(deal.cost(), weighting.cost()),
+        return new Quote(god.id(), deal, deal.gain().stream()
+                .map(gain -> gain.scale(weighting.gain() * (gain.type().equals(Effect.DEBT) ? 1 : 1 + bonusPercent / 100.0))).toList(), scale(deal.cost(), weighting.cost()),
                 scale(deal.hiddenCost(), weighting.cost()));
+    }
+
+    // Deals with less than the average weight of the god count as rare
+    public static ToIntFunction<DealDef> rareWeight(God god, int bonusPercent)
+    {
+        double average = god.deals().stream().mapToInt(DealDef::weight).average().orElse(0);
+        // In percent, so that small weights are not rounded
+        return deal -> deal.weight() * (deal.weight() < average ? 100 + bonusPercent : 100);
     }
 
     // Why the player cannot take the deal. Only looks at what the player was shown, so it never gives away a hidden cost.

@@ -1,10 +1,14 @@
 package com.helianthus.stages.registry;
 
+import com.helianthus.gods.CurseLootModifier;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.GodlyAltarBlock;
 import com.helianthus.stages.block.HelianthusAltarBlock;
+import com.helianthus.stages.block.LedgerPlaqueBlock;
 import com.helianthus.stages.block.entity.GodlyAltarBlockEntity;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
+import com.helianthus.stages.block.entity.LedgerPlaqueBlockEntity;
+import com.mojang.serialization.Codec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
@@ -13,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -22,6 +27,7 @@ public final class HelianthusRegistry
 {
     public static final String ALTAR_ID = "helianthus_altar";
     public static final String GODLY_ALTAR_ID = "godly_altar";
+    public static final String LEDGER_PLAQUE_ID = "ledger_plaque";
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, HelianthusStages.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, HelianthusStages.MODID);
@@ -29,6 +35,11 @@ public final class HelianthusRegistry
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, HelianthusStages.MODID);
 
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, HelianthusStages.MODID);
+
+    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, HelianthusStages.MODID);
+
+    public static final RegistryObject<Codec<CurseLootModifier>> CURSE_LOOT = LOOT_MODIFIERS.register("debt_curse", () -> CurseLootModifier.CODEC);
 
     public static final RegistryObject<SoundEvent> ALTAR_START = sound("altar.start");
     public static final RegistryObject<SoundEvent> ALTAR_TICK = sound("altar.tick");
@@ -60,6 +71,15 @@ public final class HelianthusRegistry
     public static final RegistryObject<BlockEntityType<GodlyAltarBlockEntity>> GODLY_ALTAR_BLOCK_ENTITY = BLOCK_ENTITIES.register(GODLY_ALTAR_ID,
             () -> BlockEntityType.Builder.of(GodlyAltarBlockEntity::new, GODLY_ALTAR_BLOCK.get()).build(null));
 
+    public static final RegistryObject<LedgerPlaqueBlock> LEDGER_PLAQUE_BLOCK = BLOCKS.register(LEDGER_PLAQUE_ID,
+            () -> new LedgerPlaqueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F)
+                    .noOcclusion().lightLevel(state -> state.getValue(LedgerPlaqueBlock.LIT) ? 7 : 0)));
+    public static final RegistryObject<Item> LEDGER_PLAQUE_ITEM = ITEMS.register(LEDGER_PLAQUE_ID,
+            () -> new BlockItem(LEDGER_PLAQUE_BLOCK.get(), new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue") // see above
+    public static final RegistryObject<BlockEntityType<LedgerPlaqueBlockEntity>> LEDGER_PLAQUE_BLOCK_ENTITY = BLOCK_ENTITIES.register(LEDGER_PLAQUE_ID,
+            () -> BlockEntityType.Builder.of(LedgerPlaqueBlockEntity::new, LEDGER_PLAQUE_BLOCK.get()).build(null));
+
     private HelianthusRegistry() {}
 
     private static RegistryObject<SoundEvent> sound(String name)
@@ -73,5 +93,6 @@ public final class HelianthusRegistry
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         SOUNDS.register(modEventBus);
+        LOOT_MODIFIERS.register(modEventBus);
     }
 }

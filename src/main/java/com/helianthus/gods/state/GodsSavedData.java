@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -37,6 +38,7 @@ public final class GodsSavedData extends SavedData
     private long nextRollEpochMs;
     private int knownStages = -1;
     private long stagesSinceEpochMs;
+    private boolean forsaken;
 
     // block is the id of the block that was bound
     public record Shrine(String god, String block)
@@ -52,6 +54,28 @@ public final class GodsSavedData extends SavedData
     public PlayerGodState player(UUID id)
     {
         return players.computeIfAbsent(id, key -> new PlayerGodState());
+    }
+
+    // Does not add the player, for lookups by others such as the machines of other mods
+    public Optional<PlayerGodState> find(UUID id)
+    {
+        return Optional.ofNullable(players.get(id));
+    }
+
+    public Map<UUID, PlayerGodState> players()
+    {
+        return Collections.unmodifiableMap(players);
+    }
+
+    // Whether the last ledger had a player in the worst debt tier. Not saved
+    public boolean hasForsaken()
+    {
+        return forsaken;
+    }
+
+    public void setForsaken(boolean forsaken)
+    {
+        this.forsaken = forsaken;
     }
 
     public void forget(UUID id)
@@ -251,6 +275,17 @@ public final class GodsSavedData extends SavedData
         clocks.getAllKeys().forEach(god -> state.setDebtClock(god, GSON.fromJson(clocks.getString(god), DebtClock.class)));
         state.setHouse(tag.getString("house"));
         state.setLastSeen(tag.getLong("lastSeen"));
+        if (tag.contains("firstSeen"))
+            state.setFirstSeen(tag.getLong("firstSeen"));
+        state.setName(tag.getString("name"));
+        if (tag.contains("curse"))
+            state.setCurse(GSON.fromJson(tag.getString("curse"), Curse.class));
+        CompoundTag rolls = tag.getCompound("rolls");
+        rolls.getAllKeys().forEach(tier -> state.setRoll(Integer.parseInt(tier), GSON.fromJson(rolls.getString(tier), AffixRoll.class)));
+        state.setInterestDay(tag.getLong("interestDay"));
+        CompoundTag tithes = tag.getCompound("tithes");
+        tithes.getAllKeys().forEach(god -> state.setTithe(god, GSON.fromJson(tithes.getString(god), TitheRecord.class)));
+        tag.getList("absorbed", Tag.TAG_STRING).forEach(debt -> state.addAbsorbed(GSON.fromJson(debt.getAsString(), AbsorbedDebt.class)));
         state.addPermanentHealth(tag.getInt("permanentHealth"));
         return state;
     }
@@ -284,6 +319,17 @@ public final class GodsSavedData extends SavedData
         tag.put("debtClocks", clocks);
         tag.putString("house", state.house());
         tag.putLong("lastSeen", state.lastSeenEpochMs());
+        tag.putLong("firstSeen", state.firstSeenEpochMs());
+        tag.putString("name", state.name());
+        tag.putString("curse", GSON.toJson(state.curse()));
+        CompoundTag rolls = new CompoundTag();
+        state.rolls().forEach((tier, roll) -> rolls.putString(tier.toString(), GSON.toJson(roll)));
+        tag.put("rolls", rolls);
+        tag.putLong("interestDay", state.interestDay());
+        CompoundTag tithes = new CompoundTag();
+        state.tithes().forEach((god, tithe) -> tithes.putString(god, GSON.toJson(tithe)));
+        tag.put("tithes", tithes);
+        tag.put("absorbed", strings(state.absorbed().stream().map(GSON::toJson).toList()));
         tag.putInt("permanentHealth", state.permanentHealth());
         return tag;
     }

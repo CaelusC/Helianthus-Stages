@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * Loads houses.json, settings.json and gods/&lt;id&gt;/ (god.json, lines/*.json, deals/*.json, events/*.json, requests/*.json). The files refer to each
+ * Loads houses.json, settings.json, debt_tiers.json and gods/&lt;id&gt;/ (god.json, lines/*.json, deals/*.json, events/*.json, requests/*.json). The files refer to each
  * other, so a load is all or nothing: any error keeps the complete previous config.
  */
 public final class GodsConfigLoader
@@ -25,6 +25,7 @@ public final class GodsConfigLoader
 
     private static final String HOUSES_FILE = "houses.json";
     private static final String SETTINGS_FILE = "settings.json";
+    private static final String TIERS_FILE = "debt_tiers.json";
     private static final String GODS_FOLDER = "gods";
     private static final String BUNDLED = "/defaults/" + DIRECTORY + "/";
 
@@ -66,7 +67,7 @@ public final class GodsConfigLoader
         for (String file : JsonConfigFile.readBundled(GodsConfigLoader.class, BUNDLED + "index.json", new TypeToken<List<String>>() {}))
         {
             Path target = root.resolve(file);
-            if (Files.exists(target) || !(firstRun || file.equals(HOUSES_FILE) || file.equals(SETTINGS_FILE)))
+            if (Files.exists(target) || !(firstRun || file.equals(HOUSES_FILE) || file.equals(SETTINGS_FILE) || file.equals(TIERS_FILE)))
                 continue;
             Files.createDirectories(target.getParent());
             try (InputStream in = GodsConfigLoader.class.getResourceAsStream(BUNDLED + file))
@@ -82,6 +83,7 @@ public final class GodsConfigLoader
     {
         List<HouseDef> houses = read(root, HOUSES_FILE, new TypeToken<>() {}, validator::houses, errors);
         GodsSettings settings = read(root, SETTINGS_FILE, TypeToken.get(GodsSettings.class), validator::settings, errors);
+        List<TierDef> tiers = read(root, TIERS_FILE, new TypeToken<>() {}, validator::tiers, errors);
         List<God> gods = new ArrayList<>();
         for (Path folder : list(root.resolve(GODS_FOLDER), Files::isDirectory))
         {
@@ -103,7 +105,7 @@ public final class GodsConfigLoader
             requireUnique(requests, RequestDef::id, base + "requests", errors);
             gods.add(new God(def, lines, deals, events, requests));
         }
-        return new GodsConfig(houses, List.copyOf(gods), settings);
+        return new GodsConfig(houses, List.copyOf(gods), settings, tiers);
     }
 
     private static <T> List<T> readAll(Path root, String folder, TypeToken<T> type, JsonConfigFile.Validator<T> validator,

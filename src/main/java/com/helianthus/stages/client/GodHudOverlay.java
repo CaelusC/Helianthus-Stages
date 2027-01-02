@@ -12,7 +12,7 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 /**
- * One small line in the top left corner: the debt, a warning when a limit is close, and the time left for the global request.
+ * Two small lines in the top left corner: the debt, a warning when a limit is close and the time left for the global request, then the debt tier.
  */
 public final class GodHudOverlay implements IGuiOverlay
 {
@@ -44,6 +44,13 @@ public final class GodHudOverlay implements IGuiOverlay
         graphics.pose().pushPose();
         graphics.pose().scale(SCALE, SCALE, 1);
         graphics.drawString(minecraft.font, line, (int) (MARGIN / SCALE), (int) (MARGIN / SCALE), 0xFFFFFF);
+        hud.curse().ifPresent(curse -> {
+            MutableComponent tier = Component.literal(curse.name()).withStyle(LedgerPlaqueScreen.tierColor(curse.tier()));
+            if (!curse.upside().isEmpty())
+                tier.append("  ").append(Component.literal(curse.upside()).withStyle(ChatFormatting.GREEN));
+            tier.append("  ").append(Component.literal(curse.downside()).withStyle(ChatFormatting.RED));
+            graphics.drawString(minecraft.font, tier, (int) (MARGIN / SCALE), (int) (MARGIN / SCALE) + minecraft.font.lineHeight + 1, 0xFFFFFF);
+        });
         graphics.pose().popPose();
     }
 

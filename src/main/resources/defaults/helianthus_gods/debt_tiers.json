@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Marked",
+    "minDebt": 1,
+    "upsides": [
+      {"type": "xp", "amount": 10, "text": "+10% XP"},
+      {"type": "luck", "amount": 10, "text": "+10% ore and mob drops"},
+      {"type": "speed", "amount": 8, "text": "+8% move speed"}
+    ],
+    "downsides": [
+      {"type": "hunger", "amount": 50, "text": "Hungrier"},
+      {"type": "particles", "text": "A faint dark aura"},
+      {"type": "slow_regen", "amount": 10, "text": "-10% natural healing"}
+    ]
+  },
+  {
+    "name": "Indebted",
+    "minDebt": 15,
+    "upsides": [
+      {"type": "xp", "amount": 20, "text": "+20% XP"},
+      {"type": "deal_payout", "amount": 15, "text": "+15% from deals"},
+      {"type": "mining_speed", "amount": 10, "text": "+10% mining speed"}
+    ],
+    "downsides": [
+      {"type": "max_health", "amount": 2, "text": "-1 heart"},
+      {"type": "fall_and_fire", "amount": 15, "text": "+15% fall and fire damage"},
+      {"type": "less_saturation", "amount": 50, "text": "-50% saturation from food"}
+    ]
+  },
+  {
+    "name": "Cursed",
+    "minDebt": 30,
+    "upsides": [
+      {"type": "damage", "amount": 15, "text": "+15% damage"},
+      {"type": "rare_deals", "amount": 100, "text": "Rare deals twice as often"},
+      {"type": "crit_and_boss_loot", "amount": 20, "text": "+20% crits and boss loot"}
+    ],
+    "downsides": [
+      {"type": "max_health", "amount": 4, "text": "-2 hearts"},
+      {"type": "damage_taken", "amount": 25, "text": "+25% damage taken"},
+      {"type": "no_regen", "text": "No natural healing above half hunger"}
+    ]
+  },
+  {
+    "name": "Forsaken",
+    "minDebt": 45,
+    "fixed": [
+      {"type": "max_health", "amount": 6, "text": "-3 hearts, no deals, 10% interest a day"}
+    ],
+    "forsaken": true,
+    "interestPercent": 10
+  }
+]

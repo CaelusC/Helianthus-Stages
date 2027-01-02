@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "helianthus_stages:helianthus_altar",
-    "helianthus_stages:godly_altar"
+    "helianthus_stages:godly_altar",
+    "helianthus_stages:ledger_plaque"
   ]
 }
