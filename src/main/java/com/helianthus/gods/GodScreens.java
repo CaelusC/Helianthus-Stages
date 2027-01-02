@@ -1,5 +1,6 @@
 package com.helianthus.gods;
 
+import com.helianthus.gods.rule.GodHud;
 import com.helianthus.gods.rule.GodView;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -8,4 +9,9 @@ import net.minecraft.server.level.ServerPlayer;
 public interface GodScreens
 {
     void show(ServerPlayer player, GodView view, boolean open);
+
+    // The line in the corner of the screen, with durations instead of times. Sent when it changes
+    default void showHud(ServerPlayer player, GodHud hud)
+    {
+    }
 }

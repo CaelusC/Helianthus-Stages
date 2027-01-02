@@ -5,6 +5,7 @@ import com.helianthus.core.bridge.TeamMatcher;
 import com.helianthus.core.text.Placeholders;
 import com.helianthus.core.time.Clock;
 import com.helianthus.gods.config.DealDef;
+import com.helianthus.gods.config.DebtLimit;
 import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodsConfig;
@@ -14,30 +15,39 @@ import com.helianthus.gods.config.LineDef;
 import com.helianthus.gods.rule.DailyRotation;
 import com.helianthus.gods.rule.DealRules;
 import com.helianthus.gods.rule.DealText;
+import com.helianthus.gods.rule.DebtRules;
+import com.helianthus.gods.rule.GodHud;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.gods.rule.OfferBook;
 import com.helianthus.gods.rule.Quote;
 import com.helianthus.gods.rule.WeightedPicker;
 import com.helianthus.gods.state.ActiveDeal;
 import com.helianthus.gods.state.DailyPool;
+import com.helianthus.gods.state.DebtClock;
 import com.helianthus.gods.state.GodsSavedData;
 import com.helianthus.gods.state.PlayerGodState;
+import com.helianthus.gods.state.TimedEffect;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -47,6 +57,8 @@ import java.util.random.RandomGenerator;
 public final class GodsService
 {
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final long SEEN_INTERVAL_MS = 3_600_000L;
 
     private record Candidate(God god, EventDef event)
     {
@@ -61,6 +73,7 @@ public final class GodsService
     private final OfferBook offers;
     // The god each player last opened the screen for, which is the one to show when something changes
     private final Map<UUID, String> viewedGods = new HashMap<>();
+    private final Map<UUID, GodHud> shownHuds = new HashMap<>();
 
     // stages tells whether the player's server has a stage
     public GodsService(GodsConfigLoader loader, TeamBridge<ServerPlayer> teams, BiPredicate<ServerPlayer, String> stages, Clock clock,
@@ -102,6 +115,13 @@ public final class GodsService
             openScreen(player, godId, GodView.Notice.OFFERED);
             return true;
         }
+        if (DebtRules.isLockedOut(god.get(), state(player)))
+        {
+            if (!quiet)
+                fail(player, god.get().def().name() + " makes no deals until your debt is back within its limit");
+            openScreen(player, godId, GodView.Notice.LOCKED);
+            return false;
+        }
         boolean offered = !state(player).onCooldown(offerKey(god.get()), clock.nowEpochMs()) && offer(player, god.get(), quiet);
         if (!offered && !quiet)
             say(player, god.get(), LineDef.NO_OFFER, null);
@@ -135,6 +155,7 @@ public final class GodsService
         endVisit(player, offer);
         data(player).setDirty();
         syncHealth(player);
+        syncEffects(player);
         if (!offer.quiet())
             say(player, offer.god(), LineDef.ACCEPT, offer.quote());
         screens.show(player, view(player, offer.god().id(), GodView.Notice.ACCEPTED, ""), false);
@@ -202,6 +223,81 @@ public final class GodsService
         });
     }
 
+    // Once a second for everyone online
+    public void tick(ServerPlayer player)
+    {
+        PlayerGodState state = state(player);
+        long now = clock.nowEpochMs();
+        String house = houseKey(player);
+        // An hour is exact enough to count active players, and keeps the file from being written all the time
+        if (!house.equals(state.house()) || now - state.lastSeenEpochMs() >= SEEN_INTERVAL_MS)
+        {
+            state.setHouse(house);
+            state.setLastSeen(now);
+            data(player).setDirty();
+        }
+        expireDeals(player);
+        // The dead pay when they are back
+        if (player.isAlive())
+        {
+            config().gods().forEach(god -> checkDebt(player, god));
+            syncEffects(player);
+        }
+        GodHud hud = GodHud.of(config(), state, Optional.ofNullable(data(player).request()), now);
+        if (!hud.equals(shownHuds.getOrDefault(player.getUUID(), GodHud.EMPTY)))
+        {
+            shownHuds.put(player.getUUID(), hud);
+            screens.showHud(player, hud.withDurations(now));
+        }
+    }
+
+    private void checkDebt(ServerPlayer player, God god)
+    {
+        PlayerGodState state = state(player);
+        DebtClock before = state.debtClock(god.id());
+        Optional<DebtRules.Strike> strike = DebtRules.update(god, state, new PlayerPurse(player), clock.nowEpochMs());
+        if (!Objects.equals(before, state.debtClock(god.id())))
+            data(player).setDirty();
+        if (strike.isEmpty())
+            return;
+        boolean locked = DebtRules.isLockedOut(god, state);
+        OfferBook.Offer open = openOffer(player);
+        if (locked && open != null && open.god().id().equals(god.id()))
+            offers.close(player.getUUID());
+        List<String> parts = new ArrayList<>();
+        if (strike.get().interest() > 0)
+            parts.add(strike.get().interest() + " more debt");
+        if (!strike.get().penalty().isEmpty())
+            parts.add(DealText.join(strike.get().penalty()));
+        if (locked)
+            parts.add("no more deals");
+        sendLine(player, god, "You owe me too much, or for too long. The price: " + (parts.isEmpty() ? "my patience" : String.join(", ", parts))
+                + ". Pay me back at my altar.");
+        LOGGER.info("[helianthus/gods] event=debt_penalty player={} uuid={} god={} debt={} step={} locked={}",
+                player.getGameProfile().getName(), player.getUUID(), god.id(), state.debt(god.id()), state.debtClock(god.id()).step(), locked);
+        syncHealth(player);
+        refreshScreen(player, GodView.Notice.NONE);
+    }
+
+    // Pays the god whose altar the player opened last. Has no limit and gives nothing but less debt
+    public boolean tithe(ServerPlayer player)
+    {
+        Optional<God> god = Optional.ofNullable(viewedGods.get(player.getUUID())).flatMap(config()::god);
+        if (god.isEmpty())
+            return fail(player, "Bring your tithe to a Godly Altar");
+        PlayerGodState state = state(player);
+        Optional<String> refusal = DebtRules.payTithe(god.get(), state, new PlayerPurse(player));
+        if (refusal.isPresent())
+            return fail(player, refusal.get());
+        // Ends a lockout at once instead of at the next tick
+        checkDebt(player, god.get());
+        data(player).setDirty();
+        LOGGER.info("[helianthus/gods] event=tithe player={} uuid={} god={} debt={}",
+                player.getGameProfile().getName(), player.getUUID(), god.get().id(), state.debt(god.get().id()));
+        refreshScreen(player, GodView.Notice.NONE);
+        return true;
+    }
+
     public void expireDeals(ServerPlayer player)
     {
         List<ActiveDeal> expired = state(player).expire(clock.nowEpochMs());
@@ -220,6 +316,19 @@ public final class GodsService
         MaxHealthModifier.apply(player, state(player).healthDelta());
     }
 
+    // The saved data decides which debuffs a player has. Death and milk only take the potion effect, so it is put back
+    public void syncEffects(ServerPlayer player)
+    {
+        long now = clock.nowEpochMs();
+        PlayerPurse purse = new PlayerPurse(player);
+        // Strongest first, so a weaker one that lasts longer waits for its turn
+        Set<String> done = new HashSet<>();
+        state(player).timedEffects().stream().filter(effect -> effect.expiresAtEpochMs() > now)
+                .sorted(Comparator.comparingInt(TimedEffect::level).reversed())
+                .filter(effect -> done.add(effect.effect()))
+                .forEach(effect -> purse.keepEffect(effect.effect(), effect.level(), (int) secondsLeft(effect.expiresAtEpochMs())));
+    }
+
     // After a change that did not come from the player, such as a reload
     public void refreshScreen(ServerPlayer player)
     {
@@ -230,10 +339,12 @@ public final class GodsService
     {
         offers.clear();
         viewedGods.clear();
+        shownHuds.clear();
     }
 
-    void forgetScreen(ServerPlayer player)
+    void forgetPlayer(ServerPlayer player)
     {
+        shownHuds.remove(player.getUUID());
         viewedGods.remove(player.getUUID());
     }
 
@@ -248,9 +359,40 @@ public final class GodsService
         List<String> lines = new ArrayList<>();
         lines.add("House: " + house(player).map(HouseDef::name).orElse("none"));
         for (God god : config().gods())
-            lines.add(god.def().name() + " (" + god.id() + "): " + state.debt(god.id()) + " debt");
+            lines.add(god.def().name() + " (" + god.id() + "): " + debtLine(god, state));
         for (ActiveDeal deal : state.activeDeals())
             lines.add("Active: " + deal.god() + "/" + deal.deal() + ", " + secondsLeft(deal.expiresAtEpochMs()) + "s left");
+        for (TimedEffect effect : state.timedEffects())
+            lines.add("Curse: " + effect.effect() + " " + effect.level() + ", " + secondsLeft(effect.expiresAtEpochMs()) + "s left");
+        return lines;
+    }
+
+    private String debtLine(God god, PlayerGodState state)
+    {
+        DebtLimit limit = god.def().debtLimit();
+        DebtClock debtClock = state.debtClock(god.id());
+        if (limit == null || debtClock == null)
+            return state.debt(god.id()) + " debt";
+        long hours = (secondsLeft(debtClock.sinceEpochMs() + limit.repaymentMs()) + 3599) / 3600;
+        return state.debt(god.id()) + " of " + limit.cap() + " debt, " + (hours > 0 ? "due in " + hours + "h" : "overdue")
+                + (DebtRules.isLockedOut(god, state) ? ", no deals" : "");
+    }
+
+    // What each house owes and gave, by the house every player was last seen in
+    public List<String> statsLines(MinecraftServer server)
+    {
+        GodsSavedData data = GodsSavedData.get(server);
+        Map<String, Long> debts = new HashMap<>();
+        for (UUID id : data.knownPlayers())
+        {
+            PlayerGodState state = data.player(id);
+            debts.merge(state.house(), state.debts().values().stream().mapToLong(Integer::longValue).sum(), Long::sum);
+        }
+        List<String> lines = new ArrayList<>();
+        lines.add("House: debt / items given to global requests");
+        for (HouseDef house : config().houses())
+            lines.add(house.name() + ": " + debts.getOrDefault(house.id(), 0L) + " / " + data.tributes().getOrDefault(house.id(), 0L));
+        lines.add("No house: " + debts.getOrDefault("", 0L) + " / " + data.tributes().getOrDefault("", 0L));
         return lines;
     }
 
@@ -275,6 +417,8 @@ public final class GodsService
     {
         PlayerGodState state = state(player);
         String house = houseId(player);
+        if (DebtRules.isLockedOut(god, state))
+            return false;
         DailyPool pool = pool(player, god);
         List<DealDef> available = DealRules.available(god, house, state, hasStage(player));
         Optional<DealDef> deal = Optional.empty();
@@ -416,6 +560,12 @@ public final class GodsService
     private String houseId(ServerPlayer player)
     {
         return house(player).map(HouseDef::id).orElse(null);
+    }
+
+    // Empty without a house
+    String houseKey(ServerPlayer player)
+    {
+        return house(player).map(HouseDef::id).orElse("");
     }
 
     private long secondsLeft(long untilEpochMs)

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-// /god: accept, decline and status for players, bind, unbind, global, reload and debug for operators.
+// /god: accept, decline, status and stats for players, bind, unbind, global, reload and debug for operators.
 // speak is for everyone, or only for operators while the gods need an altar.
 public final class GodCommand
 {
@@ -54,6 +54,8 @@ public final class GodCommand
                         .executes(ctx -> result(service.decline(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "offer"))))))
                 .then(Commands.literal("status")
                         .executes(ctx -> send(ctx.getSource(), service.statusLines(ctx.getSource().getPlayerOrException()))))
+                .then(Commands.literal("stats")
+                        .executes(ctx -> send(ctx.getSource(), service.statsLines(ctx.getSource().getServer()))))
                 .then(Commands.literal("debug").requires(GodCommand::isOperator)
                         .executes(ctx -> send(ctx.getSource(), service.debugLines(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("player", EntityArgument.player())

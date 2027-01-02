@@ -5,9 +5,9 @@ import com.helianthus.gods.config.DealDef;
 import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.Weighting;
-import com.helianthus.gods.config.RequestDef;
 import com.helianthus.gods.state.ActiveDeal;
 import com.helianthus.gods.state.PlayerGodState;
+import com.helianthus.gods.state.TimedEffect;
 
 import java.util.List;
 import java.util.Optional;
@@ -83,8 +83,8 @@ public final class DealRules
     // Charges and pays out the whole quote, hidden costs included. Call refusal first.
     public static void apply(Quote quote, PlayerGodState state, Purse purse, long nowEpochMs)
     {
-        charge(quote.god(), quote.cost(), state, purse);
-        charge(quote.god(), quote.hiddenCost(), state, purse);
+        charge(quote.god(), quote.cost(), state, purse, nowEpochMs);
+        charge(quote.god(), quote.hiddenCost(), state, purse, nowEpochMs);
         for (Effect gain : quote.gain())
         {
             switch (gain.type())
@@ -106,13 +106,13 @@ public final class DealRules
         state.claim(quote.god(), deal.id());
     }
 
-    // What a missed request costs one player
-    public static void punish(String god, RequestDef request, PlayerGodState state, Purse purse, long nowEpochMs)
+    // What a missed request or an overdue debt costs one player. The max health part is permanent with 0 seconds
+    public static void punish(String god, String name, List<Effect> penalty, int seconds, PlayerGodState state, Purse purse, long nowEpochMs)
     {
-        charge(god, request.penalty(), state, purse);
-        int health = sum(request.penalty(), Effect.MAX_HEALTH);
+        charge(god, penalty, state, purse, nowEpochMs);
+        int health = sum(penalty, Effect.MAX_HEALTH);
         if (health > 0)
-            changeHealth(god, request.name(), -health, request.penaltySeconds(), state, nowEpochMs);
+            changeHealth(god, name, -health, seconds, state, nowEpochMs);
     }
 
     // Permanent without a duration
@@ -124,7 +124,8 @@ public final class DealRules
             state.addPermanentHealth(health);
     }
 
-    private static void charge(String god, List<Effect> costs, PlayerGodState state, Purse purse)
+    // Status effects go into the saved state, so neither death nor a restart ends them. Those that a player gains stay normal potion effects
+    private static void charge(String god, List<Effect> costs, PlayerGodState state, Purse purse, long nowEpochMs)
     {
         for (Effect cost : costs)
         {
@@ -134,13 +135,13 @@ public final class DealRules
                 case Effect.ITEM -> purse.take(cost.item(), cost.amount());
                 case Effect.DEBT -> state.addDebt(god, cost.amount());
                 case Effect.FOOD -> purse.addFood(-cost.amount());
-                case Effect.EFFECT -> purse.addEffect(cost.effect(), cost.amount(), cost.seconds());
+                case Effect.EFFECT -> state.addTimedEffect(new TimedEffect(cost.effect(), cost.amount(), nowEpochMs + cost.seconds() * 1000L));
                 default -> { } // max health is summed up in apply
             }
         }
     }
 
-    private static List<Effect> scale(List<Effect> effects, double factor)
+    static List<Effect> scale(List<Effect> effects, double factor)
     {
         return effects.stream().map(effect -> effect.scale(factor)).toList();
     }

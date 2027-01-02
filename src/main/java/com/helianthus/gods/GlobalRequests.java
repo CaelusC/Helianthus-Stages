@@ -130,6 +130,7 @@ public final class GlobalRequests
         purse.take(request.def().item(), amount);
         GlobalRequest updated = request.give(amount);
         data.setRequest(updated);
+        data.addTribute(service.houseKey(player), amount);
         log("global_tribute", updated, "player=" + player.getGameProfile().getName() + " amount=" + amount);
         if (updated.missing() == 0)
         {
@@ -154,7 +155,7 @@ public final class GlobalRequests
             return;
         for (PendingPenalty penalty : state.takePenalties())
         {
-            DealRules.punish(penalty.god(), penalty.def(), state, new PlayerPurse(player), clock.nowEpochMs());
+            DealRules.punish(penalty.god(), penalty.def().name(), penalty.def().penalty(), penalty.def().penaltySeconds(), state, new PlayerPurse(player), clock.nowEpochMs());
             player.sendSystemMessage(name(penalty.god()).append(Component.literal("makes you pay for the missed tribute: "
                     + DealText.join(penalty.def().penalty())).withStyle(ChatFormatting.RED)));
             LOGGER.info("[helianthus/gods] event=global_penalty player={} uuid={} god={} request={}",
@@ -162,6 +163,7 @@ public final class GlobalRequests
         }
         data.setDirty();
         service.syncHealth(player);
+        service.syncEffects(player);
         service.refreshScreen(player);
     }
 
@@ -223,14 +225,16 @@ public final class GlobalRequests
         GodsSavedData data = GodsSavedData.get(server);
         long now = clock.nowEpochMs();
         Candidate chosen = WeightedPicker.pick(candidates, candidate -> candidate.def().weight(), random).orElseThrow();
-        GlobalRequest request = new GlobalRequest(chosen.god().id(), chosen.def(), 0, now,
+        // Online players count even if they were not written down yet
+        int players = Math.max(server.getPlayerList().getPlayerCount(), data.playersSince(now - settings.globalActiveDays() * DAY));
+        GlobalRequest request = new GlobalRequest(chosen.god().id(), chosen.def().forPlayers(players), 0, now,
                 now + settings.globalBossBarHours() * HOUR, now + settings.globalDeadlineHours() * HOUR);
         data.setRequest(request);
         data.setLastRequest(now);
         broadcast(server, request, request.def().text());
         broadcast(server, request, "demands " + tribute(request) + " from all of you within " + time(request.deadlineEpochMs() - now)
                 + ". Hand it in at any Godly Altar. Otherwise everyone pays: " + DealText.join(request.def().penalty()));
-        log("global_start", request, "by=" + by + " reason=" + request.def().reason());
+        log("global_start", request, "by=" + by + " reason=" + request.def().reason() + " players=" + players);
         updateBar(server);
     }
 

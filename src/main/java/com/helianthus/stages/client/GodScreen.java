@@ -4,6 +4,7 @@ import com.helianthus.core.time.Clock;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.network.GodAnswerPacket;
+import com.helianthus.stages.network.GodTithePacket;
 import com.helianthus.stages.network.GodTributePacket;
 import com.helianthus.stages.network.HelianthusNetwork;
 import net.minecraft.ChatFormatting;
@@ -94,9 +95,23 @@ public final class GodScreen extends Screen
                         .bounds(left + PADDING + inner / 2 + 2, y, inner / 2 - 2, BUTTON_HEIGHT).build());
                 updateButtons();
             });
+        if (tab == Tab.DEBTS)
+            state.view().tithe().ifPresent(tithe -> addRenderableWidget(Button.builder(text("debts.tithe", tithe.cost(), tithe.debt()),
+                    pressed -> HelianthusNetwork.CHANNEL.sendToServer(new GodTithePacket()))
+                    .bounds(left + PADDING, top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT, inner, BUTTON_HEIGHT).build()));
         if (tab == Tab.REQUEST && state.view().request().isPresent())
             addRenderableWidget(Button.builder(text("request.give"), pressed -> HelianthusNetwork.CHANNEL.sendToServer(new GodTributePacket()))
                     .bounds(left + PADDING, top + PANEL_HEIGHT - PADDING - BUTTON_HEIGHT, inner, BUTTON_HEIGHT).build());
+    }
+
+    private Component debt(GodView.Debt debt)
+    {
+        if (debt.amount() == 0)
+            return text("debts.clear");
+        if (debt.cap() == 0)
+            return text("debts.owed", debt.amount());
+        long seconds = state.secondsLeft(debt.millisLeft());
+        return seconds > 0 ? text("debts.limit", debt.amount(), debt.cap(), time(seconds)) : text("debts.overdue", debt.amount(), debt.cap());
     }
 
     private void select(Tab target)
@@ -174,7 +189,7 @@ public final class GodScreen extends Screen
             paragraph(graphics, text("notice." + key(view.notice()), view.detail()), y, switch (view.notice())
             {
                 case ACCEPTED -> GOOD_COLOR;
-                case REFUSED, OFFER_CLOSED -> BAD_COLOR;
+                case LOCKED, REFUSED, OFFER_CLOSED -> BAD_COLOR;
                 default -> MUTED_COLOR;
             });
     }
@@ -219,8 +234,7 @@ public final class GodScreen extends Screen
             case OFFER, REQUEST -> List.of();
             case PACTS -> state.view().pacts().stream().map(pact -> new Row(pact.godName() + ": " + pact.dealName(), pact.color(),
                     text("pacts.left", time(state.secondsLeft(pact.millisLeft()))))).toList();
-            case DEBTS -> state.view().debts().stream().map(debt -> new Row(debt.godName(), debt.color(),
-                    debt.amount() == 0 ? text("debts.clear") : text("debts.owed", debt.amount()))).toList();
+            case DEBTS -> state.view().debts().stream().map(debt -> new Row(debt.godName(), debt.color(), debt(debt))).toList();
         };
     }
 
@@ -238,7 +252,8 @@ public final class GodScreen extends Screen
 
     private int visibleRows()
     {
-        return (top + PANEL_HEIGHT - PADDING - contentTop()) / ROW_HEIGHT;
+        int button = tab == Tab.DEBTS && state.view().tithe().isPresent() ? BUTTON_HEIGHT + PADDING : 0;
+        return (top + PANEL_HEIGHT - PADDING - button - contentTop()) / ROW_HEIGHT;
     }
 
     private static int color(String name)

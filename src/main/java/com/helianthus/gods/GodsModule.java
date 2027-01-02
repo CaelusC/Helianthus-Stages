@@ -117,7 +117,7 @@ public final class GodsModule
         if (!(event.getEntity() instanceof ServerPlayer player))
             return;
         service.syncHealth(player);
-        service.expireDeals(player);
+        service.tick(player);
         requests.deliver(player);
         service.trigger(player, EventDef.LOGIN);
     }
@@ -126,7 +126,7 @@ public final class GodsModule
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event)
     {
         if (event.getEntity() instanceof ServerPlayer player)
-            service.forgetScreen(player);
+            service.forgetPlayer(player);
     }
 
     // First, so the claim protection of other mods does not close an altar. Sneaking with an item still places blocks against it
@@ -165,8 +165,10 @@ public final class GodsModule
     @SubscribeEvent
     public void onRespawn(PlayerEvent.PlayerRespawnEvent event)
     {
-        if (!event.isEndConquered() && event.getEntity() instanceof ServerPlayer player)
-            service.trigger(player, EventDef.RESPAWN);
+        if (event.isEndConquered() || !(event.getEntity() instanceof ServerPlayer player))
+            return;
+        service.syncEffects(player);
+        service.trigger(player, EventDef.RESPAWN);
     }
 
     @SubscribeEvent
@@ -174,7 +176,7 @@ public final class GodsModule
     {
         if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % EXPIRY_CHECK_TICKS != 0)
             return;
-        event.getServer().getPlayerList().getPlayers().forEach(service::expireDeals);
+        event.getServer().getPlayerList().getPlayers().forEach(service::tick);
         requests.tick(event.getServer());
     }
 }

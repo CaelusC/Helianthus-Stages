@@ -14,9 +14,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 // Stored with the Overworld, keyed by player UUID, so it is independent of the player entity and its dimension
@@ -29,6 +31,7 @@ public final class GodsSavedData extends SavedData
     private final Map<GlobalPos, Shrine> shrines = new HashMap<>();
 
     private final Map<String, DailyPool> pools = new HashMap<>();
+    private final Map<String, Long> tributes = new TreeMap<>();
     private GlobalRequest request;
     private long lastRequestEpochMs;
     private long nextRollEpochMs;
@@ -84,6 +87,24 @@ public final class GodsSavedData extends SavedData
     {
         this.request = request;
         setDirty();
+    }
+
+    // All items each house ever gave to global requests. The key is the house id, empty for players without one
+    public Map<String, Long> tributes()
+    {
+        return Collections.unmodifiableMap(tributes);
+    }
+
+    public void addTribute(String house, int amount)
+    {
+        tributes.merge(house, (long) amount, Long::sum);
+        setDirty();
+    }
+
+    // Players who were online at or after this time
+    public int playersSince(long epochMs)
+    {
+        return (int) players.values().stream().filter(state -> state.lastSeenEpochMs() > 0 && state.lastSeenEpochMs() >= epochMs).count();
     }
 
     // When the last request started, 0 for never
@@ -164,6 +185,8 @@ public final class GodsSavedData extends SavedData
         }
         if (tag.contains("request"))
             data.request = GSON.fromJson(tag.getString("request"), GlobalRequest.class);
+        CompoundTag tributes = tag.getCompound("tributes");
+        tributes.getAllKeys().forEach(house -> data.tributes.put(house, tributes.getLong(house)));
         data.lastRequestEpochMs = tag.getLong("lastRequest");
         data.nextRollEpochMs = tag.getLong("nextRoll");
         data.knownStages = tag.contains("knownStages") ? tag.getInt("knownStages") : -1;
@@ -198,6 +221,9 @@ public final class GodsSavedData extends SavedData
         tag.put("pools", savedPools);
         if (request != null)
             tag.putString("request", GSON.toJson(request));
+        CompoundTag savedTributes = new CompoundTag();
+        tributes.forEach(savedTributes::putLong);
+        tag.put("tributes", savedTributes);
         tag.putLong("lastRequest", lastRequestEpochMs);
         tag.putLong("nextRoll", nextRollEpochMs);
         tag.putInt("knownStages", knownStages);
@@ -220,6 +246,11 @@ public final class GodsSavedData extends SavedData
         }
         tag.getList("claimed", Tag.TAG_STRING).forEach(key -> state.restoreClaim(key.getAsString()));
         tag.getList("penalties", Tag.TAG_STRING).forEach(penalty -> state.addPenalty(GSON.fromJson(penalty.getAsString(), PendingPenalty.class)));
+        tag.getList("effects", Tag.TAG_STRING).forEach(effect -> state.addTimedEffect(GSON.fromJson(effect.getAsString(), TimedEffect.class)));
+        CompoundTag clocks = tag.getCompound("debtClocks");
+        clocks.getAllKeys().forEach(god -> state.setDebtClock(god, GSON.fromJson(clocks.getString(god), DebtClock.class)));
+        state.setHouse(tag.getString("house"));
+        state.setLastSeen(tag.getLong("lastSeen"));
         state.addPermanentHealth(tag.getInt("permanentHealth"));
         return state;
     }
@@ -247,6 +278,12 @@ public final class GodsSavedData extends SavedData
             active.add(entry);
         }
         tag.put("activeDeals", active);
+        tag.put("effects", strings(state.timedEffects().stream().map(GSON::toJson).toList()));
+        CompoundTag clocks = new CompoundTag();
+        state.debtClocks().forEach((god, clock) -> clocks.putString(god, GSON.toJson(clock)));
+        tag.put("debtClocks", clocks);
+        tag.putString("house", state.house());
+        tag.putLong("lastSeen", state.lastSeenEpochMs());
         tag.putInt("permanentHealth", state.permanentHealth());
         return tag;
     }

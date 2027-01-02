@@ -3,6 +3,7 @@ package com.helianthus.gods;
 import com.helianthus.gods.rule.Purse;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
@@ -75,6 +76,19 @@ record PlayerPurse(ServerPlayer player) implements Purse
         MobEffectInstance instance = new MobEffectInstance(ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(effect)), seconds * 20, level - 1);
         instance.setCurativeItems(new ArrayList<>());
         player.addEffect(instance);
+    }
+
+    // Puts back an effect that the player has to bear but lost, such as by dying
+    void keepEffect(String effect, int level, int seconds)
+    {
+        MobEffect type = ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(effect));
+        if (type == null)
+            return;
+        MobEffectInstance current = player.getEffect(type);
+        // The effect counts ticks and the saved time is real time, so they may be a little apart
+        if (current == null || current.getAmplifier() < level - 1
+                || current.getAmplifier() == level - 1 && !current.isInfiniteDuration() && current.getDuration() < (seconds - 5) * 20)
+            addEffect(effect, level, seconds);
     }
 
     private static Item item(String id)

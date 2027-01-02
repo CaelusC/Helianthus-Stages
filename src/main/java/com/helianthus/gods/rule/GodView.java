@@ -1,9 +1,11 @@
 package com.helianthus.gods.rule;
 
 import com.helianthus.gods.config.DealDef;
+import com.helianthus.gods.config.DebtLimit;
 import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.God;
 import com.helianthus.gods.config.GodsConfig;
+import com.helianthus.gods.state.DebtClock;
 import com.helianthus.gods.state.GlobalRequest;
 import com.helianthus.gods.state.PlayerGodState;
 
@@ -15,12 +17,12 @@ import java.util.Optional;
  * out on purpose, so a modified client cannot read them either. Times are durations, as the client clock may differ.
  */
 public record GodView(String godName, String color, Notice notice, String detail, Optional<Offer> offer, List<Pact> pacts, List<Debt> debts,
-                      Optional<Request> request)
+                      Optional<Request> request, Optional<Tithe> tithe)
 {
     // detail is only set for REFUSED
     public enum Notice
     {
-        NONE, OFFERED, NO_OFFER, ACCEPTED, DECLINED, REFUSED, OFFER_CLOSED
+        NONE, OFFERED, NO_OFFER, LOCKED, ACCEPTED, DECLINED, REFUSED, OFFER_CLOSED
     }
 
     public record Offer(String token, String dealName, String pitch, String gainLine, String costLine,
@@ -38,7 +40,13 @@ public record GodView(String godName, String color, Notice notice, String detail
     {
     }
 
-    public record Debt(String godName, String color, int amount)
+    // cap is 0 for a god without a limit
+    public record Debt(String godName, String color, int amount, int cap, long millisLeft)
+    {
+    }
+
+    // What the god of this screen takes against debt
+    public record Tithe(String cost, int debt)
     {
     }
 
@@ -57,11 +65,20 @@ public record GodView(String godName, String color, Notice notice, String detail
                                 .filter(deal -> deal.id().equals(active.deal())).map(DealDef::name).findFirst().orElse(active.deal()),
                         Math.max(0, active.expiresAtEpochMs() - nowEpochMs)))
                 .toList();
-        List<Debt> debts = config.gods().stream().map(god -> new Debt(god.def().name(), god.def().color(), state.debt(god.id()))).toList();
+        List<Debt> debts = config.gods().stream().map(god -> debt(god, state, nowEpochMs)).toList();
         return new GodView(name(config, godId), color(config, godId), notice, detail, offer, pacts, debts, request.map(active -> new Request(
                 name(config, active.god()), color(config, active.god()), active.def().name(), active.def().text(),
                 DealText.describe(new Effect(Effect.ITEM, active.def().amount(), active.def().item())), DealText.join(active.def().penalty()),
-                active.given(), active.def().amount(), Math.max(0, active.deadlineEpochMs() - nowEpochMs))));
+                active.given(), active.def().amount(), Math.max(0, active.deadlineEpochMs() - nowEpochMs))),
+                config.god(godId).map(god -> god.def().tithe()).map(tithe -> new Tithe(DebtRules.cost(tithe), tithe.debt())));
+    }
+
+    private static Debt debt(God god, PlayerGodState state, long nowEpochMs)
+    {
+        DebtLimit limit = god.def().debtLimit();
+        DebtClock clock = state.debtClock(god.id());
+        long due = limit == null ? 0 : (clock == null ? nowEpochMs : clock.sinceEpochMs()) + limit.repaymentMs();
+        return new Debt(god.def().name(), god.def().color(), state.debt(god.id()), limit == null ? 0 : limit.cap(), Math.max(0, due - nowEpochMs));
     }
 
     private static String name(GodsConfig config, String godId)

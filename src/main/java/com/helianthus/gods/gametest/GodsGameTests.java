@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -390,6 +391,44 @@ public final class GodsGameTests
         helper.succeed();
     }
 
+    // The god lends 4 levels of debt above its cap of 3 and curses the player who takes it
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void debuffsSurviveDeathAndATitheEndsTheLockout(GameTestHelper helper) throws IOException
+    {
+        AtomicLong now = new AtomicLong(1_000L);
+        List<GodView> views = new ArrayList<>();
+        GodsService service = service(now, (viewer, view, open) -> views.add(view));
+        FakePlayer player = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(player.server);
+        PlayerGodState state = data.player(player.getUUID());
+
+        helper.assertTrue(!service.tithe(player), "a tithe without an altar was taken");
+        helper.assertTrue(service.speak(player, "lender", true) && service.accept(player, service.openToken(player).orElseThrow()), "the loan was not given");
+        helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "the curse did not start");
+        now.addAndGet(60_000L);
+        FakePlayer respawned = player(helper, player.getUUID());
+        respawned.restoreFrom(player, false);
+        helper.assertTrue(!respawned.hasEffect(MobEffects.WEAKNESS), "vanilla kept the effect, so this tests nothing");
+        service.syncEffects(respawned);
+        helper.assertTrue(respawned.getEffect(MobEffects.WEAKNESS).getDuration() == 540 * 20, "the rest of the curse was lost by dying");
+
+        service.tick(respawned);
+        helper.assertTrue(state.debt("lender") == 5 && respawned.getMaxHealth() == 18F, "the debt above the cap was not punished");
+        helper.assertTrue(!service.speak(respawned, "lender", true) && last(views).notice() == GodView.Notice.LOCKED, "a deal despite the lockout");
+        helper.assertTrue(!service.tithe(respawned), "a tithe without bread was taken");
+        respawned.getInventory().add(new ItemStack(Items.BREAD, 10));
+        helper.assertTrue(service.tithe(respawned) && state.debt("lender") == 3 && respawned.getInventory().countItem(Items.BREAD) == 6, "the tithe was not charged");
+        service.speak(respawned, "lender", true);
+        helper.assertTrue(last(views).notice() == GodView.Notice.NO_OFFER, "the lockout did not end");
+
+        now.addAndGet(540_000L);
+        service.tick(respawned);
+        helper.assertTrue(state.timedEffects().isEmpty(), "the curse did not end");
+        helper.assertTrue(service.statsLines(player.server).size() == 3, "wrong stats");
+        data.forget(player.getUUID());
+        helper.succeed();
+    }
+
     // The saved data is shared with the other tests and with the module of the game
     private static void resetRequests(GodsSavedData data)
     {
@@ -454,6 +493,12 @@ public final class GodsGameTests
             for (String deal : List.of("first", "second"))
                 write(dir, "gods/daily/deals/" + deal + ".json", "{\"id\":\"" + deal + "\",\"name\":\"" + deal + "\",\"pitch\":\"?\",\"weight\":1,"
                         + "\"gain\":[{\"type\":\"levels\",\"amount\":1}],\"cost\":[{\"type\":\"effect\",\"effect\":\"minecraft:weakness\",\"amount\":1,\"seconds\":5}]}");
+            write(dir, "gods/lender/god.json", "{\"id\":\"lender\",\"name\":\"Lender\",\"color\":\"gold\",\"house\":\"h\","
+                    + "\"homeHouse\":{\"gain\":1,\"cost\":1},\"offHouse\":{\"gain\":1,\"cost\":1},\"acceptLabel\":\"Yes\",\"declineLabel\":\"No\","
+                    + "\"debtLimit\":{\"cap\":3,\"lockoutStep\":1,\"penalty\":[{\"type\":\"max_health\",\"amount\":2}]},"
+                    + "\"tithe\":{\"item\":\"minecraft:bread\",\"amount\":4,\"debt\":2}}");
+            write(dir, "gods/lender/deals/loan.json", "{\"id\":\"loan\",\"name\":\"Loan\",\"pitch\":\"?\",\"weight\":1,\"gain\":[{\"type\":\"levels\",\"amount\":1}],"
+                    + "\"cost\":[{\"type\":\"debt\",\"amount\":4},{\"type\":\"effect\",\"effect\":\"minecraft:weakness\",\"amount\":1,\"seconds\":600}]}");
             GodsService service = new GodsService(new GodsConfigLoader(GodsModule::isKnownItem, GodsModule::isKnownEffect), new NoTeams(), (player, stage) -> false, now::get, new Random(1), screens);
             List<String> errors = service.reload(dir);
             if (!errors.isEmpty())

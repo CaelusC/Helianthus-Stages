@@ -21,7 +21,11 @@ public final class PlayerGodState
     private final List<ActiveDeal> activeDeals = new ArrayList<>();
     private final Set<String> claimed = new TreeSet<>();
     private final List<PendingPenalty> penalties = new ArrayList<>();
+    private final List<TimedEffect> timedEffects = new ArrayList<>();
+    private final Map<String, DebtClock> debtClocks = new TreeMap<>();
     private int permanentHealth;
+    private String house = "";
+    private long lastSeenEpochMs;
 
     public int debt(String god)
     {
@@ -133,7 +137,67 @@ public final class PlayerGodState
     {
         List<ActiveDeal> expired = activeDeals.stream().filter(deal -> deal.expiresAtEpochMs() <= nowEpochMs).toList();
         activeDeals.removeAll(expired);
+        timedEffects.removeIf(effect -> effect.expiresAtEpochMs() <= nowEpochMs);
         return expired;
+    }
+
+    public List<TimedEffect> timedEffects()
+    {
+        return Collections.unmodifiableList(timedEffects);
+    }
+
+    // Like in vanilla, the same effect twice does not add up: the longer one counts
+    public void addTimedEffect(TimedEffect added)
+    {
+        if (timedEffects.stream().anyMatch(effect -> sameEffect(effect, added) && effect.expiresAtEpochMs() >= added.expiresAtEpochMs()))
+            return;
+        timedEffects.removeIf(effect -> sameEffect(effect, added));
+        timedEffects.add(added);
+    }
+
+    private static boolean sameEffect(TimedEffect one, TimedEffect other)
+    {
+        return one.effect().equals(other.effect()) && one.level() == other.level();
+    }
+
+    public Map<String, DebtClock> debtClocks()
+    {
+        return Collections.unmodifiableMap(debtClocks);
+    }
+
+    // Null without a debt, or before the first check
+    public DebtClock debtClock(String god)
+    {
+        return debtClocks.get(god);
+    }
+
+    public void setDebtClock(String god, DebtClock clock)
+    {
+        if (clock == null)
+            debtClocks.remove(god);
+        else
+            debtClocks.put(god, clock);
+    }
+
+    // The house the player was last seen in, empty for none. Also known while they are offline
+    public String house()
+    {
+        return house;
+    }
+
+    public void setHouse(String house)
+    {
+        this.house = house;
+    }
+
+    public long lastSeenEpochMs()
+    {
+        return lastSeenEpochMs;
+    }
+
+    public void setLastSeen(long epochMs)
+    {
+        lastSeenEpochMs = epochMs;
     }
 
     public int permanentHealth()

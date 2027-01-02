@@ -1,7 +1,9 @@
 package com.helianthus.stages.network;
 
+import com.helianthus.gods.GodScreens;
 import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.config.God;
+import com.helianthus.gods.rule.GodHud;
 import com.helianthus.gods.rule.GodView;
 import com.helianthus.stages.HelianthusStages;
 import com.helianthus.stages.block.entity.HelianthusAltarBlockEntity;
@@ -30,8 +32,8 @@ import java.util.Optional;
  */
 public final class HelianthusNetwork
 {
-    // 5 added the global request to the god screen and the tribute packet. Bump on every wire change; client and server must match
-    public static final String PROTOCOL_VERSION = "5";
+    // 6 added debt limits and the tithe to the god screen, the tithe packet and the god HUD. Bump on every wire change; client and server must match
+    public static final String PROTOCOL_VERSION = "6";
 
     // How often a shown altar state is repeated; well inside CeremonyCache.STALE_AFTER_MS even on a slow server
     public static final int HEARTBEAT_TICKS = 40;
@@ -43,6 +45,8 @@ public final class HelianthusNetwork
     public static final int GOD_BIND_SCREEN_ID = 4;
     public static final int GOD_BIND_ID = 5;
     public static final int GOD_TRIBUTE_ID = 6;
+    public static final int GOD_TITHE_ID = 7;
+    public static final int GOD_HUD_ID = 8;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HelianthusStages.MODID, "main"),
@@ -66,6 +70,10 @@ public final class HelianthusNetwork
                 (packet, ctx) -> packet.handle(ctx, gods.shrines()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(GOD_TRIBUTE_ID, GodTributePacket.class, GodTributePacket::encode, GodTributePacket::decode,
                 (packet, ctx) -> packet.handle(ctx, gods.requests()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(GOD_TITHE_ID, GodTithePacket.class, GodTithePacket::encode, GodTithePacket::decode,
+                (packet, ctx) -> packet.handle(ctx, gods.service()), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(GOD_HUD_ID, GodHudPacket.class, GodHudPacket::encode, GodHudPacket::decode,
+                GodHudPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(HelianthusNetwork::onChunkWatch);
     }
@@ -92,7 +100,7 @@ public final class HelianthusNetwork
     }
 
     // The sound is for this player only and also plays when the deal is made in chat
-    public static void showGod(ServerPlayer player, GodView view, boolean open)
+    private static void showGod(ServerPlayer player, GodView view, boolean open)
     {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GodScreenPacket(view, open));
         SoundEvent sound = switch (view.notice())
@@ -101,10 +109,29 @@ public final class HelianthusNetwork
             case OFFERED, NO_OFFER -> HelianthusRegistry.GOD_OPEN.get();
             case ACCEPTED -> HelianthusRegistry.GOD_ACCEPT.get();
             case DECLINED -> HelianthusRegistry.GOD_DECLINE.get();
-            case REFUSED, OFFER_CLOSED -> HelianthusRegistry.GOD_DENIED.get();
+            case LOCKED, REFUSED, OFFER_CLOSED -> HelianthusRegistry.GOD_DENIED.get();
         };
         if (sound != null)
             player.playNotifySound(sound, SoundSource.PLAYERS, 0.5F, 1.0F);
+    }
+
+    // Implements the god screens for the gods module
+    public static GodScreens godScreens()
+    {
+        return new GodScreens()
+        {
+            @Override
+            public void show(ServerPlayer player, GodView view, boolean open)
+            {
+                showGod(player, view, open);
+            }
+
+            @Override
+            public void showHud(ServerPlayer player, GodHud hud)
+            {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GodHudPacket(hud));
+            }
+        };
     }
 
     public static void chooseGod(ServerPlayer player, BlockPos pos, List<God> gods)

@@ -31,6 +31,12 @@ class GodsSavedDataTest
         RequestDef def = new RequestDef("r", "R", "Pay", RequestDef.DEBT, 1, "minecraft:bread", 8, List.of(new Effect(Effect.FOOD, 2, null)), 60);
         PendingPenalty penalty = new PendingPenalty("g", def);
         state.addPenalty(penalty);
+        state.addTimedEffect(new TimedEffect("minecraft:hunger", 2, 9000L));
+        state.setDebtClock("g", new DebtClock(5, 2, 77));
+        state.setHouse("h");
+        state.setLastSeen(500);
+        data.addTribute("h", 3);
+        data.addTribute("h", 4);
         DailyPool pool = new DailyPool(1, 2, List.of("b", "a"));
         data.setPool("g", pool);
         GlobalRequest request = new GlobalRequest("g", def, 3, 10, 20, 30);
@@ -49,6 +55,12 @@ class GodsSavedDataTest
         assertEquals(2, copy.healthDelta());
         assertTrue(copy.hasClaimed("g", "deal") && !copy.hasClaimed("g", "other"));
         assertEquals(List.of(penalty), copy.penalties());
+        assertEquals(List.of(new TimedEffect("minecraft:hunger", 2, 9000L)), copy.timedEffects());
+        assertEquals(new DebtClock(5, 2, 77), copy.debtClock("g"));
+        assertEquals("h", copy.house());
+        assertEquals(1, loaded.playersSince(500));
+        assertEquals(0, loaded.playersSince(501));
+        assertEquals(Map.of("h", 7L), loaded.tributes());
         assertEquals(pool, loaded.pool("g"));
         assertEquals(request, loaded.request());
         assertEquals(10, loaded.lastRequestEpochMs());

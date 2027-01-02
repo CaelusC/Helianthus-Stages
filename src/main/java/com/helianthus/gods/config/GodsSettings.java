@@ -11,9 +11,10 @@ public record GodsSettings(@SerializedName("require_altar_for_gods") Boolean req
                            @SerializedName("global_request_cooldown_days") Integer globalCooldownDays,
                            @SerializedName("global_request_deadline_hours") Integer globalDeadlineHours,
                            @SerializedName("global_request_boss_bar_hours") Integer globalBossBarHours,
-                           @SerializedName("global_request_stalled_days") Integer globalStalledDays)
+                           @SerializedName("global_request_stalled_days") Integer globalStalledDays,
+                           @SerializedName("global_request_active_days") Integer globalActiveDays)
 {
-    public static final GodsSettings DEFAULT = new GodsSettings(null, null, null, null, null, null, null, null, null);
+    public static final GodsSettings DEFAULT = new GodsSettings(null, null, null, null, null, null, null, null, null, null);
 
     public GodsSettings
     {
@@ -26,5 +27,6 @@ public record GodsSettings(@SerializedName("require_altar_for_gods") Boolean req
         globalDeadlineHours = globalDeadlineHours == null ? 12 : globalDeadlineHours;
         globalBossBarHours = globalBossBarHours == null ? 4 : globalBossBarHours;
         globalStalledDays = globalStalledDays == null ? 7 : globalStalledDays;
+        globalActiveDays = globalActiveDays == null ? 7 : globalActiveDays;
     }
 }

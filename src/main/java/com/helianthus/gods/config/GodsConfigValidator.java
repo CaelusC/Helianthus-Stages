@@ -55,6 +55,12 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
         weighting(god.offHouse(), "$.offHouse");
         requireText(god.acceptLabel(), "$.acceptLabel");
         requireText(god.declineLabel(), "$.declineLabel");
+        // Otherwise a player who ran out of deals could never pay
+        require(god.debtLimit() == null || god.tithe() != null, "$.tithe", "is required with a debtLimit");
+        if (god.debtLimit() != null)
+            debtLimit(god.debtLimit());
+        if (god.tithe() != null)
+            tithe(god.tithe());
         return god;
     }
 
@@ -110,7 +116,19 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
         requireOneOf(request.reason(), REASONS, "$.reason");
         require(request.weight() > 0, "$.weight", "must be greater than 0");
         require(request.item() != null && knownItem.test(request.item()), "$.item", "unknown item '" + request.item() + "'");
-        require(request.amount() > 0 && request.amount() <= MAX_AMOUNT, "$.amount", "must be between 1 and " + MAX_AMOUNT);
+        if (request.amountPerPlayer() == null)
+        {
+            require(request.amount() > 0 && request.amount() <= MAX_AMOUNT, "$.amount", "must be between 1 and " + MAX_AMOUNT);
+            require(request.minAmount() == null && request.maxAmount() == null, "$.amountPerPlayer", "is required with minAmount and maxAmount");
+        }
+        else
+        {
+            require(request.amount() == 0, "$.amount", "is not allowed together with amountPerPlayer");
+            require(request.amountPerPlayer() > 0 && request.amountPerPlayer() <= MAX_AMOUNT, "$.amountPerPlayer", "must be between 1 and " + MAX_AMOUNT);
+            require(request.minAmount() != null && request.minAmount() > 0, "$.minAmount", "must be at least 1");
+            require(request.maxAmount() != null && request.maxAmount() >= request.minAmount() && request.maxAmount() <= MAX_AMOUNT,
+                    "$.maxAmount", "must be between minAmount and " + MAX_AMOUNT);
+        }
         require(!request.penalty().isEmpty(), "$.penalty", "at least one effect is required");
         effects(request.penalty(), "$.penalty");
         require(request.penaltySeconds() >= 0, "$.penaltySeconds", "must not be negative");
@@ -127,7 +145,26 @@ record GodsConfigValidator(Predicate<String> knownItem, Predicate<String> knownE
         require(settings.globalBossBarHours() >= 0 && settings.globalBossBarHours() <= settings.globalDeadlineHours(),
                 "$.global_request_boss_bar_hours", "must be between 0 and the deadline");
         require(settings.globalStalledDays() > 0, "$.global_request_stalled_days", "must be greater than 0");
+        require(settings.globalActiveDays() > 0, "$.global_request_active_days", "must be greater than 0");
         return settings;
+    }
+
+    private void debtLimit(DebtLimit limit) throws InvalidConfigException
+    {
+        require(limit.cap() > 0 && limit.cap() <= MAX_AMOUNT, "$.debtLimit.cap", "must be between 1 and " + MAX_AMOUNT);
+        require(limit.repaymentHours() > 0, "$.debtLimit.repaymentHours", "must be greater than 0");
+        require(limit.interestPercent() >= 0 && limit.interestPercent() <= 100, "$.debtLimit.interestPercent", "must be between 0 and 100");
+        require(limit.repeatHours() > 0 && limit.repeatHours() <= MAX_AMOUNT, "$.debtLimit.repeatHours", "must be between 1 and " + MAX_AMOUNT);
+        require(limit.maxStep() > 0 && limit.maxStep() <= 10, "$.debtLimit.maxStep", "must be between 1 and 10");
+        require(limit.lockoutStep() >= 0 && limit.lockoutStep() <= limit.maxStep(), "$.debtLimit.lockoutStep", "must be between 0 and maxStep");
+        effects(limit.penalty(), "$.debtLimit.penalty");
+    }
+
+    private void tithe(Tithe tithe) throws InvalidConfigException
+    {
+        require(tithe.item() != null && knownItem.test(tithe.item()), "$.tithe.item", "unknown item '" + tithe.item() + "'");
+        require(tithe.amount() > 0 && tithe.amount() <= MAX_AMOUNT, "$.tithe.amount", "must be between 1 and " + MAX_AMOUNT);
+        require(tithe.debt() > 0 && tithe.debt() <= MAX_AMOUNT, "$.tithe.debt", "must be between 1 and " + MAX_AMOUNT);
     }
 
     private void effects(List<Effect> effects, String listPath) throws InvalidConfigException

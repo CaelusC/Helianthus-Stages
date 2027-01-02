@@ -98,7 +98,7 @@ class GodViewTest
         assertEquals(packet, GodScreenPacket.decode(buf));
         assertEquals(List.of(new GodView.Pact("Tester", "gold", "Trick", 60_000), new GodView.Pact("removed_god", "white", "old", 60_000)),
                 packet.view().pacts());
-        assertEquals(List.of(new GodView.Debt("Tester", "gold", 4)), packet.view().debts());
+        assertEquals(List.of(new GodView.Debt("Tester", "gold", 4, 0, 0)), packet.view().debts());
         assertEquals(Optional.of(new GodView.Request("Tester", "gold", "Tax", "Pay", "9x bread", "5 debt", 4, 9, 4_000)), packet.view().request());
 
         GodAnswerPacket answer = new GodAnswerPacket(Long.toHexString(-1L), true);

@@ -11,6 +11,7 @@ import com.helianthus.gods.config.RequestDef;
 import com.helianthus.gods.config.Weighting;
 import com.helianthus.gods.state.DailyPool;
 import com.helianthus.gods.state.PlayerGodState;
+import com.helianthus.gods.state.TimedEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -204,7 +205,8 @@ class DealRulesTest
         Quote quote = DealRules.quote(god, deal, null);
         assertEquals("Cost: mining fatigue 2 for 10 min, 6 food", DealText.costLine(quote));
         DealRules.apply(quote, state, purse, clock.nowEpochMs());
-        assertEquals(List.of("minecraft:mining_fatigue 2 600"), purse.effects);
+        assertEquals(List.of(new TimedEffect("minecraft:mining_fatigue", 2, clock.nowEpochMs() + 600_000)), state.timedEffects());
+        assertTrue(purse.effects.isEmpty(), "a potion effect would be lost by dying");
         assertEquals(14, purse.food);
     }
 
@@ -212,7 +214,7 @@ class DealRulesTest
     void penaltyIsUndoneAfterItsTime()
     {
         RequestDef request = new RequestDef("r", "R", "r", RequestDef.STALLED, 1, STONE, 1, List.of(health(2), debt(5)), 60);
-        DealRules.punish("g", request, state, purse, clock.nowEpochMs());
+        DealRules.punish("g", request.name(), request.penalty(), request.penaltySeconds(), state, purse, clock.nowEpochMs());
         assertEquals(-2, state.healthDelta());
         assertEquals(5, state.debt("g"));
         clock.advance(60_000);
@@ -227,7 +229,7 @@ class DealRulesTest
         DailyPool pool = DailyRotation.roll(god.deals(), GodsSettings.DEFAULT, day + 5, new Random(1));
         assertEquals(3, Set.copyOf(pool.deals()).size());
         assertTrue(pool.covers(day) && pool.covers(2 * day - 1) && !pool.covers(2 * day) && !pool.covers(day - 1));
-        GodsSettings shifted = new GodsSettings(null, 1, null, 60, null, null, null, null, null);
+        GodsSettings shifted = new GodsSettings(null, 1, null, 60, null, null, null, null, null, null);
         DailyPool early = DailyRotation.roll(god.deals(), shifted, day + 5, new Random(1));
         assertEquals(1, early.deals().size());
         assertEquals(day + 3_600_000, early.untilEpochMs());

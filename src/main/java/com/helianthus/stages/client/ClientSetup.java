@@ -18,5 +18,6 @@ public final class ClientSetup
     public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event)
     {
         event.registerAboveAll(CeremonyOverlay.ID, new CeremonyOverlay());
+        event.registerAboveAll(GodHudOverlay.ID, new GodHudOverlay());
     }
 }
