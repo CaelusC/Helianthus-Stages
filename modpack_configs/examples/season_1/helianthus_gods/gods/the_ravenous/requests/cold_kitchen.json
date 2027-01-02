@@ -5,7 +5,9 @@
   "reason": "stalled",
   "weight": 20,
   "item": "minecraft:golden_carrot",
-  "amount": 64,
+  "amountPerPlayer": 8,
+  "minAmount": 16,
+  "maxAmount": 128,
   "penalty": [
     {
       "type": "max_health",

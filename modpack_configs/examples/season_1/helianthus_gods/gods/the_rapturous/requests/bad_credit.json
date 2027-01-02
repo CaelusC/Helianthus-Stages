@@ -5,7 +5,9 @@
   "reason": "debt",
   "weight": 20,
   "item": "minecraft:book",
-  "amount": 64,
+  "amountPerPlayer": 8,
+  "minAmount": 16,
+  "maxAmount": 128,
   "penalty": [
     {
       "type": "debt",

@@ -5,7 +5,9 @@
   "reason": "stalled",
   "weight": 20,
   "item": "minecraft:iron_ingot",
-  "amount": 256,
+  "amountPerPlayer": 32,
+  "minAmount": 64,
+  "maxAmount": 512,
   "penalty": [
     {
       "type": "effect",

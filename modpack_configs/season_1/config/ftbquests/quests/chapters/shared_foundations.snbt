@@ -30,7 +30,7 @@
 		{
 			dependencies: ["4E17010100000000"]
 			description: [
-				"Light a campfire and sit down. Its warmth slowly heals everyone who rests near the flames, and food cooks on it without any fuel."
+				"Light a campfire and sit down. Its warmth slowly heals everyone who rests near the flames, and food cooks on it without any fuel. Put the potatoes you get here on it before dark."
 				""
 				"It is also where strangers turn into allies. Leave one burning at every camp you make, and you will always have somewhere to limp back to."
 			]
@@ -38,6 +38,7 @@
 			id: "4E17010200000000"
 			rewards: [
 				{ id: "4E17010200002001", type: "item", item: "minecraft:torch", count: 8 }
+				{ id: "4E17010200002002", type: "item", item: "minecraft:potato", count: 8 }
 			]
 			tasks: [
 				{ id: "4E17010200001001", type: "item", item: "minecraft:campfire", count: 1L }
@@ -317,6 +318,83 @@
 			title: "Homework for Heroes"
 			x: 12.0d
 			y: 0.0d
+		}
+		{
+			description: [
+				"Before the axe, before the walls, there is breakfast. Your hearts come from what you eat here, and on an empty stomach you have very few of them. Look for berry bushes, apples, kelp on the shore and anything slow with feathers."
+				""
+				"Here is something to start with. Put a different food in each of the three slots and keep the rest for the night. It will not last, so start looking for more today."
+			]
+			icon: "minecraft:sweet_berries"
+			id: "4E17011A00000000"
+			rewards: [
+				{ id: "4E17011A00002001", type: "item", item: "minecraft:bread", count: 6 }
+				{ id: "4E17011A00002002", type: "item", item: "minecraft:apple", count: 6 }
+				{ id: "4E17011A00002003", type: "item", item: "minecraft:cooked_cod", count: 6 }
+			]
+			tasks: [
+				{ id: "4E17011A00001001", type: "checkmark", title: "I know where my next meal grows" }
+			]
+			title: "Breakfast Grows on Bushes"
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4E17011300000000"]
+			description: [
+				"Someone counts every coin in this world, and does it somewhere quiet. Turn away from the sun. Go where the ground has already been paid for, and where the air smells of metal and old promises."
+				""
+				"When you start to feel that you owe somebody something, you are close. Check your pockets on the way out."
+			]
+			icon: "minecraft:gold_ingot"
+			id: "4E17011700000000"
+			rewards: [
+				{ id: "4E17011700002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17011700001001", type: "checkmark", title: "I have found the temple that counts" }
+			]
+			title: "The House That Always Collects"
+			x: 10.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4E17011300000000"]
+			description: [
+				"There is a table that was never cleared. Nobody invited you, but a place is set. Let your stomach lead you, past the fields and toward the smell of smoke and something sweet that has been cooking for too long."
+				""
+				"If the grass grows thick and nothing grazes on it, slow down. The host is home, and the host is hungry."
+			]
+			icon: "minecraft:cooked_beef"
+			id: "4E17011800000000"
+			rewards: [
+				{ id: "4E17011800002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17011800001001", type: "checkmark", title: "I have found the temple that hungers" }
+			]
+			title: "A Seat at the Long Table"
+			x: 10.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4E17011300000000"]
+			description: [
+				"One of them cannot bear to be overlooked, and has chosen a place to match. Look for the finest view you know, then ask yourself who is looking back at you."
+				""
+				"Follow flowers that are too neat to be wild. Where your own reflection seems to walk a step ahead of you, straighten your collar and go in."
+			]
+			icon: "minecraft:painting"
+			id: "4E17011900000000"
+			rewards: [
+				{ id: "4E17011900002001", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "4E17011900001001", type: "checkmark", title: "I have found the temple that watches itself" }
+			]
+			title: "Somebody Wants an Audience"
+			x: 8.0d
+			y: -4.0d
 		}
 	]
 	subtitle: ["Tools, fire, food, trade and the altar"]

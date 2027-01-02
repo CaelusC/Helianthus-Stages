@@ -12,5 +12,30 @@
     "cost": 1.5
   },
   "acceptLabel": "[Accept {deal}]",
-  "declineLabel": "[Decline]"
+  "declineLabel": "[Decline]",
+  "debtLimit": {
+    "cap": 45,
+    "repaymentHours": 168,
+    "interestPercent": 10,
+    "repeatHours": 24,
+    "maxStep": 3,
+    "lockoutStep": 2,
+    "penalty": [
+      {
+        "type": "max_health",
+        "amount": 2
+      },
+      {
+        "type": "effect",
+        "effect": "minecraft:glowing",
+        "amount": 1,
+        "seconds": 3600
+      }
+    ]
+  },
+  "tithe": {
+    "item": "minecraft:painting",
+    "amount": 12,
+    "debt": 5
+  }
 }

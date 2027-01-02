@@ -5,7 +5,9 @@
   "reason": "stalled",
   "weight": 20,
   "item": "minecraft:painting",
-  "amount": 48,
+  "amountPerPlayer": 6,
+  "minAmount": 12,
+  "maxAmount": 96,
   "penalty": [
     {
       "type": "max_health",

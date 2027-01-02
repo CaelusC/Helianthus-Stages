@@ -5,7 +5,9 @@
   "reason": "impatience",
   "weight": 10,
   "item": "minecraft:iron_ingot",
-  "amount": 192,
+  "amountPerPlayer": 24,
+  "minAmount": 48,
+  "maxAmount": 384,
   "penalty": [
     {
       "type": "debt",

@@ -5,7 +5,9 @@
   "reason": "debt",
   "weight": 20,
   "item": "minecraft:gold_ingot",
-  "amount": 96,
+  "amountPerPlayer": 12,
+  "minAmount": 24,
+  "maxAmount": 192,
   "penalty": [
     {
       "type": "debt",

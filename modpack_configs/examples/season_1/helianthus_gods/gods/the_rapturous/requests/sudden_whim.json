@@ -5,7 +5,9 @@
   "reason": "impatience",
   "weight": 10,
   "item": "minecraft:cookie",
-  "amount": 256,
+  "amountPerPlayer": 32,
+  "minAmount": 64,
+  "maxAmount": 512,
   "penalty": [
     {
       "type": "effect",

@@ -224,6 +224,9 @@ class SeasonAllowlistTest
             }
         for (God god : loader.get().gods())
         {
+            // Otherwise an early debt could not be paid back
+            assertEquals(0, opensWith(god.def().tithe().item()), god.id() + " asks for a tithe of a later tier");
+            assertTrue(god.def().debtLimit().cap() > 0, god.id());
             assertTrue(god.deals().size() >= 10, god.id() + " runs out of deals too soon");
             assertEquals(3, god.requests().stream().map(RequestDef::reason).distinct().count(), god.id());
             // A request can come on the first day

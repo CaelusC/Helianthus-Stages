@@ -5,7 +5,9 @@
   "reason": "debt",
   "weight": 20,
   "item": "minecraft:cooked_beef",
-  "amount": 128,
+  "amountPerPlayer": 16,
+  "minAmount": 32,
+  "maxAmount": 256,
   "penalty": [
     {
       "type": "food",
