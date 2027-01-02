@@ -1,6 +1,7 @@
 package com.helianthus.gods.gametest;
 
 import com.helianthus.core.bridge.TeamBridge;
+import com.helianthus.gods.DebtTransfers;
 import com.helianthus.gods.GlobalRequests;
 import com.helianthus.gods.GodAltar;
 import com.helianthus.gods.GodScreens;
@@ -8,12 +9,16 @@ import com.helianthus.gods.GodShrines;
 import com.helianthus.gods.GodsModule;
 import com.helianthus.gods.GodsService;
 import com.helianthus.gods.command.GodCommand;
+import com.helianthus.gods.config.Affix;
 import com.helianthus.gods.config.EventDef;
 import com.helianthus.gods.config.GodsConfigLoader;
 import com.helianthus.gods.rule.GodView;
+import com.helianthus.gods.rule.Ledger;
+import com.helianthus.gods.state.Curse;
 import com.helianthus.gods.state.GodsSavedData;
 import com.helianthus.gods.state.PlayerGodState;
 import com.helianthus.stages.HelianthusStages;
+import com.helianthus.stages.block.LedgerPlaqueBlock;
 import com.helianthus.stages.registry.HelianthusRegistry;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
@@ -30,8 +35,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -146,7 +155,8 @@ public final class GodsGameTests
         GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> views.add(view));
         GodShrines shrines = new GodShrines(service, (operator, pos, gods) -> asked.add(pos));
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
-        GodCommand.register(dispatcher, service, shrines, new GlobalRequests(service, () -> 1_000L, new Random(1), server -> 0), () -> null);
+        GodCommand.register(dispatcher, service, shrines, new GlobalRequests(service, () -> 1_000L, new Random(1), server -> 0),
+                new DebtTransfers(service, () -> 1_000L), () -> null);
         BlockPos altar = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos progression = altar.east();
         helper.getLevel().setBlockAndUpdate(altar, HelianthusRegistry.GODLY_ALTAR_BLOCK.get().defaultBlockState());
@@ -349,7 +359,7 @@ public final class GodsGameTests
         GodsService service = service(now, (viewer, view, open) -> views.add(view));
         GlobalRequests requests = new GlobalRequests(service, now::get, new Random(1), server -> 0);
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
-        GodCommand.register(dispatcher, service, new GodShrines(service, (operator, pos, gods) -> {}), requests, () -> null);
+        GodCommand.register(dispatcher, service, new GodShrines(service, (operator, pos, gods) -> {}), requests, new DebtTransfers(service, () -> 1_000L), () -> null);
         FakePlayer player = player(helper, UUID.randomUUID());
         GodsSavedData data = GodsSavedData.get(player.server);
         resetRequests(data);
@@ -418,15 +428,174 @@ public final class GodsGameTests
         helper.assertTrue(!service.tithe(respawned), "a tithe without bread was taken");
         respawned.getInventory().add(new ItemStack(Items.BREAD, 10));
         helper.assertTrue(service.tithe(respawned) && state.debt("lender") == 3 && respawned.getInventory().countItem(Items.BREAD) == 6, "the tithe was not charged");
+        respawned.getInventory().add(new ItemStack(Items.BREAD, 10));
+        helper.assertTrue(!service.tithe(respawned) && state.debt("lender") == 3, "two tithes on one day");
+        helper.assertTrue(!service.speak(respawned, "lender", true) && last(views).notice() == GodView.Notice.LOCKED, "the tithe cut the penalty short");
+
+        now.addAndGet(86_400_000L);
+        service.tick(respawned);
         service.speak(respawned, "lender", true);
         helper.assertTrue(last(views).notice() == GodView.Notice.NO_OFFER, "the lockout did not end");
-
-        now.addAndGet(540_000L);
-        service.tick(respawned);
+        helper.assertTrue(last(views).tithe().orElseThrow().cost().startsWith("5x"), "the second tithe has no surcharge");
         helper.assertTrue(state.timedEffects().isEmpty(), "the curse did not end");
         helper.assertTrue(service.statsLines(player.server).size() == 3, "wrong stats");
         data.forget(player.getUUID());
         helper.succeed();
+    }
+
+    // 50 debt is the worst tier. Its hearts are read from the saved data, so neither death nor a restart gives them back
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void debtTierSurvivesDeathAndMilkAndEndsWithTheDebt(GameTestHelper helper) throws IOException
+    {
+        AtomicLong now = new AtomicLong(1_000L);
+        GodsService service = service(now, (viewer, view, open) -> { });
+        FakePlayer player = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(player.server);
+        PlayerGodState state = data.player(player.getUUID());
+        state.addDebt("tester", 50);
+        service.tick(player);
+        helper.assertTrue(state.curse().forsaken() && player.getMaxHealth() == 14F, "max health is " + player.getMaxHealth());
+        player.curePotionEffects(new ItemStack(Items.MILK_BUCKET));
+        service.tick(player);
+        helper.assertTrue(player.getMaxHealth() == 14F, "milk ended the curse");
+        FakePlayer respawned = player(helper, player.getUUID());
+        respawned.restoreFrom(player, false);
+        helper.assertTrue(respawned.getMaxHealth() == 14F, "death ended the curse");
+        helper.assertTrue(GodsSavedData.load(data.save(new CompoundTag())).player(player.getUUID()).curse().equals(state.curse()), "a restart ended the curse");
+
+        for (int debt : new int[] {35, 20, 5})
+        {
+            state.addDebt("tester", debt - state.debt("tester"));
+            service.tick(respawned);
+            var curse = state.curse();
+            helper.assertTrue(curse.tier() == (debt + 10) / 15 && curse.upsides().size() == 1 && curse.downsides().size() == 1, "wrong tier for " + debt);
+            helper.assertTrue(respawned.getMaxHealth() == 20F - curse.amount(Affix.MAX_HEALTH), "wrong max health for " + debt);
+        }
+        state.addDebt("tester", -5);
+        service.tick(respawned);
+        helper.assertTrue(state.curse().tier() == 0 && respawned.getMaxHealth() == 20F, "the curse outlived the debt");
+        data.forget(player.getUUID());
+        helper.succeed();
+    }
+
+    // The module of the game handles the events and reads the same saved data
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void affixesChangeDamageExperienceAndSpeed(GameTestHelper helper) throws IOException
+    {
+        GodsService service = service(new AtomicLong(1_000L), (viewer, view, open) -> { });
+        FakePlayer player = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(player.server);
+        data.player(player.getUUID()).setCurse(new Curse(3, "Test", false, List.of(new Affix(Affix.DAMAGE, 50, "d"), new Affix(Affix.XP, 100, "x"),
+                new Affix(Affix.SPEED, 50, "s")), List.of()));
+        service.syncHealth(player);
+        helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.15) < 0.001, "the speed did not change");
+        player.giveExperiencePoints(3);
+        helper.assertTrue(player.totalExperience == 6, "experience is " + player.totalExperience);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 1));
+        cow.hurt(cow.damageSources().playerAttack(player), 4F);
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() - 6F, "the cow has " + cow.getHealth());
+
+        PlayerGodState state = data.player(player.getUUID());
+        state.setCurse(new Curse(1, "Test", false, List.of(new Affix(Affix.LUCK, 100, "l")), List.of()));
+        helper.assertTrue(drops(helper, player, Blocks.IRON_ORE) == 2, "the ore did not drop twice");
+        helper.assertTrue(drops(helper, player, Blocks.ANCIENT_DEBRIS) == 1, "an ore that drops itself was doubled");
+        helper.assertTrue(drops(helper, player, Blocks.STONE) == 1, "stone dropped twice");
+
+        helper.assertTrue(healed(player) > 0, "no natural healing, so this tests nothing");
+        state.setCurse(new Curse(3, "Test", false, List.of(), List.of(new Affix(Affix.NO_REGEN, 0, "n"))));
+        helper.assertTrue(healed(player) == 0, "natural healing was not stopped");
+        player.heal(2F);
+        helper.assertTrue(player.getHealth() == 12F, "other healing was stopped");
+        data.forget(player.getUUID());
+        helper.succeed();
+    }
+
+    private static int drops(GameTestHelper helper, ServerPlayer player, Block block)
+    {
+        return Block.getDrops(block.defaultBlockState(), helper.getLevel(), player.blockPosition(), null, player, new ItemStack(Items.NETHERITE_PICKAXE)).size();
+    }
+
+    // What a full stomach heals in five seconds
+    private static float healed(ServerPlayer player)
+    {
+        player.setHealth(10F);
+        player.getFoodData().setFoodLevel(20);
+        for (int i = 0; i < 100; i++)
+            player.getFoodData().tick(player);
+        return player.getHealth() - 10F;
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void debtMovesOnlyToAPlayerWhoAgrees(GameTestHelper helper) throws IOException
+    {
+        AtomicLong now = new AtomicLong(1_000L);
+        GodsService service = service(now, (viewer, view, open) -> { });
+        DebtTransfers transfers = new DebtTransfers(service, now::get);
+        FakePlayer from = player(helper, UUID.randomUUID());
+        FakePlayer to = player(helper, UUID.randomUUID());
+        GodsSavedData data = GodsSavedData.get(from.server);
+        PlayerGodState debtor = data.player(from.getUUID());
+        PlayerGodState receiver = data.player(to.getUUID());
+        debtor.addDebt("tester", 30);
+        helper.assertTrue(!transfers.offer(from, to, 10), "a request without an altar");
+        service.speak(from, "tester", true);
+        receiver.setFirstSeen(1_000L);
+        helper.assertTrue(!transfers.offer(from, to, 10), "a new player could take debt");
+        now.addAndGet(86_400_000L);
+        helper.assertTrue(!transfers.offer(from, null, 10) && !transfers.offer(from, from, 10), "a request to nobody");
+        helper.assertTrue(transfers.offer(from, to, 10) && receiver.debt("tester") == 0, "debt moved without consent");
+        String token = service.transferToken(to).orElseThrow();
+        helper.assertTrue(!transfers.answer(from, token, true, id -> from), "the sender accepted");
+        helper.assertTrue(transfers.answer(to, token, false, id -> from) && receiver.debt("tester") == 0, "declining moved debt");
+
+        transfers.offer(from, to, 10);
+        now.addAndGet(60_000L);
+        helper.assertTrue(service.transferToken(to).isEmpty(), "the request did not expire");
+        transfers.offer(from, to, 10);
+        helper.assertTrue(!transfers.answer(to, service.transferToken(to).orElseThrow(), true, id -> null), "the sender was offline");
+        transfers.offer(from, to, 10);
+        helper.assertTrue(transfers.answer(to, service.transferToken(to).orElseThrow(), true, id -> from), "the request was not accepted");
+        helper.assertTrue(debtor.debt("tester") == 20 && receiver.debt("tester") == 9 && receiver.curse().tier() == 1, "wrong debts");
+        data.forget(from.getUUID());
+        data.forget(to.getUUID());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void plaqueShowsTheLedgerAndGlows(GameTestHelper helper) throws IOException
+    {
+        List<Ledger> shown = new ArrayList<>();
+        GodsService service = service(new AtomicLong(1_000L), new GodScreens()
+        {
+            @Override
+            public void show(ServerPlayer viewer, GodView view, boolean open)
+            {
+            }
+
+            @Override
+            public void showLedger(ServerPlayer viewer, Ledger ledger)
+            {
+                shown.add(ledger);
+            }
+        });
+        List<String> messages = new ArrayList<>();
+        FakePlayer player = listener(helper, messages);
+        GodsSavedData data = GodsSavedData.get(player.server);
+        data.player(player.getUUID()).addDebt("tester", 5_000);
+        service.showLedger(player);
+        data.player(player.getUUID()).addDebt("tester", 1);
+        service.showLedger(player);
+        helper.assertTrue(shown.get(0).debtors().stream().anyMatch(debtor -> debtor.debt() == 5_000
+                && player.getUUID().toString().startsWith(debtor.name())) && shown.get(0).forsaken(), "the debtor is missing: " + shown);
+        helper.assertTrue(shown.get(0) == shown.get(1), "the ledger is not cached");
+
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, HelianthusRegistry.LEDGER_PLAQUE_BLOCK.get());
+        helper.assertTrue(click(helper, player, helper.absolutePos(pos)) == InteractionResult.SUCCESS && messages.isEmpty(), "the plaque did not open silently");
+        data.forget(player.getUUID());
+        // The module of the game keeps resetting the flag, as its own gods are owed nothing
+        helper.onEachTick(() -> data.setForsaken(true));
+        helper.succeedWhen(() -> helper.assertBlockProperty(pos, LedgerPlaqueBlock.LIT, true));
     }
 
     // The saved data is shared with the other tests and with the module of the game

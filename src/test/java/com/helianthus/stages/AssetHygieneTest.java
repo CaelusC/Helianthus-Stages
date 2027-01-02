@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AssetHygieneTest
 {
     private static final String ASSETS = "/assets/" + HelianthusStages.MODID + "/";
-    private static final List<String> ALTARS = List.of(HelianthusRegistry.ALTAR_ID, HelianthusRegistry.GODLY_ALTAR_ID);
+    private static final List<String> ALTARS = List.of(HelianthusRegistry.ALTAR_ID, HelianthusRegistry.GODLY_ALTAR_ID, HelianthusRegistry.LEDGER_PLAQUE_ID);
 
     @Test
     void altarsHaveBlockstateModelsAndName() throws IOException

@@ -1,5 +1,6 @@
 package com.helianthus.gods.state;
 
+import com.helianthus.gods.config.Affix;
 import com.helianthus.gods.config.Effect;
 import com.helianthus.gods.config.RequestDef;
 import net.minecraft.nbt.CompoundTag;
@@ -34,7 +35,16 @@ class GodsSavedDataTest
         state.addTimedEffect(new TimedEffect("minecraft:hunger", 2, 9000L));
         state.setDebtClock("g", new DebtClock(5, 2, 77));
         state.setHouse("h");
+        state.setLastSeen(400);
         state.setLastSeen(500);
+        state.setName("Ada");
+        Curse curse = new Curse(4, "Forsaken", true, List.of(new Affix(Affix.XP, 10, "xp")), List.of());
+        AffixRoll roll = new AffixRoll(300, curse.upsides(), List.of());
+        state.setCurse(curse);
+        state.setRoll(2, roll);
+        state.setInterestDay(300);
+        state.setTithe("g", new TitheRecord(3, 450, 300, 1));
+        state.addAbsorbed(new AbsorbedDebt("g", 9, 9000L));
         data.addTribute("h", 3);
         data.addTribute("h", 4);
         DailyPool pool = new DailyPool(1, 2, List.of("b", "a"));
@@ -58,6 +68,14 @@ class GodsSavedDataTest
         assertEquals(List.of(new TimedEffect("minecraft:hunger", 2, 9000L)), copy.timedEffects());
         assertEquals(new DebtClock(5, 2, 77), copy.debtClock("g"));
         assertEquals("h", copy.house());
+        assertEquals("Ada", copy.name());
+        assertEquals(400, copy.firstSeenEpochMs());
+        assertEquals(curse, copy.curse());
+        assertEquals(Map.of(2, roll), copy.rolls());
+        assertEquals(300, copy.interestDay());
+        assertEquals(Map.of("g", new TitheRecord(3, 450, 300, 1)), copy.tithes());
+        assertEquals(9, copy.lockedDebt("g", 8999L));
+        assertEquals(0, copy.lockedDebt("g", 9000L));
         assertEquals(1, loaded.playersSince(500));
         assertEquals(0, loaded.playersSince(501));
         assertEquals(Map.of("h", 7L), loaded.tributes());

@@ -229,7 +229,7 @@ class DealRulesTest
         DailyPool pool = DailyRotation.roll(god.deals(), GodsSettings.DEFAULT, day + 5, new Random(1));
         assertEquals(3, Set.copyOf(pool.deals()).size());
         assertTrue(pool.covers(day) && pool.covers(2 * day - 1) && !pool.covers(2 * day) && !pool.covers(day - 1));
-        GodsSettings shifted = new GodsSettings(null, 1, null, 60, null, null, null, null, null, null);
+        GodsSettings shifted = new GodsSettings(null, 1, null, 60, null, null, null, null, null, null, null);
         DailyPool early = DailyRotation.roll(god.deals(), shifted, day + 5, new Random(1));
         assertEquals(1, early.deals().size());
         assertEquals(day + 3_600_000, early.untilEpochMs());
