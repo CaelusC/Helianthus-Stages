@@ -218,9 +218,37 @@ Effects in `gain`, `cost` and `hiddenCost`:
 | `levels`, `debt` | Levels, debt |
 | `max_health` | Half hearts. Undone after `durationSeconds`, permanent with `0` |
 | `food` | Half drumsticks, together with saturation |
-| `effect` | Level of the status effect, with its id in `effect` and its time in `seconds`. Milk does not cure it, death does |
+| `effect` | Level of the status effect, with its id in `effect` and its time in `seconds`. Milk does not cure it. As a cost it is a curse: it comes back after death and ends at a fixed real time, also while the player is offline. As a gain it is a normal potion effect and ends with death |
 
 Players of another house get the weighting of `god.json` on the amounts. For a status effect it changes the time, not the level.
+
+### Debt limits and tithes
+
+Both are optional in `god.json`. Every Season 1 god has them, the sample gods do not.
+
+```json
+"debtLimit": {
+  "cap": 40, "repaymentHours": 168, "interestPercent": 10, "repeatHours": 24, "maxStep": 3, "lockoutStep": 2,
+  "penalty": [{"type": "max_health", "amount": 2}]
+},
+"tithe": {"item": "minecraft:gold_ingot", "amount": 16, "debt": 5}
+```
+
+| `debtLimit` | Default | Meaning |
+|---|---|---|
+| `cap` | required | A debt above this is punished at once |
+| `repaymentHours` | `168` | So is any debt this long after the player last owed nothing. Real time |
+| `repeatHours` | `24` | Time between two penalties. Also how long the `max_health` part lasts |
+| `interestPercent` | `10` | Debt added each time, but never above twice the cap |
+| `maxStep` | `3` | The `penalty` is multiplied by the step: once, twice, and so on up to this |
+| `lockoutStep` | `2` | From this step on the god makes no deals. `0` never locks |
+
+- It ends when the debt is at or below the cap and not past its time. A debt past its time has to be paid in full.
+- Penalties are only charged while the player is online and alive, and missed ones do not add up.
+- Debts from before the update get the full time from the next login.
+- **Tithe**: the button on the Debts tab of that god's altar takes the items and lowers the debt. It always works, also during a lockout, and gives nothing else. A god with a `debtLimit` needs one. Choose an item that is open from the first tier.
+- The top left corner shows a player's total debt, a warning from 80% of a cap or 24 hours before the time is up, and the time left for a global request.
+- `/god stats` shows every player the debt of each house and the items it gave to global requests. Players count for the house they were last seen in.
 
 ### Global requests
 
@@ -247,6 +275,13 @@ Now and then a god demands a tribute from the whole server. Put the requests in 
 | `global_request_cooldown_days` | `7` | Days between two starts, at least 7 |
 | `global_request_deadline_hours` | `12` | Time to hand in the tribute |
 | `global_request_boss_bar_hours` | `4` | How long the boss bar shows |
+| `global_request_active_days` | `7` | Who counts as an active player: online within this many days |
+
+To scale the tribute, replace `amount` with these three. The result is fixed when the request starts:
+
+```json
+"amountPerPlayer": 12, "minAmount": 24, "maxAmount": 192
+```
 
 - Players hand in items on the Request tab of any god's screen. The chat announces the start, every quarter, and the end.
 - If the tribute is late, everyone who ever joined pays the `penalty`. Players who are offline or dead pay when they are back. `penaltySeconds` only limits the `max_health` part and counts from that moment.

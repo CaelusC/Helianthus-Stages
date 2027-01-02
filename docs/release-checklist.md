@@ -25,6 +25,20 @@ The [Season 1 mock pack](mock-pack.md) has a quest or config for the house, quor
 - [ ] **God screen**: right-clicking a bound Godly Altar opens the screen and writes nothing to the chat. Nothing hints at a hidden cost. Accept and Decline work once, a second visit on the same day has no offer, and the Pacts and Debts tabs update.
 - [ ] **Global request**: `/god global trigger` shows the chat message and the boss bar, also after a relog and a respawn. Handing in on the Request tab moves the bar, and the full tribute ends it. `/god global clear` removes it.
 - [ ] **Persistence**: take a max health deal, die, and restart the server. The hearts, `/god status` debts and unlocked stages are all still there.
+- [ ] **Curses**: accept a deal with a status effect, then drink milk, die and restart the server. The effect is back each time with less time left.
+- [ ] **Debt limit**: go above a god's cap. The penalty, the HUD warning and `/god status` agree. Pay tithes on the Debts tab until the warning is gone.
+- [ ] **HUD**: the line in the top left corner does not cover a minimap or another mod's HUD.
+
+### Season 1 balance
+
+Needs the full pack and several players. Tune the configs of the mods, not this one.
+
+- [ ] **Apotheosis, Apothic Combat and Attributes**: affix damage and health against mid-tier bosses. Cap high rolls with `apotheosis_balance`.
+- [ ] **Relics, Curios and TrimsEffects**: stacked damage, mobility and immunity, before endgame bosses open. Immunity to an effect also blocks the curses of the gods.
+- [ ] **Better Combat and Cataclysmic Combat**: reach, cleave and stuns on Cataclysm, BOMD and Mowzie's bosses.
+- [ ] **Ars Nouveau**: glyph damage, mana regeneration and automation loops in the early tiers.
+- [ ] **Sophisticated Backpacks and Create**: upgrade tiers, and contraption and storage performance with 4 or more players per house.
+- [ ] **Backups**: they run outside this mod, from a host script or a backup mod, and one was restored as a test.
 
 ## Getting the jar
 

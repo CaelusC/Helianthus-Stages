@@ -30,6 +30,13 @@
 - **Silent Godly Altars**: opening an altar and answering there no longer writes to the chat, only errors do.
 - **Global requests**: a god can demand a tribute from the whole server, at most once every 7 days. There is a boss bar for 4 hours and a deadline of 12 hours. If it is missed everyone pays a penalty, offline players on their next login. Operators have `/god global trigger|status|clear`. Requests are in `gods/<id>/requests/`, and only Season 1 has some.
 - **Devil's bargains**: deals can use two new effects, `food` and `effect` (a status effect). The Season 1 gods now have 11 or 12 deals each, all with a drawback.
+- **Lasting curses**: status effects from deals and missed global requests are now in the world save. They come back after death and a restart and end at a fixed real time.
+- **Debt limits**: a god can have a debt cap and a time to repay. Beyond them come interest, penalties that grow each day, and no more deals. All Season 1 gods have them, and debts from before the update get a full week.
+- **Tithe**: the Debts tab at a Godly Altar takes items against debt, as often as you like.
+- **Scaled global requests**: the tribute can depend on the players of the last 7 days, within a minimum and maximum. All Season 1 requests do.
+- **Debt HUD**: a small line in the top left corner with your debt, a warning near a limit and the time left for a global request.
+- **`/god stats`**: debt and tribute of each house, for everyone.
+- **Season 1 quests**: three hints to the temples of the gods, and food for the first day.
 - **Network**: the protocol changed, so update the server and all clients together.
 
 ## 1.2.0
